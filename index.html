@@ -23,7 +23,7 @@
 const $=id=>document.getElementById(id), keys=['scene','situation','known','reminders','secrets','weather','sea','navalNotes'];
 const blank=()=>({version:3,campaign:'The Gilded Wake',npcs:[],ships:[],fields:{}});
 let state=load();
-function load(){try{const x=JSON.parse(localStorage.getItem('mindopera-dm-v3'));if(x&&x.version===3)return x}catch(e){}return blank()}
+function load(){try{const x=JSON.parse(localStorage.getItem('mindopera-dm-v3'));if(x&&x.version===3)return x;const old=JSON.parse(localStorage.getItem('mindopera-dm-v2'));if(old&&old.version===2){return {version:3,campaign:old.campaign||'The Gilded Wake',npcs:Array.isArray(old.npcs)?old.npcs:[],ships:Array.isArray(old.ships)?old.ships:[],fields:{scene:old.fields?.sceneTitle||'',situation:[old.fields?.encLocation,old.fields?.encObjective,old.fields?.readAloud].filter(Boolean).join('\\n\\n'),known:old.fields?.playerSummary||'',reminders:[old.fields?.reminders,old.fields?.encPrivate].filter(Boolean).join('\\n\\n'),secrets:old.fields?.secrets||'',weather:old.fields?.weather||'',sea:[old.fields?.seaState,old.fields?.seaRange].filter(Boolean).join(' · '),navalNotes:[old.fields?.seaObjective,old.fields?.seaNotes].filter(Boolean).join('\\n\\n')}}}}catch(e){}return blank()}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function uid(){return Math.random().toString(36).slice(2,10)}
 function save(){state.campaign=$('campaignName').value;keys.forEach(k=>state.fields[k]=$(k).value);localStorage.setItem('mindopera-dm-v3',JSON.stringify(state));$('saveStatus').textContent='Saved in this browser'}
