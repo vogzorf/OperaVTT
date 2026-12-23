@@ -207,7 +207,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  $('moTokenScale').oninput=e=>{prefs.tokenScale=+e.target.value;save()};
  $('moConfirmClear').onchange=e=>{prefs.confirmClear=e.target.checked;save()};
  // The square editor persists its board as it changes; Back simply returns to the launcher.
- $('moSquareBack').addEventListener('click',()=>show('home'));
+ // Square-board Back is bound after its toolbar has been parsed, near the end of the document.
 })();
 </script>
 
