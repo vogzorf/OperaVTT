@@ -192,8 +192,8 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  try{const q=JSON.parse(localStorage.getItem('mindopera-hex-v1')||'null');if(q&&Array.isArray(q.tokens)){hs={...hs,...q};if(q.aspect==null){hs.size=67;hs.aspect=1.43}}}catch(e){}
  const save=()=>{try{localStorage.setItem('mindopera-hex-v1',JSON.stringify(hs))}catch(e){alert('Browser storage is full. Export this board to keep your changes.')}};
  const vertical=()=>hs.orientation==='vertical',W=()=>hs.size*hz,H=()=>hs.size*hs.aspect*hz;
- function center(q,r){if(vertical())return{x:W()*(q+.5),y:H()/2+H()*.75*r+(((q%2===1)===(hs.offset==='odd'))?H()*.375:0)};return{x:W()/2+W()*.75*q+(((r%2===1)===(hs.offset==='odd'))?W()*.375:0),y:H()*(r+.5)}}
- function dims(){return vertical()?{w:W()*hs.cols,h:H()*(1+.75*(hs.rows-1)+.375)}:{w:W()*(1+.75*(hs.cols-1)+.375),h:H()*hs.rows}}
+ function center(q,r){if(vertical())return{x:W()*(q+.5)+(((r%2===1)===(hs.offset==='odd'))?W()*.5:0),y:H()/2+H()*.75*r};return{x:W()/2+W()*.75*q,y:H()*(r+.5)+(((q%2===1)===(hs.offset==='odd'))?H()*.5:0)}}
+ function dims(){return vertical()?{w:W()*(hs.cols+.5),h:H()*(1+.75*(hs.rows-1))}:{w:W()*(1+.75*(hs.cols-1)),h:H()*(hs.rows+.5)}}
  function hexPath(x,y){const rx=W()/2,ry=H()/2,base=vertical()?-90:0;cx.beginPath();for(let i=0;i<6;i++){const a=(base+i*60)*Math.PI/180,px=x+rx*Math.cos(a),py=y+ry*Math.sin(a);if(!i)cx.moveTo(px,py);else cx.lineTo(px,py)}cx.closePath()}
  function nearest(p){let best={q:0,r:0,d:Infinity};for(let q=0;q<hs.cols;q++)for(let r=0;r<hs.rows;r++){const z=center(q,r),d=(z.x-p.x)**2+(z.y-p.y)**2;if(d<best.d)best={q,r,d}}return best}
  function tokenPoint(t){return t.fx!=null?{x:t.fx,y:t.fy}:center(t.q,t.r)}
@@ -222,7 +222,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  cv.addEventListener('pointermove',e=>{if(measureMode&&measure){measure.b=local(e);hexDraw();return}if(pan){wrap.scrollLeft=pan.sl-(e.clientX-pan.x);wrap.scrollTop=pan.st-(e.clientY-pan.y);return}if(!drag)return;const t=hs.tokens.find(x=>x.id===drag.id);if(!t)return;const raw=local(e),p=nearest(raw);if(hs.snap){t.q=p.q;t.r=p.r;delete t.fx;delete t.fy}else{t.fx=raw.x;t.fy=raw.y;t.q=p.q;t.r=p.r}hexDraw()});
  cv.addEventListener('pointerup',()=>{if(drag){drag=null;save()}pan=null;if(measureMode&&measure){measure.b=measure.b||measure.a;hexDraw()}});cv.addEventListener('pointercancel',()=>{drag=null;pan=null;save()});
  document.addEventListener('keydown',e=>{if(document.body.dataset.view!=='hex'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(!sel)return;const t=hs.tokens.find(x=>x.id===sel);if(!t)return;if(e.key==='Delete'||e.key==='Backspace'){$('hexDelete').click();return}
-   const odd=(vertical()?t.q:t.r)%2===1,shifted=(odd===(hs.offset==='odd'));const dirs=vertical()?(shifted?[[1,0],[1,1],[0,1],[-1,1],[-1,0],[0,-1]]:[[1,-1],[1,0],[0,1],[-1,0],[-1,-1],[0,-1]]):(shifted?[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]]:[[1,0],[1,1],[0,1],[-1,1],[-1,0],[0,-1]]);
+   const odd=(vertical()?t.r:t.q)%2===1,shifted=(odd===(hs.offset==='odd'));const dirs=vertical()?(shifted?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]]):(shifted?[[0,1],[0,-1],[1,0],[1,1],[-1,0],[-1,1]]:[[0,1],[0,-1],[1,-1],[1,0],[-1,-1],[-1,0]]);
    if(e.key in keyDirs){e.preventDefault();const candidates=dirs.map(([dq,dr])=>({q:t.q+dq,r:t.r+dr})).filter(p=>p.q>=0&&p.q<hs.cols&&p.r>=0&&p.r<hs.rows);const wanted=keyDirs[e.key];let best=null,score=-Infinity;for(const p of candidates){const a=center(p.q,p.r),b=center(t.q,t.r),dx=a.x-b.x,dy=a.y-b.y,vec={'ArrowRight':[1,0],'ArrowLeft':[-1,0],'ArrowDown':[0,1],'ArrowUp':[0,-1]}[e.key],s=dx*vec[0]+dy*vec[1];if(s>score){score=s;best=p}}if(best){t.q=best.q;t.r=best.r;delete t.fx;delete t.fy;save();hexDraw()}}});
  $('hexCols').value=hs.cols;$('hexRows').value=hs.rows;$('hexSize').value=hs.size;$('hexSnap').value=hs.snap?'1':'0';syncControls();hexDraw();
 
