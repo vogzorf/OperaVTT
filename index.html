@@ -137,7 +137,7 @@ body[data-view="home"]> :not(#moShell):not(#moTutorial),body[data-view="settings
 body[data-view="square"] #moShell{display:none}
 /* Keep Map & Grid visible in square-board mode. */
 #moShell{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#345344,#17251e 70%);color:#f4efe2;font:16px/1.45 "Eczar",Georgia,serif}
-.mo-wrap{width:min(920px,100%)}.mo-brand{font-size:clamp(32px,6vw,54px);font-weight:900;letter-spacing:2px;text-align:center;margin:0 0 8px}.mo-brand span{color:#d8bd83}.mo-sub{text-align:center;color:#d1d6ce;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid #738276;border-radius:14px;background:linear-gradient(145deg,#344b3e,#202e27);color:#f7f2e7;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 32px #0004}.mo-card:hover{transform:translateY(-2px);border-color:#e0c68e}.mo-card b{font-size:21px}.mo-card small{color:#d1d8ce}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;border-radius:14px;background:#26372e;border:1px solid #718276}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:6px;border:1px solid #89988c;background:#17241d;color:#fff}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:#c4d0c5;font-size:12px;margin-top:22px}
+.mo-wrap{width:min(920px,100%)}.mo-brand{font-size:clamp(32px,6vw,54px);font-weight:900;letter-spacing:2px;text-align:center;margin:0 0 8px}.mo-brand span{color:#d8bd83}.mo-sub{text-align:center;color:#d1d6ce;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:620px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid #738276;border-radius:14px;background:linear-gradient(145deg,#344b3e,#202e27);color:#f7f2e7;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 32px #0004}.mo-card:hover{transform:translateY(-2px);border-color:#e0c68e}.mo-card b{font-size:21px}.mo-card small{color:#d1d8ce}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;border-radius:14px;background:#26372e;border:1px solid #718276}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:6px;border:1px solid #89988c;background:#17241d;color:#fff}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:#c4d0c5;font-size:12px;margin-top:22px}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
 body[data-theme="parchment"]{--felt:#b9a078;--bar:#ead9b5;--ink:#382817;--line:#a78b5e;--btn:#f3e5c6;--on:#875024;background-color:#b9a078;background-image:radial-gradient(ellipse at 20% 15%,#eadbb8 0,transparent 48%),radial-gradient(ellipse at 80% 85%,#8b704b55 0,transparent 50%),repeating-linear-gradient(7deg,#7d603c0b 0 1px,#fff0 1px 5px)}
@@ -160,7 +160,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Token defaults</h3>
    <label>Default token colour<input id="moTokenColor" type="color"></label>
-   <label>Default token size<input id="moTokenScale" type="range" min="20" max="48"></label>
+   <label>Default token size (squares)<input id="moTokenScale" type="range" min="1" max="4" step="1"></label>
    <label>Confirm before clearing tokens<input id="moConfirmClear" type="checkbox"></label>
    <p class="mo-foot">Parchment uses layered paper colours and grain for now. No image assets are required. Floor backgrounds and grid appearance can be changed in the Map &amp; Grid panel while editing a board.</p>
   </div>
@@ -184,8 +184,8 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
 /* Launcher and appearance settings for the square-grid-only edition. */
 (()=>{
  const $=id=>document.getElementById(id);
- let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',tokenScale:34,confirmClear:true};
- try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
+ let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',tokenScale:1,confirmClear:true};
+ try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}\n // Migrate the previous 20–48 px slider value to a 1–4 square token size.\n prefs.tokenScale=Math.max(1,Math.min(4,Math.round((Number(prefs.tokenScale)||1)>4?(Number(prefs.tokenScale)-20)/7+1:Number(prefs.tokenScale))));
  // Keep old stored preferences harmlessly, but only expose square-board settings.
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
@@ -198,7 +198,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  }
  function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moSettings').hidden=view!=='settings'}
  apply();show('home');
- $('openSquare').onclick=()=>show('square');
+ $('openSquare').onclick=()=>{\n  // Apply global defaults to the new-token size controls on entry.\n  $('tw').value=String(prefs.tokenScale);$('th').value=String(prefs.tokenScale);\n  show('square');\n };
  $('openSettings').onclick=()=>show('settings');
  $('settingsBack').onclick=()=>show('home');
  $('moTheme').onchange=e=>{prefs.theme=e.target.value;apply();save()};
@@ -936,7 +936,7 @@ function sliceClip(i, n) {
   return 'polygon(50% 50%,' + p(a0) + ',' + p(a1) + ')';
 }
 // Rebuild the token layer: this floor's tokens plus tokens on shared staircases; also handles dragging them.
-function renderTokens() {
+// Read launcher-level token defaults; board tokens retain their own saved ring colour.\nfunction localTokenDefaults() {\n  try { const p = JSON.parse(localStorage.getItem('mindopera-settings') || '{}'); return { color: /^#[0-9a-f]{6}$/i.test(p.tokenColor || '') ? p.tokenColor : '#4c91bd' }; }\n  catch (_) { return { color: '#4c91bd' }; }\n}\nfunction renderTokens() {
   layer.innerHTML = '';
   const vt = viewTokens(), groups = {};
   vt.forEach(t => { const k = t.col + ',' + t.row + ',' + t.w + 'x' + t.h; (groups[k] = groups[k] || []).push(t); });
@@ -946,7 +946,7 @@ function renderTokens() {
     const d = document.createElement('div');
     d.className = 'tok' + (t.id === selected ? ' sel' : ''); d.dataset.id = t.id; d.style.zIndex = 40 - t.w * t.h;
     const sw = t.w * cell - 6, sh = t.h * cell - 6, rad = radiusOf(t);
-    Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 3) + 'px', top: (t.row * cell + 3) + 'px', backgroundImage: 'url(' + t.img + ')' });
+    Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 3) + 'px', top: (t.row * cell + 3) + 'px', backgroundImage: 'url(' + t.img + ')', borderColor: t.ringColor || localTokenDefaults().color });
     const nm = sheetName(t); if (nm) d.title = nm;
     d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); select(t.id); showCtx(e.clientX, e.clientY, tokenMenu(t)); });
     if (g.length > 1) d.style.clipPath = sliceClip(idx, Math.min(g.length, 4));
@@ -1009,7 +1009,7 @@ function renderTray() {
     const tk = 42 / Math.max(t.w, t.h);
     Object.assign(d.style, { width: Math.max(18, Math.round(t.w * tk)) + 'px', height: Math.max(18, Math.round(t.h * tk)) + 'px', borderRadius: radiusOf(t) });
     d.title = 'Drag onto the map (' + t.w + ' × ' + t.h + ')';
-    d.style.backgroundImage = 'url(' + t.img + ')';
+    d.style.backgroundImage = 'url(' + t.img + ')'; d.style.borderColor = t.ringColor || localTokenDefaults().color;
     d.addEventListener('pointerdown', e => {
       if (!layers.tokens.vis || layers.tokens.lock) return msg('The tokens layer is hidden or locked.');
       e.preventDefault(); d.setPointerCapture(e.pointerId);
@@ -1049,7 +1049,7 @@ function fitImage(file, w, h) {
 $('imgFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   const w = Math.min(+$('tw').value, cols), h = Math.min(+$('th').value, rows), img = await fitImage(f, w, h);
-  const [fc, fr] = freeSpot(w, h); pushUndo(); tokens.push({ id: nextId++, col: fc, row: fr, w, h, img });
+  const [fc, fr] = freeSpot(w, h); pushUndo(); tokens.push({ id: nextId++, col: fc, row: fr, w, h, img, ringColor: localTokenDefaults().color });
   selected = tokens[tokens.length - 1].id; e.target.value = ''; renderTokens();
 };
 // First empty place for a new token of the given size.
