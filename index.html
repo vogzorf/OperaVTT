@@ -139,7 +139,7 @@ body[data-view="home"]> :not(#moShell):not(#moTutorial),body[data-view="settings
 body[data-view="square"] #moShell{display:none}
 /* Keep Map & Grid visible in square-board mode. */
 #moShell{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#345344,#17251e 70%);color:#f4efe2;font:16px/1.45 "Eczar",Georgia,serif}
-.mo-wrap{width:min(920px,100%)}.mo-brand{font-size:clamp(32px,6vw,54px);font-weight:900;letter-spacing:2px;text-align:center;margin:0 0 8px}.mo-brand span{color:#d8bd83}.mo-sub{text-align:center;color:#d1d6ce;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:620px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid #738276;border-radius:14px;background:linear-gradient(145deg,#344b3e,#202e27);color:#f7f2e7;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 32px #0004}.mo-card:hover{transform:translateY(-2px);border-color:#e0c68e}.mo-card b{font-size:21px}.mo-card small{color:#d1d8ce}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;border-radius:14px;background:#26372e;border:1px solid #718276}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:6px;border:1px solid #89988c;background:#17241d;color:#fff}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:#c4d0c5;font-size:12px;margin-top:22px}
+.mo-wrap{width:min(920px,100%)}.mo-brand{display:flex;align-items:center;justify-content:flex-start;gap:18px;width:max-content;max-width:100%;margin:0 auto 24px;padding:10px 24px;background:#000;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:0;text-align:left}.mo-brand span{color:#fff}.mo-logo{width:clamp(58px,8vw,84px);height:clamp(58px,8vw,84px);flex:none}.mo-sub{text-align:center;color:#d1d6ce;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:620px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid #738276;border-radius:14px;background:linear-gradient(145deg,#344b3e,#202e27);color:#f7f2e7;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 32px #0004}.mo-card:hover{transform:translateY(-2px);border-color:#e0c68e}.mo-card b{font-size:21px}.mo-card small{color:#d1d8ce}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;border-radius:14px;background:#26372e;border:1px solid #718276}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:6px;border:1px solid #89988c;background:#17241d;color:#fff}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:#c4d0c5;font-size:12px;margin-top:22px}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
 body[data-theme="parchment"]{--felt:#b9a078;--bar:#ead9b5;--ink:#382817;--line:#a78b5e;--btn:#f3e5c6;--on:#875024;background-color:#b9a078;background-image:radial-gradient(ellipse at 20% 15%,#eadbb8 0,transparent 48%),radial-gradient(ellipse at 80% 85%,#8b704b55 0,transparent 50%),repeating-linear-gradient(7deg,#7d603c0b 0 1px,#fff0 1px 5px)}
@@ -149,7 +149,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
 </style>
 <div id="moShell">
  <div class="mo-wrap" id="moHome">
-  <h1 class="mo-brand"><span>MIND</span>OPERA</h1><p class="mo-sub">Your tabletop battle workspace</p>
+  <h1 class="mo-brand"><svg class="mo-logo" viewBox="0 0 100 100" role="img" aria-label="Mind Opera lightbulb logo"><path fill="#fff" d="M50 8C27 8 12 25 12 47c0 15 9 25 19 34 4 4 5 7 5 12h28c0-5 1-8 5-12 10-9 19-19 19-34C88 25 73 8 50 8Z"/><path fill="#111" d="M34 84h32v5H34zm3 9h26v4H37z"/><path fill="#111" d="M39 39l10 5 12-2-7 9-5 18-3-18z" opacity=".8"/><path fill="#ffd400" d="M58 8 78 0 72 23 96 16 79 39 59 29 47 20Z"/></svg><span>Mind Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
   <div class="mo-cards">
    <button class="mo-card" id="openSquare"><span class="mo-symbol">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openSettings"><span class="mo-symbol">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
@@ -161,8 +161,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
    <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="parchment">Realistic parchment</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Token defaults</h3>
-   <label>Default token colour<input id="moTokenColor" type="color"></label>
-   <label>Default token size (squares)<input id="moTokenScale" type="range" min="1" max="4" step="1"></label>
+   <label>Default border colour<input id="moTokenColor" type="color"></label>
    <label>Confirm before clearing tokens<input id="moConfirmClear" type="checkbox"></label>
    <p class="mo-foot">Parchment uses layered paper colours and grain for now. No image assets are required. Floor backgrounds and grid appearance can be changed in the Map &amp; Grid panel while editing a board.</p>
   </div>
@@ -186,7 +185,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
 /* Launcher and appearance settings for the square-grid-only edition. Token dimensions remain board-level controls. */
 (()=>{
  const $=id=>document.getElementById(id);
- let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',tokenScale:1,confirmClear:true};
+ let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',confirmClear:true};
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}\n // Migrate the previous 20–48 px slider value to a 1–4 square token size.\n prefs.tokenScale=Math.max(1,Math.min(4,Math.round((Number(prefs.tokenScale)||1)>4?(Number(prefs.tokenScale)-20)/7+1:Number(prefs.tokenScale))));
  // Keep old stored preferences harmlessly, but only expose square-board settings.
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
