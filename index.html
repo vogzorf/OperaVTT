@@ -1,46 +1,1000 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15191b">
-<title>MindOpera — Battle Grid</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindOpera — Battle Boards</title>
 <style>
-:root{color-scheme:dark;--bg:#15191b;--panel:#202629;--line:#394348;--text:#e9e8e2;--muted:#a7b0b2;--accent:#d4b477}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{background:#303a3e;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#171b1d;border-color:var(--accent);font-weight:700}button.danger{color:#efaaa0}.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#1b2124;border-bottom:1px solid var(--line)}.brand{font-weight:850;font-size:19px;letter-spacing:.7px}.brand span{color:var(--accent)}.spacer{flex:1}.status{font-size:11px;color:#82b69b}.layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;padding:12px;height:calc(100vh - 60px)}.boardWrap{min-width:0;min-height:0;overflow:auto;background:#111719;border:1px solid var(--line);border-radius:9px;position:relative}.board{position:relative;margin:0 auto;touch-action:none}.board canvas{display:block;cursor:crosshair}.side{display:flex;flex-direction:column;gap:10px;min-width:0;overflow:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px}.panel h2{font-size:14px;color:var(--accent);margin:0 0 10px}.controls{display:grid;gap:8px}.field{display:grid;gap:4px;color:var(--muted);font-size:11px}.field input[type=text],.field input[type=number],.field select{width:100%;background:#171d20;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px}.field input[type=color]{width:100%;height:34px;background:#171d20;border:1px solid var(--line);border-radius:6px}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hint{font-size:11px;color:var(--muted);line-height:1.5}.file{display:none}.selectedName{font-weight:700;overflow-wrap:anywhere}.zoomline{display:flex;align-items:center;gap:8px}.zoomline input{min-width:0;flex:1}@media(max-width:760px){.layout{height:auto;min-height:calc(100vh - 60px);grid-template-columns:1fr}.boardWrap{height:65vh}.side{overflow:visible}}
-</style></head><body>
-<header class="top"><div class="brand"><span>MIND</span>OPERA</div><span class="status" id="saveStatus">Saved locally</span><div class="spacer"></div><button id="addToken" class="primary">+ Add token</button><button id="addMap">Load map image</button><input class="file" id="mapFile" type="file" accept="image/*"><button id="export">Export board</button><button id="import">Import board</button><input class="file" id="importFile" type="file" accept=".json,application/json"></header>
-<main class="layout"><section class="boardWrap" id="boardWrap"><div class="board" id="board"><canvas id="canvas"></canvas></div></section>
-<aside class="side">
-<section class="panel"><h2>Grid</h2><div class="controls"><div class="row"><label class="field">Columns<input id="cols" type="number" min="4" max="100" value="30"></label><label class="field">Rows<input id="rows" type="number" min="4" max="100" value="20"></label></div><label class="field">Cell size (pixels)<input id="cell" type="number" min="16" max="100" value="32"></label><div class="row"><button id="applyGrid">Apply grid</button><button id="toggleGrid">Hide grid</button></div><div class="zoomline"><span class="hint">Zoom</span><input id="zoom" type="range" min="50" max="200" value="100"><span id="zoomValue" class="hint">100%</span></div><label class="field"><span>Token snapping</span><select id="snap"><option value="1">Snap to grid</option><option value="0">Free movement</option></select></label></div></section>
-<section class="panel"><h2>Selected token</h2><div id="noSelection" class="hint">Select a token on the grid to edit it. Drag tokens to move them.</div><div id="editor" class="controls" hidden><div class="selectedName" id="selectedName"></div><label class="field">Label<input id="tokenLabel" type="text" maxlength="24"></label><label class="field">Token colour<input id="tokenColor" type="color" value="#4c91bd"></label><label class="field">Size (grid squares)<input id="tokenSize" type="number" min="1" max="8" value="1"></label><div class="row"><button id="duplicate">Duplicate</button><button id="deleteToken" class="danger">Delete</button></div></div></section>
-<section class="panel"><h2>Movement</h2><div class="hint">Drag a token to move it. Arrow keys move the selected token one square; hold Shift for one-pixel movement when snapping is off. Right-click a token to remove it. Scroll the board to pan; use Zoom to resize it.</div><div class="row" style="margin-top:10px"><button id="center">Center board</button><button id="clearTokens" class="danger">Clear tokens</button></div></section>
-<section class="panel"><h2>Map image</h2><div class="hint">Load a map or battle image underneath the grid. The image is stored in this browser with the board.</div><button id="removeMap" style="margin-top:9px;width:100%">Remove map image</button></section>
-</aside></main>
+/* [C1] Colours (light and dark), base elements, buttons */
+:root{--felt:#27493a;--bar:#efe8d8;--ink:#2a2118;--line:#cbbd9f;--btn:#fffaf0;--on:#8a3b12}
+@media (prefers-color-scheme:dark){:root{--felt:#17261f;--bar:#2b241c;--ink:#f0e6d2;--line:#4d4234;--btn:#3a3025;--on:#e0a15c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font:14px/1.3 Georgia,"Times New Roman",serif;color:var(--ink);background:var(--felt)}
+label{display:flex;gap:5px;align-items:center}
+input[type=number]{width:56px;padding:3px;font:inherit}
+input[type=text]{font:inherit;padding:4px;width:100%}
+input[type=color]{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+button,select{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--on)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-offset:1px}
+button.on{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on);font-weight:bold}
+kbd{font:11px/1 sans-serif;margin-left:auto;padding:2px 4px;border:1px solid var(--line);border-radius:3px;opacity:.85}
+/* [C2] Panels: top bar, side bars, token tray, folding */
+.panel{background:var(--bar)}
+.pt{font-weight:bold}
+.fold{padding:2px 8px;line-height:1.2}
+.hbar{display:flex;align-items:center;gap:10px;padding:5px 12px}
+.hbar .content{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
+.hbar kbd{margin-left:6px}
+#top{border-bottom:1px solid var(--line)}
+#tray{border-top:1px solid var(--line)}
+#tray.drop{outline:3px solid #ffd34d;outline-offset:-3px}
+.side{display:flex;flex-direction:column;flex:none;width:212px;padding:8px;overflow:hidden}
+#left{border-right:1px solid var(--line)}
+#right{display:none!important}
+.side .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.side .content{overflow:auto;flex:1;min-height:0}
+.side.col,#right.col{width:36px;padding:8px 4px}
+.side.col .pt{display:none}
+.side.col .ph{justify-content:center;margin:0}
+.panel.col>.content{display:none}
+/* [C3] Left panel: stacks, tabs, paint presets */
+.stack{display:flex;flex-direction:column;gap:6px}
+.wide{display:flex;align-items:center;width:100%;text-align:left}
+.two{display:flex;gap:6px}
+.two button{flex:1;padding:5px 4px;display:flex;align-items:center;justify-content:center}
+.tabs{display:flex;margin-top:4px}
+.tabs button{flex:1;border-radius:4px 4px 0 0;padding:5px 4px}
+.pre{gap:7px;padding:4px 8px 4px 5px}
+.pre i{width:18px;height:18px;border-radius:3px;border:1px solid rgba(0,0,0,.5);display:block;flex:none}
+/* [C4] Map area: board, canvases, token elements */
+#main{flex:1;min-height:0;display:flex}
+#table{flex:1;min-width:0;overflow:auto;padding:24px;display:flex}
+#board{position:relative;margin:auto;width:max-content;box-shadow:0 0 0 6px rgba(0,0,0,.35)}
+canvas{display:block;touch-action:none}
+#cv{cursor:crosshair}
+#ov{position:absolute;left:0;top:0;pointer-events:none}
+#tokens{position:absolute;inset:0;pointer-events:none}
+.tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,0 2px 5px rgba(0,0,0,.5);background-size:cover;user-select:none}
+.tok.sel{box-shadow:0 0 0 3px #ffd34d,0 0 0 4px #000}
+.tok.hit{box-shadow:0 0 0 3px #ff3b30,0 0 0 4px #000}
+#board.inert .tok,#board.tlock .tok{pointer-events:none}
+/* [C5] Layers panel, tray items, drag ghost, bottom bar */
+.ly{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:7px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
+#layers p{margin:0 0 8px;font-size:12px;opacity:.8}
+#trayItems{flex:1;min-width:160px;min-height:50px;display:flex;gap:8px;align-items:center;overflow-x:auto;border:1px dashed var(--line);border-radius:6px;padding:4px 8px}
+#trayItems:empty::before{content:"Drag tokens here to store them";font-size:12px;opacity:.7}
+.thumb{width:42px;height:42px;flex:none;border-radius:50%;background-size:cover;border:2px solid #fff;box-shadow:0 0 0 1px #000;cursor:grab;touch-action:none}
+.ghost{position:fixed;z-index:50;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;background-size:cover;pointer-events:none;opacity:.9}
+.plus{position:absolute;z-index:3;pointer-events:none;border-radius:50%;background:#000;color:#fff;border:1px solid #fff;display:flex;align-items:center;justify-content:center;font:bold 12px/1 sans-serif}
+#hint{padding:5px 12px;background:var(--bar);border-top:1px solid var(--line);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;align-content:flex-start;height:50px;overflow-y:auto;flex:none}   /* fixed height: a long hint must not resize the map */
+/* [C6] Dialogs and shortcut rows */
+dialog{background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:16px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}
+#klist{max-height:55vh;overflow:auto;margin:8px 0}
+.krow{display:flex;gap:8px;align-items:center;padding:3px 0}
+.krow span{flex:1}
+.krow button:nth-child(2){min-width:130px}
+/* [C7] Header groups, Floors tab, boxed file pickers, right-click menu */
+input[type=file]{display:none}
+.grp{display:flex;align-items:center;gap:5px}
+.grp kbd{display:none!important}
+.tabs button{font-size:13px;padding:5px 2px}
+#tabFloors select{flex:1;min-width:0}
+#tabFloors label{align-items:center}
+.stairprev.none{display:flex;align-items:center;justify-content:center;font-size:11px;border-style:dashed;opacity:.8}
+.srow{display:flex;gap:4px}
+.srow button:first-child{flex:1;text-align:left}
+.stairprev{width:44px;height:44px;flex:none;border:2px solid var(--line);border-radius:4px;background-size:100% 100%}
+.filebtn{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border:2px dashed var(--on);border-radius:6px;background:var(--btn);color:var(--ink);font-weight:bold;text-align:center;cursor:pointer}
+.filebtn:hover{background:var(--bar);border-style:solid}
+.filebtn:focus-within{outline:2px solid var(--on);outline-offset:1px}
+.filebtn input[type=file]{display:block;position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#ctx{position:fixed;z-index:60;min-width:190px;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+#ctx button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:4px;width:100%}
+#ctx button:hover,#ctx button:focus-visible{background:var(--btn);outline:1px solid var(--on)}
+#ctx button.danger{color:#c0392b}
+/* [C8] Character sheet dialog (editor and Markdown preview) */
+dialog.sheet{width:min(720px,94vw)}
+dialog.sheet .row.hd{justify-content:space-between}
+dialog.sheet h3{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sText{display:block;width:100%;height:55vh;resize:vertical;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--btn);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px}
+#sPrev{height:55vh;overflow:auto;background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:2px 16px}
+#sPrev h1,#sPrev h2,#sPrev h3,#sPrev h4{margin:.7em 0 .3em}
+#sPrev h1{font-size:1.5em;border-bottom:1px solid var(--line)}
+#sPrev h2{font-size:1.2em}
+#sPrev p{margin:.3em 0}
+#sPrev ul,#sPrev ol{margin:.3em 0;padding-left:1.4em}
+#sPrev ul.tl{list-style:none;padding-left:.2em}
+#sPrev li input{margin-right:6px;cursor:pointer}
+#sPrev table{border-collapse:collapse;margin:.5em 0}
+#sPrev th,#sPrev td{border:1px solid var(--line);padding:3px 10px;text-align:center}
+#sPrev th{background:var(--bar)}
+#sPrev code{background:var(--bar);padding:0 4px;border-radius:3px}
+#sPrev hr{border:0;border-top:1px solid var(--line)}
+/* [C9] Save dialog */
+#savedlg{width:min(520px,94vw)}
+#savedlg .row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body data-view="home" data-theme="dark">
+
+<style>
+:root{--mo-font:14px}
+body{font-size:var(--mo-font)}
+body[data-view="home"]> :not(#moShell),body[data-view="settings"]> :not(#moShell),body[data-view="hex"]> :not(#moShell):not(#hexApp){display:none!important}
+body[data-view="square"] #moShell{display:none}
+body[data-view="hex"] #moShell{display:none}
+body[data-view="square"] #right{display:none!important}
+#moShell{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#345344,#17251e 70%);color:#f4efe2;font:16px/1.45 system-ui,sans-serif}
+.mo-wrap{width:min(920px,100%)}.mo-brand{font-size:clamp(32px,6vw,54px);font-weight:900;letter-spacing:2px;text-align:center;margin:0 0 8px}.mo-brand span{color:#d8bd83}.mo-sub{text-align:center;color:#d1d6ce;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid #738276;border-radius:14px;background:linear-gradient(145deg,#344b3e,#202e27);color:#f7f2e7;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 32px #0004}.mo-card:hover{transform:translateY(-2px);border-color:#e0c68e}.mo-card b{font-size:21px}.mo-card small{color:#d1d8ce}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;border-radius:14px;background:#26372e;border:1px solid #718276}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:6px;border:1px solid #89988c;background:#17241d;color:#fff}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:#c4d0c5;font-size:12px;margin-top:22px}
+#hexApp{display:none;position:fixed;inset:0;z-index:900;background:var(--felt);color:var(--ink);font:inherit;flex-direction:column}body[data-view="hex"] #hexApp{display:flex}.hex-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--bar);border-bottom:1px solid var(--line)}.hex-body{display:flex;min-height:0;flex:1}.hex-wrap{flex:1;min-width:0;overflow:auto;padding:22px;display:flex}.hex-board{margin:auto;position:relative}.hex-board canvas{display:block;touch-action:none}.hex-side{width:245px;overflow:auto;padding:10px;background:var(--bar);border-left:1px solid var(--line);display:grid;align-content:start;gap:10px}.hex-box{border:1px solid var(--line);border-radius:7px;padding:10px;background:var(--btn)}.hex-box h3{font-size:14px;margin:0 0 8px}.hex-box label{display:grid;gap:4px;margin:7px 0}.hex-box input,.hex-box select{max-width:100%;padding:5px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.hex-row{display:flex;gap:6px;flex-wrap:wrap}.hex-row button{flex:1}.hex-hint{font-size:12px;opacity:.75}.hex-token{cursor:grab}
+body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
+body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
+body[data-theme="parchment"]{--felt:#b9a078;--bar:#ead9b5;--ink:#382817;--line:#a78b5e;--btn:#f3e5c6;--on:#875024;background-color:#b9a078;background-image:radial-gradient(ellipse at 20% 15%,#eadbb8 0,transparent 48%),radial-gradient(ellipse at 80% 85%,#8b704b55 0,transparent 50%),repeating-linear-gradient(7deg,#7d603c0b 0 1px,#fff0 1px 5px)}
+body[data-theme="parchment"] #moShell{background:radial-gradient(ellipse at 50% 20%,#8c7049,#4e3b27 85%)}
+body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,#dbe7ed,#aebfc8 80%);color:#1e303a}body[data-theme="light"] .mo-card{background:linear-gradient(145deg,#fff,#dce6eb);color:#20313a;border-color:#aabac2}body[data-theme="light"] .mo-card small,body[data-theme="light"] .mo-foot,body[data-theme="light"] .mo-sub{color:#405761}body[data-theme="light"] .mo-settings{background:#fff;color:#20313a;border-color:#b7c4ca}body[data-theme="light"] .mo-settings select,body[data-theme="light"] .mo-settings input{background:#f3f6f7;color:#20313a}
+@media(max-width:700px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}.hex-body{flex-direction:column}.hex-side{width:auto;max-height:36vh;border-left:0;border-top:1px solid var(--line)}}
+</style>
+<div id="moShell">
+ <div class="mo-wrap" id="moHome">
+  <h1 class="mo-brand"><span>MIND</span>OPERA</h1><p class="mo-sub">Choose your battle board</p>
+  <div class="mo-cards">
+   <button class="mo-card" id="openSquare"><span class="mo-symbol">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
+   <button class="mo-card" id="openHex"><span class="mo-symbol">⬡</span><b>Hex Grid</b><small>Hex-based board with token placement and movement.</small></button>
+   <button class="mo-card" id="openSettings"><span class="mo-symbol">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
+  </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p>
+ </div>
+ <div class="mo-wrap" id="moSettings" hidden>
+  <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
+   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="parchment">Realistic parchment</option></select></label>
+   <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
+   <p class="mo-foot">Parchment uses layered paper colours and grain for now. No image assets are required.</p>
+  </div>
+ </div>
+</div>
+<div id="hexApp">
+ <header class="hex-top"><button id="hexBack">← Back</button><b>MindOpera · Hex Grid</b><span style="flex:1"></span><button id="hexAdd">+ Add token</button><button id="hexExport">Export</button><button id="hexImport">Import</button><input id="hexImportFile" type="file" accept="application/json" hidden></header>
+ <div class="hex-body"><div class="hex-wrap" id="hexWrap"><div class="hex-board"><canvas id="hexCanvas"></canvas></div></div>
+  <aside class="hex-side">
+   <section class="hex-box"><h3>Hex grid</h3><label>Columns<input id="hexCols" type="number" min="3" max="80" value="24"></label><label>Rows<input id="hexRows" type="number" min="3" max="80" value="18"></label><label>Hex size (pixels)<input id="hexSize" type="number" min="12" max="90" value="30"></label><div class="hex-row"><button id="hexApply">Apply</button><button id="hexToggle">Hide grid</button></div><label>Zoom<input id="hexZoom" type="range" min="50" max="200" value="100"></label><label>Token snapping<select id="hexSnap"><option value="1">Snap to hexes</option><option value="0">Free movement</option></select></label></section>
+   <section class="hex-box"><h3>Selected token</h3><div id="hexNoSel" class="hex-hint">Select or drag a token to move it.</div><div id="hexEditor" hidden><label>Label<input id="hexLabel" maxlength="24"></label><label>Colour<input id="hexColor" type="color" value="#4c91bd"></label><div class="hex-row"><button id="hexDuplicate">Duplicate</button><button id="hexDelete">Delete</button></div></div></section>
+   <section class="hex-box"><h3>Board</h3><div class="hex-row"><button id="hexMapBtn">Load map image</button><button id="hexRemoveMap">Remove map</button><input id="hexMapFile" type="file" accept="image/*" hidden></div><button id="hexClear" style="width:100%;margin-top:7px">Clear tokens</button><p class="hex-hint">Drag tokens to move them. Arrow keys move the selected token one hex. Scroll to pan.</p></section>
+  </aside>
+ </div>
+</div>
 <script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
-const blank=()=>({version:4,cols:30,rows:20,cell:32,grid:true,snap:true,tokens:[],map:null});
-let state=load(),zoom=1,selected=null,drag=null,mapImage=null;
-function load(){try{const x=JSON.parse(localStorage.getItem('mindopera-grid-v4'));if(x&&x.version===4)return x}catch(e){}return blank()}
-function save(){try{localStorage.setItem('mindopera-grid-v4',JSON.stringify(state));$('saveStatus').textContent='Saved locally'}catch(e){$('saveStatus').textContent='Storage full — export board'}}
-function uid(){return Math.random().toString(36).slice(2,10)}
-function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
-function dimensions(){return {w:state.cols*state.cell*zoom,h:state.rows*state.cell*zoom,s:state.cell*zoom}}
-function setup(){const d=dimensions();canvas.width=d.w;canvas.height=d.h;canvas.style.width=d.w+'px';canvas.style.height=d.h+'px';$('board').style.width=d.w+'px';$('board').style.height=d.h+'px';draw()}
-function draw(){const d=dimensions(),s=d.s;ctx.clearRect(0,0,d.w,d.h);ctx.fillStyle='#242b2e';ctx.fillRect(0,0,d.w,d.h);if(mapImage){ctx.globalAlpha=.82;ctx.drawImage(mapImage,0,0,d.w,d.h);ctx.globalAlpha=1}if(state.grid){ctx.beginPath();ctx.strokeStyle='rgba(225,225,215,.28)';ctx.lineWidth=1;for(let x=0;x<=state.cols;x++){let px=Math.round(x*s)+.5;ctx.moveTo(px,0);ctx.lineTo(px,d.h)}for(let y=0;y<=state.rows;y++){let py=Math.round(y*s)+.5;ctx.moveTo(0,py);ctx.lineTo(d.w,py)}ctx.stroke()}for(const t of state.tokens){const cx=(t.x+t.size/2)*s,cy=(t.y+t.size/2)*s,r=t.size*s*.44;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=t.color;ctx.fill();ctx.lineWidth=t.id===selected?4:2;ctx.strokeStyle=t.id===selected?'#fff':'#101416';ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold '+Math.max(10,Math.min(16,s*.36))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';let label=t.label||'?';while(ctx.measureText(label).width>s*t.size*.78&&label.length>2)label=label.slice(0,-1);ctx.fillText(label,cx,cy)}} 
-function syncEditor(){const t=state.tokens.find(x=>x.id===selected);$('editor').hidden=!t;$('noSelection').hidden=!!t;if(!t)return;$('selectedName').textContent='Token · '+t.id;$('tokenLabel').value=t.label;$('tokenColor').value=t.color;$('tokenSize').value=t.size}
-function addToken(){const label=prompt('Token label (short name or initials):','NPC');if(label===null)return;const t={id:uid(),label:label.trim()||'?',color:'#4c91bd',x:Math.max(0,Math.floor(state.cols/2)),y:Math.max(0,Math.floor(state.rows/2)),size:1};state.tokens.push(t);selected=t.id;save();setup();syncEditor()}
-function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/dimensions().s,y:(e.clientY-r.top)/dimensions().s}}
-function tokenAt(p){for(let i=state.tokens.length-1;i>=0;i--){const t=state.tokens[i];if(p.x>=t.x&&p.x<t.x+t.size&&p.y>=t.y&&p.y<t.y+t.size)return t}return null}
-canvas.addEventListener('pointerdown',e=>{const p=point(e),t=tokenAt(p);if(e.button===2){if(t){state.tokens=state.tokens.filter(x=>x.id!==t.id);if(selected===t.id)selected=null;save();setup();syncEditor()}e.preventDefault();return}selected=t?.id||null;if(t){drag={id:t.id,dx:p.x-t.x,dy:p.y-t.y};canvas.setPointerCapture(e.pointerId)}syncEditor();draw()});
-canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e),t=state.tokens.find(x=>x.id===drag.id);if(!t)return;let x=p.x-drag.dx,y=p.y-drag.dy;if(state.snap){x=Math.round(x);y=Math.round(y)}t.x=clamp(x,0,state.cols-t.size);t.y=clamp(y,0,state.rows-t.size);draw()});
-canvas.addEventListener('pointerup',()=>{if(drag){drag=null;save()}});canvas.addEventListener('pointercancel',()=>{if(drag){drag=null;save()}});canvas.addEventListener('contextmenu',e=>e.preventDefault());
-$('addToken').onclick=addToken;$('tokenLabel').oninput=e=>{const t=state.tokens.find(x=>x.id===selected);if(t){t.label=e.target.value;save();draw()}};$('tokenColor').oninput=e=>{const t=state.tokens.find(x=>x.id===selected);if(t){t.color=e.target.value;save();draw()}};$('tokenSize').onchange=e=>{const t=state.tokens.find(x=>x.id===selected);if(t){t.size=clamp(+e.target.value||1,1,8);t.x=clamp(t.x,0,state.cols-t.size);t.y=clamp(t.y,0,state.rows-t.size);e.target.value=t.size;save();draw()}};
-$('deleteToken').onclick=()=>{state.tokens=state.tokens.filter(x=>x.id!==selected);selected=null;save();setup();syncEditor()};$('duplicate').onclick=()=>{const t=state.tokens.find(x=>x.id===selected);if(t){const n={...t,id:uid(),x:clamp(t.x+1,0,state.cols-t.size),y:clamp(t.y+1,0,state.rows-t.size)};state.tokens.push(n);selected=n.id;save();setup();syncEditor()}};
-$('applyGrid').onclick=()=>{state.cols=clamp(+$('cols').value||30,4,100);state.rows=clamp(+$('rows').value||20,4,100);state.cell=clamp(+$('cell').value||32,16,100);state.tokens.forEach(t=>{t.x=clamp(t.x,0,state.cols-t.size);t.y=clamp(t.y,0,state.rows-t.size)});save();setup()};
-$('toggleGrid').onclick=()=>{state.grid=!state.grid;$('toggleGrid').textContent=state.grid?'Hide grid':'Show grid';save();draw()};$('snap').onchange=e=>{state.snap=e.target.value==='1';save()};$('zoom').oninput=e=>{zoom=+e.target.value/100;$('zoomValue').textContent=e.target.value+'%';setup()};$('center').onclick=()=>{$('boardWrap').scrollTo({left:(canvas.width-$('boardWrap').clientWidth)/2,top:(canvas.height-$('boardWrap').clientHeight)/2,behavior:'smooth'})};$('clearTokens').onclick=()=>{if(confirm('Remove every token from this board?')){state.tokens=[];selected=null;save();setup();syncEditor()}};
-$('addMap').onclick=()=>$('mapFile').click();$('mapFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{state.map=reader.result;loadMap();save()};reader.readAsDataURL(f);e.target.value=''};function loadMap(){if(!state.map){mapImage=null;draw();return}const img=new Image();img.onload=()=>{mapImage=img;draw()};img.src=state.map} $('removeMap').onclick=()=>{state.map=null;mapImage=null;save();draw()};
-$('export').onclick=()=>{const a=document.createElement('a'),b=new Blob([JSON.stringify(state)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='mindopera-battle-board.json';a.click();URL.revokeObjectURL(a.href)};$('import').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(x.version!==4||!Array.isArray(x.tokens))throw Error();state=x;selected=null;syncControls();loadMap();save();setup();syncEditor()}catch(_){alert('That file is not a MindOpera battle-board export.')}e.target.value=''};
-function syncControls(){$('cols').value=state.cols;$('rows').value=state.rows;$('cell').value=state.cell;$('toggleGrid').textContent=state.grid?'Hide grid':'Show grid';$('snap').value=state.snap?'1':'0'}
-window.addEventListener('keydown',e=>{if(!selected||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;const t=state.tokens.find(x=>x.id===selected);if(!t)return;let dx=0,dy=0;if(e.key==='ArrowLeft')dx=-1;if(e.key==='ArrowRight')dx=1;if(e.key==='ArrowUp')dy=-1;if(e.key==='ArrowDown')dy=1;if(dx||dy){e.preventDefault();t.x=clamp(t.x+dx,0,state.cols-t.size);t.y=clamp(t.y+dy,0,state.rows-t.size);save();draw()}if(e.key==='Delete'||e.key==='Backspace'){$('deleteToken').click()}});
-syncControls();loadMap();setup();syncEditor();
+(()=>{
+ const $=id=>document.getElementById(id); let view='home';
+ let prefs={theme:'dark',text:'14px'};try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(e){}
+ function applyPrefs(){document.body.dataset.theme=prefs.theme;document.documentElement.style.setProperty('--mo-font',prefs.text);$('moTheme').value=prefs.theme;$('moText').value=prefs.text;document.body.style.fontSize=prefs.text}
+ function show(v){view=v;document.body.dataset.view=v;$('moHome').hidden=v!=='home';$('moSettings').hidden=v!=='settings';if(v==='hex')hexDraw()}
+ applyPrefs();show('home');$('openSquare').onclick=()=>show('square');$('openHex').onclick=()=>show('hex');$('openSettings').onclick=()=>show('settings');$('settingsBack').onclick=()=>show('home');$('moTheme').onchange=e=>{prefs.theme=e.target.value;applyPrefs();localStorage.setItem('mindopera-settings',JSON.stringify(prefs))};$('moText').onchange=e=>{prefs.text=e.target.value;applyPrefs();localStorage.setItem('mindopera-settings',JSON.stringify(prefs))};
+ // Square-board state is continuously persisted by the square editor; returning to the launcher is safe.
+ function back(){try{localStorage.setItem('mindopera-last-panel','home')}catch(e){}show('home')}
+ $('hexBack').onclick=back;
+ // Independent hex-grid board. Coordinates are offset-column (odd-q) and movement snaps to nearest hex.
+ const cv=$('hexCanvas'),cx=cv.getContext('2d');let hs={cols:24,rows:18,size:30,grid:true,snap:true,tokens:[],map:null},hz=1,sel=null,drag=null,img=null;
+ try{const q=JSON.parse(localStorage.getItem('mindopera-hex-v1')||'null');if(q&&Array.isArray(q.tokens))hs={...hs,...q}}catch(e){}
+ const save=()=>{try{localStorage.setItem('mindopera-hex-v1',JSON.stringify(hs))}catch(e){}};
+ const H=()=>hs.size*hz, W=()=>Math.sqrt(3)*H(), HH=()=>2*H(), stepY=()=>1.5*H();
+ function center(q,r){return {x:W()*(q+.5),y:HH()/2+stepY()*r+(q%2?stepY()/2:0)}}
+ function dims(){return {w:W()*(hs.cols+.5),h:HH()/2+stepY()*(hs.rows+.5)}}
+ function hexPath(x,y,r){cx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30),px=x+r*Math.cos(a),py=y+r*Math.sin(a);if(!i)cx.moveTo(px,py);else cx.lineTo(px,py)}cx.closePath()}
+ function hexDraw(){const d=dims();cv.width=Math.ceil(d.w);cv.height=Math.ceil(d.h);cv.style.width=d.w+'px';cv.style.height=d.h+'px';cx.clearRect(0,0,d.w,d.h);cx.fillStyle=prefs.theme==='light'?'#e7ebed':prefs.theme==='parchment'?'#d8c49a':'#222a2e';cx.fillRect(0,0,d.w,d.h);if(img)cx.drawImage(img,0,0,d.w,d.h);if(hs.grid){cx.strokeStyle=prefs.theme==='light'?'#52636a88':prefs.theme==='parchment'?'#60472b99':'#d6d9d455';cx.lineWidth=1;for(let q=0;q<hs.cols;q++)for(let r=0;r<hs.rows;r++){const p=center(q,r);hexPath(p.x,p.y,H()*.98);cx.stroke()}}hs.tokens.forEach(t=>{const p=center(t.q,t.r);cx.beginPath();cx.arc(p.x,p.y,H()*.68,0,Math.PI*2);cx.fillStyle=t.color;cx.fill();cx.lineWidth=t.id===sel?4:2;cx.strokeStyle=t.id===sel?'#ffd34d':'#101416';cx.stroke();cx.fillStyle='#fff';cx.font='bold '+Math.max(10,H()*.42)+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText((t.label||'?').slice(0,8),p.x,p.y)})}
+ function local(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ function nearest(p){let best={q:0,r:0,d:Infinity};for(let q=0;q<hs.cols;q++)for(let r=0;r<hs.rows;r++){const c=center(q,r),d=(c.x-p.x)**2+(c.y-p.y)**2;if(d<best.d)best={q,r,d}}return best}
+ function at(p){let b=null;for(const t of hs.tokens){const c=center(t.q,t.r);if(Math.hypot(c.x-p.x,c.y-p.y)<H()*.72)b=t}return b}
+ cv.addEventListener('pointerdown',e=>{const p=local(e),t=at(p);sel=t?.id||null;if(t){drag={id:t.id};cv.setPointerCapture(e.pointerId)}hexSync();hexDraw()});cv.addEventListener('pointermove',e=>{if(!drag)return;const t=hs.tokens.find(x=>x.id===drag.id);if(!t)return;const p=nearest(local(e));if(hs.snap){t.q=p.q;t.r=p.r}else{const c=center(p.q,p.r);t.q=p.q;t.r=p.r}hexDraw()});cv.addEventListener('pointerup',()=>{if(drag){drag=null;save()}});cv.addEventListener('pointercancel',()=>{drag=null;save()});
+ function hexSync(){const t=hs.tokens.find(x=>x.id===sel);$('hexEditor').hidden=!t;$('hexNoSel').hidden=!!t;if(t){$('hexLabel').value=t.label;$('hexColor').value=t.color}}
+ function add(){const label=prompt('Token label:','NPC');if(label===null)return;hs.tokens.push({id:Math.random().toString(36).slice(2),label:label.trim()||'?',color:'#4c91bd',q:Math.floor(hs.cols/2),r:Math.floor(hs.rows/2)});sel=hs.tokens.at(-1).id;save();hexSync();hexDraw()}
+ $('hexAdd').onclick=add;$('hexLabel').oninput=e=>{const t=hs.tokens.find(x=>x.id===sel);if(t){t.label=e.target.value;save();hexDraw()}};$('hexColor').oninput=e=>{const t=hs.tokens.find(x=>x.id===sel);if(t){t.color=e.target.value;save();hexDraw()}};
+ $('hexDelete').onclick=()=>{hs.tokens=hs.tokens.filter(t=>t.id!==sel);sel=null;save();hexSync();hexDraw()};$('hexDuplicate').onclick=()=>{const t=hs.tokens.find(x=>x.id===sel);if(t){const n={...t,id:Math.random().toString(36).slice(2),q:Math.min(hs.cols-1,t.q+1)};hs.tokens.push(n);sel=n.id;save();hexSync();hexDraw()}};
+ $('hexApply').onclick=()=>{hs.cols=Math.max(3,Math.min(80,+$('hexCols').value||24));hs.rows=Math.max(3,Math.min(80,+$('hexRows').value||18));hs.size=Math.max(12,Math.min(90,+$('hexSize').value||30));save();hexDraw()};$('hexToggle').onclick=()=>{hs.grid=!hs.grid;$('hexToggle').textContent=hs.grid?'Hide grid':'Show grid';save();hexDraw()};$('hexSnap').onchange=e=>{hs.snap=e.target.value==='1';save()};$('hexZoom').oninput=e=>{hz=+e.target.value/100;hexDraw()};
+ $('hexClear').onclick=()=>{if(confirm('Remove all tokens?')){hs.tokens=[];sel=null;save();hexSync();hexDraw()}};$('hexMapBtn').onclick=()=>$('hexMapFile').click();$('hexMapFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{hs.map=rd.result;loadImg();save()};rd.readAsDataURL(f);e.target.value=''};function loadImg(){if(!hs.map){img=null;hexDraw();return}const im=new Image();im.onload=()=>{img=im;hexDraw()};im.src=hs.map}loadImg();$('hexRemoveMap').onclick=()=>{hs.map=null;img=null;save();hexDraw()};
+ $('hexExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(hs)],{type:'application/json'}));a.download='mindopera-hex-board.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('hexImport').onclick=()=>$('hexImportFile').click();$('hexImportFile').onchange=async e=>{try{const q=JSON.parse(await e.target.files[0].text());if(!Array.isArray(q.tokens))throw Error();hs={...hs,...q};save();hexSync();hexDraw()}catch(_){alert('Invalid hex board file')}e.target.value=''};
+ document.addEventListener('keydown',e=>{if(document.body.dataset.view!=='hex'||!sel||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const t=hs.tokens.find(x=>x.id===sel);if(!t)return;let dq=0,dr=0;if(e.key==='ArrowLeft')dq=-1;if(e.key==='ArrowRight')dq=1;if(e.key==='ArrowUp')dr=-1;if(e.key==='ArrowDown')dr=1;if(dq||dr){e.preventDefault();t.q=Math.max(0,Math.min(hs.cols-1,t.q+dq));t.r=Math.max(0,Math.min(hs.rows-1,t.r+dr));save();hexDraw()}if(e.key==='Delete'||e.key==='Backspace')$('hexDelete').click()});
+ $('hexCols').value=hs.cols;$('hexRows').value=hs.rows;$('hexSize').value=hs.size;$('hexSnap').value=hs.snap?'1':'0';$('hexToggle').textContent=hs.grid?'Hide grid':'Show grid';hexDraw();
 })();
-</script></body></html>
+</script>
+
+
+<!-- [H1] TOP BAR: map size, add token, save, floor switcher, zoom -->
+<header class="panel hbar" id="top">
+  <button id="moSquareBack" class="fold" title="Return to board selection">← Back</button><button class="fold" data-fold="top"></button><span class="pt">Map</span>
+  <div class="content">
+    <label>Columns <input id="cols" type="number" min="1" max="128" value="20"></label>
+    <label>Rows <input id="rows" type="number" min="1" max="72" value="14"></label>
+    <label>Feet per square <input id="ftsq" type="number" min="1" value="5"></label>
+    <button data-act="addToken">Add token</button>
+    <button data-act="save" title="Download your whole setup as one HTML file">Save setup</button>
+    <button data-act="shortcuts">Shortcuts</button>
+    <span class="grp">Floor <button data-act="floorDown" title="Go down a floor">▼</button><b id="floorNm">Floor 1</b><button data-act="floorUp" title="Go up a floor">▲</button></span>
+    <span class="grp">Zoom <button data-act="zoomOut" title="Zoom out (mouse wheel also zooms)">−</button><button data-act="zoomFit" title="Reset zoom to fit the screen"><span id="zoomLbl">100%</span></button><button data-act="zoomIn" title="Zoom in">+</button></span>
+    <input id="imgFile" type="file" accept="image/*">
+    <input id="stairRetex" type="file" accept="image/*">
+  </div>
+</header>
+
+<!-- [H2] MAIN AREA: left tools panel, the map, right layers panel -->
+<div id="main">
+  <!-- [H2a] LEFT PANEL: select mode + three tabs (Paint, Overlays, Floors) -->
+  <aside class="panel side" id="left">
+    <div class="ph"><span class="pt">Tools</span><button class="fold" data-fold="left"></button></div>
+    <div class="content stack">
+      <button class="wide" data-act="tool:select">Select mode</button>
+      <div class="tabs"><button id="tabP" class="on" title="Paint">Paint</button><button id="tabO">Overlays</button><button id="tabF">Floors</button></div>
+      <!-- Paint tab: paint presets, eraser -->
+      <div id="tabPaint" class="stack">
+        <div id="presets" class="stack"></div>
+        <div class="two"><button data-act="newPreset">New preset</button><button data-act="editPreset">Edit preset</button></div>
+        <button class="wide" data-act="tool:erase">Eraser</button>
+      </div>
+      <!-- Floors tab: floor list, add/delete/rename, staircase texture + floors + draw tool -->
+      <div id="tabFloors" class="stack" hidden>
+        <div id="floorList" class="stack"></div>
+        <div class="two"><button id="floorAdd" title="Add an empty floor of the same size on top">Add floor</button><button id="floorDel">Delete floor</button></div>
+        <button class="wide" id="floorRen">Rename floor</button>
+        <b>Staircase</b>
+        <label class="filebtn" title="Click to choose an image for the staircase">Choose stair texture… <input type="file" id="stairFile" accept="image/*"></label>
+        <div class="two" style="align-items:center"><div id="stairPrev" class="stairprev"></div><button id="stairDef">Default texture</button><button id="stairNone" title="For maps whose picture already shows the stairs">No texture</button></div>
+        <label>Between <select id="stA"></select></label>
+        <label>and <select id="stB"></select></label>
+        <button class="wide" data-act="tool:stairs">Draw staircase</button>
+        <b>Staircases on this floor</b>
+        <div id="stairList" class="stack"></div>
+        <small>A staircase belongs to both floors it joins. Tokens standing on it can be seen and picked up from either floor: pick one up on the other floor and it becomes part of that floor.</small>
+      </div>
+      <!-- Overlays tab: ruler, walk, cone, line, sphere, square, rectangle -->
+      <div id="tabOv" class="stack" hidden>
+        <button class="wide" data-act="tool:ruler">Ruler (exact)</button>
+        <button class="wide" data-act="tool:walk">Walk ruler</button>
+        <button class="wide" data-act="tool:cone">Cone</button>
+        <button class="wide" data-act="tool:line">Line</button>
+        <button class="wide" data-act="tool:sphere">Sphere</button>
+        <button class="wide" data-act="tool:square">Square</button>
+        <button class="wide" data-act="tool:rect">Rectangle</button>
+        <label>Line width (ft) <input id="lineFt" type="number" min="1" value="5"></label>
+        <label>Overlay colour <input id="ocol" type="color" value="#e0562b"></label>
+        <label><input id="keep" type="checkbox"> Keep earlier overlays</label>
+        <button class="wide" data-act="clearOverlays">Clear overlays</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- [H2b] THE MAP: #cv = paint/staircases canvas, #tokens = token elements, #ov = overlay canvas (all stacked) -->
+  <div id="table"><div id="board"><canvas id="cv"></canvas><div id="tokens"></div><canvas id="ov"></canvas></div></div>
+
+  <!-- [H2c] RIGHT PANEL: layers (show/lock), background colour + image, grid style -->
+  <aside class="panel side" id="right">
+    <div class="ph"><span class="pt">Layers</span><button class="fold" data-fold="right"></button></div>
+    <div class="content" id="layers"></div>
+  </aside>
+</div>
+
+<!-- [H3] TOKEN TRAY: new token size, stored tokens -->
+<section class="panel hbar" id="tray">
+  <button class="fold" data-fold="bottom"></button><span class="pt" id="trayTitle">Token tray</span>
+  <div class="content">
+    <label>New token size
+      <select id="tw" title="Width in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      ×
+      <select id="th" title="Height in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      squares
+    </label>
+    <div id="trayItems"></div>
+  </div>
+</section>
+<!-- [H4] BOTTOM BAR: tool hint, overlay summary (#status), short messages (#msg) -->
+<div id="hint"><span id="hintText"></span><b id="status"></b><b id="msg"></b></div>
+
+<!-- [H5] DIALOGS: paint preset, save, character sheet, keyboard shortcuts -->
+<dialog id="pdlg">
+  <h3 id="pTitle">Paint preset</h3>
+  <div class="row"><input id="pName" type="text" placeholder="Name, for example Stone room"></div>
+  <div class="row"><label>Colour <input id="pCol" type="color" value="#8b6f47"></label></div>
+  <div class="row"><button id="pSave">Save preset</button><button id="pDel">Delete preset</button><button id="pCancel">Cancel</button></div>
+</dialog>
+
+<div id="ctx" role="menu" hidden></div>
+
+<!-- Save dialog: opens from "Save setup", Ctrl+S, or when you try to close the tab with unsaved changes -->
+<dialog id="savedlg">
+  <h3>Save your setup</h3>
+  <p>This saves the whole table (all floors, tokens, sheets and staircases) as one HTML file. Open that file later to carry on where you stopped.</p>
+  <p id="saveNote"></p>
+  <div class="row"><button id="saveReplace">Replace a previous save…</button><button id="saveNew">Save as a new file…</button><button id="saveClose">Close</button></div>
+</dialog>
+
+<!-- Character sheet: Markdown editor + preview for one token -->
+<dialog id="sdlg" class="sheet">
+  <div class="row hd"><h3 id="sTitle">Character sheet</h3>
+    <div class="two"><button id="sEdit" class="on">Edit</button><button id="sView">Preview</button></div></div>
+  <textarea id="sText" spellcheck="false" placeholder="Write anything here, in Markdown."></textarea>
+  <div id="sPrev" hidden></div>
+  <div class="row"><small>Markdown: # headings, **bold**, - lists, - [ ] checkboxes (click them in Preview), | tables |. Saved automatically.</small><button id="sClose" style="margin-left:auto">Close</button></div>
+</dialog>
+
+<!-- Keyboard shortcuts list -->
+<dialog id="kdlg">
+  <h3>Keyboard shortcuts</h3>
+  <div>Click a key, then press the new combination. Escape cancels.</div>
+  <div id="klist"></div>
+  <div class="row"><button id="kReset">Reset to defaults</button><button id="kClose">Close</button></div>
+</dialog>
+
+<script>
+/* =====================================================================================================
+   TABLE OF CONTENTS  (search for the [Sxx] code to jump to a section)
+   [S00] Page capture: keeps this page so "Save setup" can write a copy of it with your setup inside
+   [S01] Basics and constants: helpers, tool lists, hint texts, every shortcut action and its default key
+   [S02] State: all global variables: map, floors, tokens, stairs, zoom, save status
+   [S03] Terrain grid: creating and resizing the paint grid
+   [S04] Panels that fold away: folding the top bar, side panels and tray
+   [S05] Undo: paint, presets, tokens, stairs, tray and overlays: snapshots for Ctrl+Z (including adding/deleting floors)
+   [S06] Tools, tabs and paint presets: active tool, left-panel tabs, preset list and dialog
+   [S07] Layers: right panel: layer visibility/lock, background colour + image, grid style
+   [S08] Overlay geometry: ruler, walk, cone, line, sphere, square, rectangle shapes and token hit tests
+   [S09] Drawing: drawing the map canvas and the overlay canvas, sizing to the window
+   [S10] Zoom and pan: wheel/button zoom anchored at the pointer, dragging the map
+   [S11] Pointer input on the map: painting, erasing, drawing overlays and staircases with the mouse
+   [S12] Tokens and the tray: token rendering and dragging, the tray, adding tokens, shared-staircase tokens, rotation
+   [S13] Right-click menu: the pop-up menu used for tokens and staircases
+   [S14] Character sheet (Markdown text per token): per-token Markdown notes, editor, preview and converter
+   [S15] Floors: several floors, switching, adding, deleting (all undoable)
+   [S16] Staircases: staircase placement, textures, blocking rules, menus
+   [S17] Grid size and saving: changing columns/rows; saving the whole table as one HTML file; loading it back
+   [S18] Keyboard shortcuts: key bindings, the shortcuts dialog, running actions
+   [S19] Start-up: first draw, and loading the setup embedded in a saved file
+   Floor data model: the globals terrain/tokens/bg always hold the floor being viewed; see [S15].
+   ===================================================================================================== */
+/* ===== [S00] Page capture: the pristine page is kept so "Save setup" can write a copy of this very file with the
+   current setup embedded in it. A saved file carries that setup in a <script id="savedSetup"> element. ===== */
+let SAVED = null;
+const PAGE_SRC = (() => {
+  const el = document.getElementById('savedSetup');
+  if (el) { try { SAVED = JSON.parse(el.textContent); } catch (e) { SAVED = null; } }
+  const copy = document.documentElement.cloneNode(true), old = copy.querySelector('#savedSetup');
+  if (old) old.remove();
+  return '<!DOCTYPE html>\n' + copy.outerHTML;
+})();
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), ov = $('ov'), octx = ov.getContext('2d'), layer = $('tokens'), board = $('board');
+/* ===== [S01] basics and constants ===== */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const MAX_COLS = 128, MAX_ROWS = 72;
+const OVERLAY_TOOLS = ['ruler', 'walk', 'cone', 'line', 'sphere', 'square', 'rect'];
+const LAYERS = [['background', 'Background'], ['paint', 'Paint'], ['stairs', 'Stairs'], ['tokens', 'Tokens'], ['overlays', 'Overlays']];
+const PANELS = { top: ['top', '▲', '▼'], left: ['left', '◀', '▶'], right: ['right', '▶', '◀'], bottom: ['tray', '▼', '▲'] };
+const HINTS = {
+  select: 'Scroll the wheel to zoom. Drag empty map to pan when zoomed in. Click a token to select it and drag to move it. Press Delete or Backspace to remove it. Drag a token onto the tray at the bottom to store it. Right-click a token for more options.',
+  erase: 'Drag a rectangle to erase the paint inside it. Tokens are not touched.',
+  ruler: 'Drag between grid corners to measure the exact straight-line distance.',
+  walk: 'Drag from one square to another. Shows the movement needed, where a diagonal step costs the same as a straight one.',
+  cone: 'Drag outward from the middle of a square. The cone ends as wide as it is long. Red-ringed tokens are inside it.',
+  line: 'Drag outward from the middle of a square. Set the width in feet in the Overlays tab. Red-ringed tokens are inside it.',
+  sphere: 'Drag outward from a grid corner to set the radius. A 10 ft radius is a 20 ft by 20 ft square. Red-ringed tokens are inside it.',
+  square: 'Drag outward from the middle of a square. It always has an odd number of squares per side and ends on a grid line. Red-ringed tokens are inside it.',
+  rect: 'Drag from one grid corner to the opposite corner. Red-ringed tokens are inside it.',
+  stairs: 'Drag a rectangle to place a staircase between the two floors chosen in the Floors tab. It shows on both floors and cannot overlap another staircase on either of them. Tokens standing on it can be picked up from both floors. Right-click a staircase to go to the other floor, change its texture or delete it.'
+};
+const ACTIONS = [
+  ['tool:select', 'Select mode (mouse)'], ['tool:paint', 'Paint with the selected preset'], ['presetNext', 'Next preset'], ['presetPrev', 'Previous preset'],
+  ['newPreset', 'New preset'], ['editPreset', 'Edit selected preset'],
+  ['tool:erase', 'Eraser'], ['tool:ruler', 'Ruler (exact)'], ['tool:walk', 'Walk ruler'], ['tool:cone', 'Cone'], ['tool:line', 'Line'],
+  ['tool:sphere', 'Sphere'], ['tool:square', 'Square'], ['tool:rect', 'Rectangle overlay'], ['tool:stairs', 'Draw staircase'],
+  ['rotateToken', 'Rotate the selected long token 90°'], ['floorUp', 'Go up a floor'], ['floorDown', 'Go down a floor'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['zoomFit', 'Reset zoom'],
+  ['addToken', 'Add token'], ['removeToken', 'Remove selected token (Backspace also works)'], ['tokenSize', 'Cycle new token size (square 1 to 4)'],
+  ['undo', 'Undo'], ['clearOverlays', 'Clear overlays'], ['keep', 'Keep earlier overlays on or off'],
+  ['clearMap', 'Clear paint'], ['save', 'Save setup (download as HTML)'], ['shortcuts', 'Open this shortcuts list'],
+  ['grid:cols+', 'Add a column'], ['grid:cols-', 'Remove a column'], ['grid:rows+', 'Add a row'], ['grid:rows-', 'Remove a row'],
+  ['vis:background', 'Show or hide background layer'], ['vis:paint', 'Show or hide paint layer'],
+  ['vis:tokens', 'Show or hide tokens layer'], ['vis:overlays', 'Show or hide overlays layer'],
+  ['lock:paint', 'Lock or unlock paint layer'], ['lock:tokens', 'Lock or unlock tokens layer'], ['lock:overlays', 'Lock or unlock overlays layer'],
+  ['fold:top', 'Fold or unfold top bar'], ['fold:left', 'Fold or unfold left bar'], ['fold:right', 'Fold or unfold layers bar'], ['fold:bottom', 'Fold or unfold token tray']
+];
+const DEFAULT_KEYS = {
+  'tool:select': 'V', 'tool:paint': 'B', presetNext: ']', presetPrev: '[', newPreset: 'N', editPreset: 'Shift+E',
+  'tool:erase': 'E', 'tool:ruler': 'R', 'tool:walk': 'M', 'tool:cone': 'C', 'tool:line': 'L', 'tool:sphere': 'O', 'tool:square': 'Q', 'tool:rect': 'X', 'tool:stairs': 'T', rotateToken: 'Shift+R', floorUp: 'PageUp', floorDown: 'PageDown', zoomIn: '=', zoomOut: '-', zoomFit: '0',
+  addToken: 'A', removeToken: 'Delete', tokenSize: 'S', undo: 'Ctrl+Z', clearOverlays: 'Escape', keep: 'K', clearMap: 'Ctrl+Shift+X',
+  save: 'Ctrl+S', shortcuts: 'Shift+?',
+  'grid:cols+': 'Shift+ArrowRight', 'grid:cols-': 'Shift+ArrowLeft', 'grid:rows+': 'Shift+ArrowDown', 'grid:rows-': 'Shift+ArrowUp',
+  'vis:background': 'Alt+1', 'vis:paint': 'Alt+2', 'vis:tokens': 'Alt+3', 'vis:overlays': 'Alt+4',
+  'lock:paint': 'Alt+5', 'lock:tokens': 'Alt+6', 'lock:overlays': 'Alt+7',
+  'fold:top': 'Alt+8', 'fold:left': 'Alt+9', 'fold:right': 'Alt+0', 'fold:bottom': 'Alt+-', 'preset:p1': '1'
+};
+
+/* ===== [S02] state ===== */
+let cols = 20, rows = 14, cell = 40, ftSq = 5;
+let terrain = [], tokens = [], stored = [], overlays = [];
+let presets = [{ id: 'p1', name: 'Grass', color: '#6aa84f' }], nextPid = 2, curPreset = 'p1';
+let tool = 'select', selected = null, nextId = 1;
+let bg = '#e8e0cc', gridOn = true;
+let bgImg = '', bgFit = 'cover', bgEl = null;
+let gridColor = '', gridWidth = 1, gridAlpha = 0.28; // gridColor '' = automatic
+let floors = [], curFloor = 1, nextFloorId = 2, stairs = [], nextStairId = 1, texLib = [];
+let showBare = true;                    // outline staircases that have no texture
+let stairA = null, stairB = null, stairTex = '', zoom = 1, pan = null, defTex = '';
+let flash = null, flashT = 0;           // staircase outlines shown for a moment when a placement is blocked
+let dirty = false, fileHandle = null;   // unsaved changes? / the file the last save went to
+let layers = { background: { vis: true }, paint: { vis: true, lock: false }, stairs: { vis: true, lock: false }, tokens: { vis: true, lock: false }, overlays: { vis: true, lock: false } };
+let down = false, cur = null, drag = null, undoStack = [];
+let bindings = {}, capturing = null, editing = null, mt;
+
+// Look up a paint preset by id.
+const pre = id => presets.find(p => p.id === id);
+// Current overlay colour (the picker in the Overlays tab).
+const ocol = () => $('ocol').value;
+// Show a short message in the bottom bar for 3 seconds.
+function msg(t) { $('msg').textContent = t; clearTimeout(mt); mt = setTimeout(() => $('msg').textContent = '', 3000); }
+
+/* ===== [S03] terrain grid ===== */
+function mkTerrain(T, keep) {   // a blank (or resized) terrain grid of the current cols x rows
+  return Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => (keep && T[r] && T[r][c]) || null));
+}
+// Blank or keep the paint of the floor being viewed.
+function grids(keep) { terrain = mkTerrain(terrain, keep); }
+
+/* ===== [S04] panels that fold away ===== */
+function toggleFold(name) {
+  const [id, open, shut] = PANELS[name], p = $(id);
+  p.classList.toggle('col');
+  document.querySelector('[data-fold="' + name + '"]').textContent = p.classList.contains('col') ? shut : open;
+  document.querySelector('[data-fold="' + name + '"]').title = p.classList.contains('col') ? 'Unfold' : 'Fold away';
+}
+document.querySelectorAll('[data-fold]').forEach(b => {
+  const [, open] = PANELS[b.dataset.fold]; b.textContent = open; b.title = 'Fold away';
+  b.onclick = () => toggleFold(b.dataset.fold);
+});
+
+/* ===== [S05] undo: paint, presets, tokens, stairs, tray and overlays ===== */
+const snap = () => ({
+  fid: curFloor,
+  terrain: terrain.map(r => r.slice()),
+  presets: presets.map(p => ({ ...p })), tokens: tokens.map(t => ({ ...t })),
+  stored: stored.map(t => ({ ...t })), overlays: overlays.map(o => ({ ...o })),
+  stairs: stairs.map(z => ({ ...z })),
+  ft: floors.filter(f => f.id !== curFloor).map(f => [f.id, f.tokens.map(t => ({ ...t }))]) // tokens of the other floors
+});
+// Remember a state for Ctrl+Z (a snapshot, or a floor add/delete entry). Keeps the last 80.
+function pushUndo(s) { undoStack.push(s || snap()); if (undoStack.length > 80) undoStack.shift(); markDirty(); }
+// Ctrl+Z: restore the last snapshot, or undo adding/deleting a floor.
+function doUndo() {
+  let d = undoStack.pop();
+  while (d && !d.kind && !floorObj(d.fid)) d = undoStack.pop();   // a snapshot of a floor that no longer exists
+  if (!d) return msg('Nothing to undo');
+  const nStairs = stairs.length, wasOn = curFloor;
+  if (d.kind === 'addFloor') return undoAddFloor(d);
+  if (d.kind === 'delFloor') return undoDeleteFloor(d);
+  saveFloor();
+  const sheets = {};
+  floors.forEach(f => f.tokens.forEach(t => { if (t.sheet != null) sheets[t.id] = t.sheet; }));
+  stored.forEach(t => { if (t.sheet != null) sheets[t.id] = t.sheet; });
+  const fix = t => { if (sheets[t.id] != null) t.sheet = sheets[t.id]; };
+  d.tokens.forEach(fix); d.stored.forEach(fix); d.ft.forEach(([, l]) => l.forEach(fix));
+  if (d.fid !== curFloor && floorObj(d.fid)) loadFloor(d.fid);   // undo happens on the floor where the change was made
+  d.ft.forEach(([id, l]) => { const f = floorObj(id); if (f && f.id !== curFloor) f.tokens = l; });
+  terrain = d.terrain; presets = d.presets; tokens = d.tokens; stored = d.stored; overlays = d.overlays; stairs = d.stairs;
+  selected = null;
+  if (!pre(curPreset)) curPreset = presets[0] ? presets[0].id : null;
+  renderPresets(); renderTray(); renderFloors(); drawBase(); renderTokens(); drawOver();
+  const what = [];                                       // say what the undo did, so it is never a surprise
+  if (stairs.length < nStairs) what.push('a staircase was removed'); else if (stairs.length > nStairs) what.push('a staircase came back');
+  if (curFloor !== wasOn) what.push('switched to ' + floorObj(curFloor).name);
+  msg('Undone' + (what.length ? ': ' + what.join(', ') : '') + '.');
+}
+
+/* ===== [S06] tools, tabs and paint presets ===== */
+function paintHint() {
+  const p = pre(curPreset);
+  if (!p) return 'No preset yet. Press New preset to create one.';
+  return 'Drag to paint squares with "' + p.name + '". Hold Shift and drag to fill a rectangle instead.';
+}
+// Switch the left panel between the Paint, Overlays and Floors tabs.
+function showTab(n) {
+  [['paint', 'tabPaint', 'tabP'], ['overlays', 'tabOv', 'tabO'], ['floors', 'tabFloors', 'tabF']].forEach(([k, pn, b]) => {
+    $(pn).hidden = n !== k; $(b).classList.toggle('on', n === k);
+  });
+}
+$('tabP').onclick = () => showTab('paint'); $('tabO').onclick = () => showTab('overlays'); $('tabF').onclick = () => showTab('floors');
+// Choose the active tool (select, paint, erase, an overlay tool, or the staircase tool).
+function setTool(t) {
+  if (t === 'stairs') {
+    showTab('floors');
+    if (floors.length < 2) return msg('Add a second floor first, then draw a staircase between the two.');
+    adoptPair(); renderFloors();
+  }
+  tool = t;
+  if (['paint', 'erase'].includes(t)) showTab('paint');
+  else if (OVERLAY_TOOLS.includes(t)) showTab('overlays');
+  document.querySelectorAll('[data-act^="tool:"]').forEach(b => b.classList.toggle('on', b.dataset.act === 'tool:' + t));
+  board.classList.toggle('inert', OVERLAY_TOOLS.includes(t) || t === 'stairs'); cv.style.cursor = t === 'select' ? 'grab' : '';
+  $('hintText').textContent = t === 'paint' ? paintHint() : HINTS[t];
+  renderPresets(); drawBase(); drawOver();   // drawBase: staircases without a texture show an outline while the staircase tool is active
+}
+// Draw the list of paint presets in the Paint tab.
+function renderPresets() {
+  const box = $('presets'); box.innerHTML = '';
+  presets.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'wide pre' + (tool === 'paint' && p.id === curPreset ? ' on' : '');
+    b.title = 'Paints squares';
+    const sw = document.createElement('i'); sw.style.background = p.color;
+    b.append(sw, document.createTextNode(p.name));
+    const k = bindings['preset:' + p.id];
+    if (k) { const kb = document.createElement('kbd'); kb.textContent = k; b.appendChild(kb); }
+    b.onclick = () => { curPreset = p.id; setTool('paint'); };
+    b.ondblclick = () => openPreset(p.id);
+    box.appendChild(b);
+  });
+}
+// Open the preset dialog to create (id null) or edit a preset.
+function openPreset(id) {
+  editing = id || null; const p = id && pre(id);
+  $('pTitle').textContent = p ? 'Edit preset' : 'New preset';
+  $('pName').value = p ? p.name : 'Preset ' + nextPid;
+  $('pCol').value = p ? p.color : '#8b6f47';
+  $('pDel').style.display = p ? '' : 'none';
+  $('pdlg').showModal(); $('pName').select();
+}
+$('pSave').onclick = () => {
+  const v = { name: $('pName').value.trim() || 'Preset', color: $('pCol').value };
+  if (editing) Object.assign(pre(editing), v);
+  else {
+    const p = Object.assign({ id: 'p' + (nextPid++) }, v); presets.push(p); curPreset = p.id;
+    const free = '123456789'.split('').find(d => !Object.values(bindings).includes(d));
+    if (free) { bindings['preset:' + p.id] = free; saveBindings(); }
+  }
+  $('pdlg').close(); setTool('paint'); drawBase(); markDirty();
+};
+$('pName').addEventListener('keydown', e => { if (e.key === 'Enter') $('pSave').click(); });
+$('pCancel').onclick = () => $('pdlg').close();
+$('pDel').onclick = () => {
+  pushUndo();
+  terrain = terrain.map(row => row.map(v => v === editing ? null : v));
+  presets = presets.filter(p => p.id !== editing); delete bindings['preset:' + editing]; saveBindings();
+  if (curPreset === editing) curPreset = presets[0] ? presets[0].id : null;
+  $('pdlg').close(); setTool('paint'); drawBase();
+};
+$('ocol').addEventListener('input', () => drawOver());
+
+/* ===== [S07] layers ===== */
+function renderLayers() {
+  const el = $('layers');
+  el.innerHTML = '<p>Back to front</p>';
+  LAYERS.forEach(([id, name]) => {
+    const d = document.createElement('div'); d.className = 'ly';
+    let h = '<b>' + name + (id === 'background' ? ' of ' + (floorObj(curFloor) || { name: '' }).name : '') + '</b>' + (id === 'background' ? '<small>Colour, image and grid are set separately for each floor.</small>' : '') + '<label><input type="checkbox" data-v="' + id + '"' + (layers[id].vis ? ' checked' : '') + '> Show</label>';
+    if (id === 'background') h += '<label>Colour <input type="color" id="bgc" value="' + bg + '"></label>'
+      + '<label class="filebtn" title="Click to choose an image file">Choose background image… <input type="file" id="bgimg" accept="image/*"></label>'
+      + '<span style="display:flex;flex-direction:column;gap:4px"><select id="bgfit" title="How the image fits the map"><option value="cover"' + (bgFit === 'cover' ? ' selected' : '') + '>Fill (crop)</option><option value="stretch"' + (bgFit === 'stretch' ? ' selected' : '') + '>Stretch</option><option value="contain"' + (bgFit === 'contain' ? ' selected' : '') + '>Fit inside</option></select><button type="button" id="bgclr"' + (bgImg ? '' : ' disabled') + '>Remove image</button></span>'
+      + '<label><input type="checkbox" id="gl"' + (gridOn ? ' checked' : '') + '> Grid lines</label>'
+      + '<label>Grid colour <input type="color" id="gcol" value="' + (gridColor || '#282014') + '"></label>'
+      + '<label><input type="checkbox" id="gauto"' + (gridColor ? '' : ' checked') + '> Automatic grid colour</label>'
+      + '<label style="flex-direction:column;align-items:stretch"><span>Thickness: <span id="gwv">' + gridWidth + '</span>px</span><input type="range" id="gw" min="0.5" max="8" step="0.5" value="' + gridWidth + '" style="display:block;width:100%"></label>'
+      + '<label style="flex-direction:column;align-items:stretch"><span>Opacity</span><input type="range" id="ga" min="0.05" max="1" step="0.05" value="' + gridAlpha + '" style="display:block;width:100%"></label>';
+    else h += '<label><input type="checkbox" data-k="' + id + '"' + (layers[id].lock ? ' checked' : '') + '> Lock</label>';
+    if (id === 'stairs') h += '<label title="Staircases with no texture stay invisible unless this is on"><input type="checkbox" id="bareOut"' + (showBare ? ' checked' : '') + '> Outline staircases that have no texture</label>';
+    d.innerHTML = h; el.appendChild(d);
+  });
+}
+$('layers').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.v) { layers[t.dataset.v].vis = t.checked; applyLayers(); }
+  else if (t.dataset.k) { layers[t.dataset.k].lock = t.checked; applyLayers(); }
+  else if (t.id === 'gl') { gridOn = t.checked; drawBase(); markDirty(); }
+  else if (t.id === 'gauto') { gridColor = t.checked ? '' : $('gcol').value; drawBase(); markDirty(); }
+  else if (t.id === 'bgfit') { bgFit = t.value; drawBase(); markDirty(); }
+  else if (t.id === 'bgimg') { loadBgFile(t.files[0]); t.value = ''; }
+  else if (t.id === 'bareOut') { showBare = t.checked; drawBase(); markDirty(); }
+});
+$('layers').addEventListener('click', e => { if (e.target.id === 'bgclr') { setBgImg(''); markDirty(); } });
+$('layers').addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'bgc') { bg = t.value; drawBase(); markDirty(); }
+  else if (t.id === 'gcol') { gridColor = t.value; const a = $('gauto'); if (a) a.checked = false; drawBase(); markDirty(); }
+  else if (t.id === 'gw') { gridWidth = +t.value; $('gwv').textContent = gridWidth; drawBase(); markDirty(); }
+  else if (t.id === 'ga') { gridAlpha = +t.value; drawBase(); markDirty(); }
+});
+/* background image: shrunk so the saved file stays small */
+const bgCache = new Map();
+// Use an image as the background of the floor being viewed (cached, so switching floors is instant).
+function setBgImg(src, done) {
+  bgImg = src || '';
+  if (!bgImg) { bgEl = null; renderLayers(); drawBase(); if (done) done(); return; }
+  const hit = bgCache.get(bgImg);
+  if (hit) { bgEl = hit; renderLayers(); drawBase(); if (done) done(); return; }
+  const mine = bgImg, im = new Image();
+  im.onload = () => { bgCache.set(mine, im); if (bgImg !== mine) return; bgEl = im; renderLayers(); drawBase(); if (done) done(); };
+  im.onerror = () => { if (bgImg !== mine) return; bgImg = ''; bgEl = null; renderLayers(); drawBase(); msg('That image could not be loaded.'); };
+  im.src = mine;
+}
+// Read a chosen image file, shrink it, and use it as the background.
+function loadBgFile(f) {
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 2400 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      setBgImg(c.toDataURL('image/jpeg', 0.88)); markDirty();
+    };
+    im.onerror = () => msg('That file is not an image.');
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+// Apply show/hide and lock changes of the layers.
+function applyLayers() {
+  layer.style.display = layers.tokens.vis ? '' : 'none';
+  board.classList.toggle('tlock', layers.tokens.lock);
+  renderLayers(); drawBase(); drawOver(); renderTokens();
+}
+
+/* ===== [S08] overlay geometry ===== */
+const isRuler = o => o.type === 'ruler' || o.type === 'walk';
+// Begin a new overlay at the pointer.
+function startOverlay(x, y) {
+  const o = { type: tool, w: Math.max(1, +$('lineFt').value || 5) / ftSq, len: 1, ang: 0, half: 1.5 };
+  const corner = ['ruler', 'sphere', 'rect'].includes(tool);
+  o.ox = corner ? Math.round(x) : Math.floor(x) + .5; o.oy = corner ? Math.round(y) : Math.floor(y) + .5;
+  o.ex = o.ox; o.ey = o.oy;
+  if (tool === 'square') { o.ex = o.ox + o.half; o.ey = o.oy + o.half; }
+  return o;
+}
+// Resize the overlay that is being dragged.
+function updateOverlay(o, x, y) {
+  if (o.type === 'ruler' || o.type === 'rect') { o.ex = Math.round(x); o.ey = Math.round(y); return; }
+  if (o.type === 'walk') { o.ex = Math.floor(x) + .5; o.ey = Math.floor(y) + .5; return; }
+  const dx = x - o.ox, dy = y - o.oy, d = Math.hypot(dx, dy);
+  if (o.type === 'square') {
+    o.len = Math.max(1, Math.round(Math.max(Math.abs(dx), Math.abs(dy)))); o.half = o.len + .5;
+    o.ex = o.ox + o.half; o.ey = o.oy + o.half; return;
+  }
+  if (d > .2) o.ang = Math.atan2(dy, dx);
+  o.len = Math.max(1, Math.round(d));
+  o.ex = o.ox + Math.cos(o.ang) * o.len; o.ey = o.oy + Math.sin(o.ang) * o.len;
+}
+// Is the point (x, y), measured in squares, inside this overlay?
+function inShape(o, x, y) {
+  const e = 1e-6;
+  if (o.type === 'rect')
+    return x >= Math.min(o.ox, o.ex) - e && x <= Math.max(o.ox, o.ex) + e && y >= Math.min(o.oy, o.ey) - e && y <= Math.max(o.oy, o.ey) + e;
+  const dx = x - o.ox, dy = y - o.oy;
+  if (o.type === 'sphere') return Math.abs(dx) <= o.len + e && Math.abs(dy) <= o.len + e;
+  if (o.type === 'square') return Math.abs(dx) <= o.half + e && Math.abs(dy) <= o.half + e;
+  const al = dx * Math.cos(o.ang) + dy * Math.sin(o.ang), pe = -dx * Math.sin(o.ang) + dy * Math.cos(o.ang);
+  if (al < -e || al > o.len + e) return false;
+  return Math.abs(pe) <= (o.type === 'cone' ? al / 2 : o.w / 2) + e;
+}
+// Canvas outline of an overlay.
+function pathOf(o) {
+  const p = new Path2D(), k = cell;
+  if (o.type === 'rect') { p.rect(o.ox * k, o.oy * k, (o.ex - o.ox) * k, (o.ey - o.oy) * k); return p; }
+  if (o.type === 'sphere') { p.rect((o.ox - o.len) * k, (o.oy - o.len) * k, 2 * o.len * k, 2 * o.len * k); return p; }
+  if (o.type === 'square') { p.rect((o.ox - o.half) * k, (o.oy - o.half) * k, 2 * o.half * k, 2 * o.half * k); return p; }
+  const ux = Math.cos(o.ang), uy = Math.sin(o.ang), px = -uy, py = ux;
+  const bx = o.ox + ux * o.len, by = o.oy + uy * o.len, h = (o.type === 'cone' ? o.len : o.w) / 2;
+  if (o.type === 'cone') p.moveTo(o.ox * k, o.oy * k);
+  else { p.moveTo((o.ox + px * h) * k, (o.oy + py * h) * k); p.lineTo((o.ox - px * h) * k, (o.oy - py * h) * k); }
+  p.lineTo((bx - px * h) * k, (by - py * h) * k); p.lineTo((bx + px * h) * k, (by + py * h) * k);
+  p.closePath(); return p;
+}
+// Text label of an overlay (distance, size, ...).
+function labelOf(o) {
+  const f = n => Math.round(n * ftSq * 10) / 10;
+  if (o.type === 'ruler') return Number((Math.hypot(o.ex - o.ox, o.ey - o.oy) * ftSq).toFixed(2)) + ' ft';
+  if (o.type === 'walk') { const n = Math.round(Math.max(Math.abs(o.ex - o.ox), Math.abs(o.ey - o.oy))); return n * ftSq + ' ft of movement (' + n + ' squares)'; }
+  if (o.type === 'cone') return f(o.len) + ' ft cone';
+  if (o.type === 'line') return f(o.len) + ' × ' + f(o.w) + ' ft line';
+  if (o.type === 'sphere') return f(o.len) + ' ft radius sphere (' + f(2 * o.len) + ' ft across)';
+  if (o.type === 'square') return f(2 * o.half) + ' ft square';
+  return f(Math.abs(o.ex - o.ox)) + ' × ' + f(Math.abs(o.ey - o.oy)) + ' ft';
+}
+// Tokens visible on this floor that an overlay covers.
+function tokensIn(o) {
+  return viewTokens().filter(t => {
+    for (let i = 0; i < t.w; i++) for (let j = 0; j < t.h; j++)
+      if (inShape(o, t.col + i + .5, t.row + j + .5)) return true;
+    return false;
+  });
+}
+// Ring the tokens inside overlays and show the overlay summary in the bottom bar.
+function updateHits() {
+  const show = layers.overlays.vis, ids = new Set();
+  if (show) overlays.filter(o => !isRuler(o)).forEach(o => tokensIn(o).forEach(t => ids.add(t.id)));
+  layer.querySelectorAll('.tok').forEach(d => d.classList.toggle('hit', ids.has(+d.dataset.id)));
+  const last = overlays[overlays.length - 1];
+  if (!last || !show) { $('status').textContent = ''; return; }
+  if (isRuler(last)) { $('status').textContent = labelOf(last); return; }
+  let n = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (inShape(last, c + .5, r + .5)) n++;
+  $('status').textContent = labelOf(last) + ': ' + n + ' squares, ' + tokensIn(last).length + ' tokens inside';
+}
+
+/* ===== [S09] drawing ===== */
+function drawBase() {
+  cv.width = cols * cell; cv.height = rows * cell;
+  if (layers.background.vis) {
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (bgEl) {
+      const W = cv.width, H = cv.height, iw = bgEl.naturalWidth, ih = bgEl.naturalHeight;
+      if (bgFit === 'stretch') ctx.drawImage(bgEl, 0, 0, W, H);
+      else {
+        const k = bgFit === 'contain' ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
+        ctx.drawImage(bgEl, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
+      }
+    }
+  }
+  if (layers.paint.vis)
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const p = terrain[r][c] && pre(terrain[r][c]);
+      if (p) { ctx.fillStyle = p.color; ctx.fillRect(c * cell, r * cell, cell, cell); }
+    }
+  if (layers.stairs.vis) drawStairs();
+  if (layers.background.vis && gridOn) {
+    const n = parseInt(bg.slice(1), 16), lum = (.299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255)) / 255;
+    let rgb = lum < .45 ? [255, 255, 255] : [40, 30, 20];
+    if (gridColor) { const g = parseInt(gridColor.slice(1), 16); rgb = [g >> 16, (g >> 8) & 255, g & 255]; }
+    ctx.strokeStyle = 'rgba(' + rgb.join(',') + ',' + gridAlpha + ')'; ctx.lineWidth = gridWidth; ctx.beginPath();
+    const hw2 = gridWidth / 2, W = cols * cell, H = rows * cell;
+    for (let c = 0; c <= cols; c++) { const x = clamp(c * cell, hw2, W - hw2); ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let r = 0; r <= rows; r++) { const y = clamp(r * cell, hw2, H - hw2); ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+  }
+}
+// The squares covered by the rectangle being dragged.
+function dragBox() {
+  return { a: Math.min(drag.c0, drag.c1), b: Math.max(drag.c0, drag.c1), r0: Math.min(drag.r0, drag.r1), r1: Math.max(drag.r0, drag.r1) };
+}
+// Draw the overlay canvas: overlays, drag previews, blocked-staircase outlines.
+function drawOver() {
+  ov.width = cols * cell; ov.height = rows * cell;
+  const col = ocol();
+  if (layers.overlays.vis) overlays.forEach(o => {
+    if (isRuler(o)) {
+      octx.beginPath(); octx.moveTo(o.ox * cell, o.oy * cell); octx.lineTo(o.ex * cell, o.ey * cell);
+      octx.strokeStyle = '#000'; octx.lineWidth = 5; octx.stroke();
+      octx.strokeStyle = col; octx.lineWidth = 2.5; octx.stroke();
+      [[o.ox, o.oy], [o.ex, o.ey]].forEach(([x, y]) => { octx.beginPath(); octx.arc(x * cell, y * cell, 5, 0, 7); octx.fillStyle = col; octx.fill(); octx.strokeStyle = '#000'; octx.lineWidth = 1.5; octx.stroke(); });
+    } else {
+      const p = pathOf(o);
+      octx.fillStyle = col; octx.globalAlpha = .16; octx.fill(p);
+      octx.globalAlpha = .38;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (inShape(o, c + .5, r + .5)) octx.fillRect(c * cell, r * cell, cell, cell);
+      octx.globalAlpha = 1; octx.strokeStyle = col; octx.lineWidth = 2.5; octx.stroke(p);
+      octx.beginPath(); octx.arc(o.ox * cell, o.oy * cell, 5, 0, 7); octx.fillStyle = '#fff'; octx.fill(); octx.strokeStyle = '#000'; octx.lineWidth = 1.5; octx.stroke();
+    }
+    const txt = labelOf(o), fs = Math.max(12, cell * .36);
+    octx.font = 'bold ' + fs + 'px Georgia, serif';
+    const w = octx.measureText(txt).width + 12;
+    const lx = clamp(o.ex * cell, w / 2, ov.width - w / 2), ly = clamp(o.ey * cell - fs, fs, ov.height - fs);
+    octx.fillStyle = 'rgba(0,0,0,.78)'; octx.fillRect(lx - w / 2, ly - fs / 2 - 4, w, fs + 8);
+    octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillText(txt, lx, ly);
+  });
+  if (drag) {
+    const { a, b, r0, r1 } = dragBox(), x = a * cell, y = r0 * cell, w = (b - a + 1) * cell, h = (r1 - r0 + 1) * cell;
+    if (drag.kind === 'erase') {
+      octx.fillStyle = 'rgba(255,59,48,.25)'; octx.fillRect(x, y, w, h);
+      octx.setLineDash([7, 5]); octx.strokeStyle = '#ff3b30'; octx.lineWidth = 2; octx.strokeRect(x + 1, y + 1, w - 2, h - 2); octx.setLineDash([]);
+    } else if (drag.kind === 'stairs') {
+      if (stairTex !== 'none') {
+        const im = stairImg(stairTex || defaultStairTex());
+        octx.globalAlpha = .75;
+        if (im.complete && im.naturalWidth) octx.drawImage(im, x, y, w, h); else { octx.fillStyle = '#b9b2a3'; octx.fillRect(x, y, w, h); }
+      }
+      const bl = stairsReady(true) ? stairBlockers(a, r0, b - a + 1, r1 - r0 + 1, stairA, stairB) : [];
+      octx.globalAlpha = 1; octx.strokeStyle = '#000'; octx.lineWidth = 4; octx.strokeRect(x + 2, y + 2, w - 4, h - 4);
+      octx.setLineDash([8, 5]); octx.strokeStyle = bl.length ? '#ff3b30' : '#fff'; octx.lineWidth = 2; octx.strokeRect(x + 2, y + 2, w - 4, h - 4); octx.setLineDash([]);
+      if (bl.length) { octx.fillStyle = 'rgba(255,59,48,.35)'; octx.fillRect(x, y, w, h); bl.forEach(z => outlineStair(z, .8)); }
+    } else {
+      const p = pre(curPreset);
+      octx.globalAlpha = .6; octx.fillStyle = p.color; octx.fillRect(x, y, w, h); octx.globalAlpha = 1;
+      octx.strokeStyle = p.color; octx.lineWidth = 2; octx.strokeRect(x, y, w, h);
+    }
+  }
+  drawStairFlash();
+}
+// Redraw everything.
+function drawAll() { drawBase(); renderTokens(); drawOver(); }
+// Work out the square size from the window size and the zoom, then redraw.
+function fit() {
+  const t = $('table');
+  const base = clamp(Math.floor(Math.min((t.offsetWidth - 60) / cols, (t.offsetHeight - 60) / rows)), 8, 120);
+  const mx = Math.max(8, Math.min(300, Math.floor(16000 / cols), Math.floor(16000 / rows), Math.floor(Math.sqrt(3.5e7 / (cols * rows)))));
+  const want = Math.round(base * zoom);
+  cell = clamp(want, 4, mx);
+  if (cell !== want) zoom = cell / base;      // hit a limit: report the real zoom
+  $('zoomLbl').textContent = Math.round(zoom * 100) + '%';
+  drawAll();
+}
+new ResizeObserver(fit).observe($('table'));
+
+/* ===== [S10] zoom and pan ===== */
+let zoomRaf = 0, zoomAnchor = null;
+// Zoom to a level, keeping the map point under (cx, cy) fixed on screen.
+function zoomTo(z, cx, cy) {
+  zoom = clamp(z, .2, 10);
+  const t = $('table'), tr = t.getBoundingClientRect(), b = cv.getBoundingClientRect();
+  if (cx == null) { cx = tr.left + tr.width / 2; cy = tr.top + tr.height / 2; }
+  zoomAnchor = { mx: (cx - b.left) / cell, my: (cy - b.top) / cell, cx, cy };   // map point under the pointer stays put
+  if (zoomRaf) return;
+  zoomRaf = requestAnimationFrame(() => {
+    zoomRaf = 0; fit();
+    const a = zoomAnchor; zoomAnchor = null; if (!a) return;
+    const nb = cv.getBoundingClientRect();
+    t.scrollLeft += nb.left + a.mx * cell - a.cx; t.scrollTop += nb.top + a.my * cell - a.cy;
+  });
+}
+// Zoom back to fit the screen.
+function zoomReset() { zoom = 1; fit(); $('table').scrollLeft = 0; $('table').scrollTop = 0; }
+$('table').addEventListener('wheel', e => {
+  if (e.shiftKey) return;            // Shift + wheel keeps the normal sideways scroll
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 100 : e.deltaY;
+  zoomTo(zoom * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
+}, { passive: false });
+// Begin dragging the map around (only possible when zoomed in).
+function startPan(e) {
+  const t = $('table');
+  if (t.scrollWidth <= t.clientWidth && t.scrollHeight <= t.clientHeight) return;
+  pan = { x: e.clientX, y: e.clientY, sl: t.scrollLeft, st: t.scrollTop }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing';
+}
+cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+
+/* ===== [S11] pointer input on the map ===== */
+const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / cell, (e.clientY - b.top) / cell]; };
+// Paint one square with the selected preset.
+function paintCell(c, r) {
+  if (terrain[r][c] === curPreset) return;
+  terrain[r][c] = curPreset; drawBase();
+}
+// Finish dragging a rectangle: fill it with paint or erase it.
+function commitDrag() {
+  const { a, b, r0, r1 } = dragBox(), erase = drag.kind === 'erase';
+  pushUndo();
+  for (let r = r0; r <= r1; r++) for (let c = a; c <= b; c++) terrain[r][c] = erase ? null : curPreset;
+  drawBase();
+}
+cv.addEventListener('pointerdown', e => {
+  if (e.button === 2) return;
+  select(null);
+  if (e.button === 1) return startPan(e);
+  if (e.button !== 0) return;
+  if (tool === 'select') {
+    if (overlays.length && !$('keep').checked) { pushUndo(); overlays = []; drawOver(); updateHits(); }
+    return startPan(e);
+  }
+  const [x, y] = pt(e), c = clamp(Math.floor(x), 0, cols - 1), r = clamp(Math.floor(y), 0, rows - 1);
+  const isPaint = ['paint', 'erase', 'stairs'].includes(tool), isOv = OVERLAY_TOOLS.includes(tool);
+  const lay = tool === 'stairs' ? layers.stairs : layers.paint;
+  if (isPaint && (!lay.vis || lay.lock)) return msg('The ' + (tool === 'stairs' ? 'stairs' : 'paint') + ' layer is hidden or locked.');
+  if (isOv && (!layers.overlays.vis || layers.overlays.lock)) return msg('The overlays layer is hidden or locked.');
+  if (tool === 'paint' && !pre(curPreset)) return msg('Create a preset first.');
+  if (tool === 'stairs' && !stairsReady()) return;
+  down = true; cv.setPointerCapture(e.pointerId);
+  if (tool === 'erase') drag = { kind: 'erase', c0: c, r0: r, c1: c, r1: r };
+  else if (tool === 'paint') {
+    if (e.shiftKey) drag = { kind: 'rect', c0: c, r0: r, c1: c, r1: r };
+    else { pushUndo(); paintCell(c, r); }
+  } else if (tool === 'stairs') {
+    drag = { kind: 'stairs', c0: c, r0: r, c1: c, r1: r };
+  } else {
+    pushUndo();
+    if (!$('keep').checked) overlays = [];
+    cur = startOverlay(x, y); overlays.push(cur); updateHits();
+  }
+  drawOver();
+});
+cv.addEventListener('pointermove', e => {
+  if (pan) { const t = $('table'); t.scrollLeft = pan.sl - (e.clientX - pan.x); t.scrollTop = pan.st - (e.clientY - pan.y); return; }
+  const [x, y] = pt(e), c = clamp(Math.floor(x), 0, cols - 1), r = clamp(Math.floor(y), 0, rows - 1);
+  if (!down) return;
+  if (drag) { drag.c1 = c; drag.r1 = r; drawOver(); }
+  else if (tool === 'paint') paintCell(c, r);
+  else if (cur) { updateOverlay(cur, x, y); drawOver(); updateHits(); }
+});
+cv.addEventListener('pointerup', () => {
+  if (pan) { pan = null; cv.style.cursor = tool === 'select' ? 'grab' : ''; return; }
+  if (drag) { if (drag.kind === 'stairs') commitStairs(); else commitDrag(); drag = null; }
+  down = false; cur = null; drawOver(); markDirty();
+});
+cv.addEventListener('pointercancel', () => { pan = null; cv.style.cursor = tool === 'select' ? 'grab' : ''; });
+cv.addEventListener('contextmenu', e => {
+  const [x, y] = pt(e), s = stairAtCell(Math.floor(x), Math.floor(y));
+  if (!s) return;
+  e.preventDefault(); select(null); showCtx(e.clientX, e.clientY, stairMenu(s));
+});
+
+/* ===== [S12] tokens and the tray ===== */
+const inRect = (e, el) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+// Select a token (null clears the selection).
+function select(id) {
+  selected = id;
+  layer.querySelectorAll('.tok').forEach(el => el.classList.toggle('sel', +el.dataset.id === id));
+}
+// Pie-slice shape used when several tokens share one square.
+function sliceClip(i, n) {
+  if (n === 2) return i === 0 ? 'polygon(-100% -100%,50% -100%,50% 200%,-100% 200%)' : 'polygon(50% -100%,200% -100%,200% 200%,50% 200%)';
+  const step = 360 / n, a0 = (n === 3 ? -90 : -180) + i * step, a1 = a0 + step;
+  const p = a => (50 + 400 * Math.cos(a * Math.PI / 180)) + '% ' + (50 + 400 * Math.sin(a * Math.PI / 180)) + '%';
+  return 'polygon(50% 50%,' + p(a0) + ',' + p(a1) + ')';
+}
+// Rebuild the token layer: this floor's tokens plus tokens on shared staircases; also handles dragging them.
+function renderTokens() {
+  layer.innerHTML = '';
+  const vt = viewTokens(), groups = {};
+  vt.forEach(t => { const k = t.col + ',' + t.row + ',' + t.w + 'x' + t.h; (groups[k] = groups[k] || []).push(t); });
+  vt.forEach(t => {
+    const g = groups[t.col + ',' + t.row + ',' + t.w + 'x' + t.h], idx = g.indexOf(t);
+    if (idx >= 4) return;
+    const d = document.createElement('div');
+    d.className = 'tok' + (t.id === selected ? ' sel' : ''); d.dataset.id = t.id; d.style.zIndex = 40 - t.w * t.h;
+    const sw = t.w * cell - 6, sh = t.h * cell - 6, rad = radiusOf(t);
+    Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 3) + 'px', top: (t.row * cell + 3) + 'px', backgroundImage: 'url(' + t.img + ')' });
+    const nm = sheetName(t); if (nm) d.title = nm;
+    d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); select(t.id); showCtx(e.clientX, e.clientY, tokenMenu(t)); });
+    if (g.length > 1) d.style.clipPath = sliceClip(idx, Math.min(g.length, 4));
+    let dr = false, moved = false, before = null, oc = 0, orow = 0, gx = 0, gy = 0, sx = 0, sy = 0, ghost = null;
+    const finish = () => { dr = false; $('tray').classList.remove('drop'); if (ghost) { ghost.remove(); ghost = null; } };
+    d.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      hideCtx(); e.stopPropagation(); select(t.id); dr = true; moved = false; before = snap(); oc = t.col; orow = t.row;
+      const b = d.getBoundingClientRect(); gx = e.clientX - b.left; gy = e.clientY - b.top; sx = e.clientX; sy = e.clientY;
+      d.setPointerCapture(e.pointerId);
+    });
+    d.addEventListener('pointermove', e => {
+      if (!dr) return;
+      if (!ghost) {
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) < 4) return;
+        ghost = document.createElement('div'); ghost.className = 'ghost'; moved = true;
+        Object.assign(ghost.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, backgroundImage: d.style.backgroundImage });
+        document.body.appendChild(ghost); d.style.opacity = .3;
+      }
+      ghost.style.left = (e.clientX - gx) + 'px'; ghost.style.top = (e.clientY - gy) + 'px';
+      $('tray').classList.toggle('drop', inRect(e, $('tray')));
+    });
+    d.addEventListener('pointerup', e => {
+      if (!dr) return;
+      const wasMoved = moved; finish();
+      if (!wasMoved) return renderTokens();
+      if (inRect(e, $('tray'))) {
+        pushUndo(before);
+        const st = { ...t }; delete st.col; delete st.row; stored.push(st);
+        removeTok(t.id); if (selected === t.id) selected = null;
+        renderTokens(); renderTray(); return;
+      }
+      const b = cv.getBoundingClientRect();
+      t.col = clamp(Math.round((e.clientX - gx - b.left - 3) / cell), 0, Math.max(0, cols - t.w));
+      t.row = clamp(Math.round((e.clientY - gy - b.top - 3) / cell), 0, Math.max(0, rows - t.h));
+      const pickedUp = !tokens.includes(t);       // it was standing on a shared staircase: this floor takes it over
+      adoptTok(t);
+      if (t.col !== oc || t.row !== orow || pickedUp) pushUndo(before);
+      renderTokens();
+    });
+    d.addEventListener('pointercancel', () => { finish(); renderTokens(); });
+    layer.appendChild(d);
+  });
+  Object.values(groups).forEach(g => {
+    if (g.length < 5) return;
+    const t = g[0], sw = t.w * cell - 6, sh = t.h * cell - 6, bs = Math.max(14, Math.round(Math.min(sw, sh) * .3)), pb = document.createElement('div');
+    pb.className = 'plus'; pb.textContent = '+'; pb.style.zIndex = 41 - t.w * t.h;
+    Object.assign(pb.style, { width: bs + 'px', height: bs + 'px', fontSize: Math.round(bs * .85) + 'px',
+      left: (t.col * cell + 3 + sw * .854 - bs / 2) + 'px', top: (t.row * cell + 3 + sh * .854 - bs / 2) + 'px' });
+    layer.appendChild(pb);
+  });
+  updateHits();
+}
+// Draw the token tray at the bottom and handle dragging tokens out of it.
+function renderTray() {
+  const box = $('trayItems'); box.innerHTML = '';
+  $('trayTitle').textContent = 'Token tray' + (stored.length ? ' (' + stored.length + ')' : '');
+  stored.forEach(t => {
+    const d = document.createElement('div'); d.className = 'thumb';
+    const tk = 42 / Math.max(t.w, t.h);
