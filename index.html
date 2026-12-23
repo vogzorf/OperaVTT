@@ -186,7 +186,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
 (()=>{
  const $=id=>document.getElementById(id);
  let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',confirmClear:true};
- try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}\n // Migrate the previous 20–48 px slider value to a 1–4 square token size.\n prefs.tokenScale=Math.max(1,Math.min(4,Math.round((Number(prefs.tokenScale)||1)>4?(Number(prefs.tokenScale)-20)/7+1:Number(prefs.tokenScale))));
+ try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  // Keep old stored preferences harmlessly, but only expose square-board settings.
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
@@ -194,12 +194,12 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
   document.documentElement.style.setProperty('--mo-font',prefs.text);
   document.body.style.fontSize=prefs.text;
   $('moTheme').value=prefs.theme;$('moText').value=prefs.text;
-  $('moTokenColor').value=prefs.tokenColor;$('moTokenScale').value=prefs.tokenScale;
+  $('moTokenColor').value=prefs.tokenColor;
   $('moConfirmClear').checked=!!prefs.confirmClear;
  }
  function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moSettings').hidden=view!=='settings'}
  apply();show('home');
- $('openSquare').onclick=()=>{\n  // Apply global defaults to the new-token size controls on entry.\n  $('tw').value=String(prefs.tokenScale);$('th').value=String(prefs.tokenScale);\n  show('square');\n };
+ $('openSquare').onclick=()=>show('square');
  $('openSettings').onclick=()=>show('settings');
  $('settingsBack').onclick=()=>show('home');
  $('moTheme').onchange=e=>{prefs.theme=e.target.value;apply();save()};
