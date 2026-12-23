@@ -998,3 +998,691 @@ function renderTray() {
   stored.forEach(t => {
     const d = document.createElement('div'); d.className = 'thumb';
     const tk = 42 / Math.max(t.w, t.h);
+    Object.assign(d.style, { width: Math.max(18, Math.round(t.w * tk)) + 'px', height: Math.max(18, Math.round(t.h * tk)) + 'px', borderRadius: radiusOf(t) });
+    d.title = 'Drag onto the map (' + t.w + ' × ' + t.h + ')';
+    d.style.backgroundImage = 'url(' + t.img + ')';
+    d.addEventListener('pointerdown', e => {
+      if (!layers.tokens.vis || layers.tokens.lock) return msg('The tokens layer is hidden or locked.');
+      e.preventDefault(); d.setPointerCapture(e.pointerId);
+      const g = document.createElement('div'), sw = t.w * cell - 6, sh = t.h * cell - 6;
+      g.className = 'ghost'; Object.assign(g.style, { width: sw + 'px', height: sh + 'px', borderRadius: radiusOf(t), backgroundImage: d.style.backgroundImage });
+      document.body.appendChild(g);
+      const mv = ev => { g.style.left = (ev.clientX - sw / 2) + 'px'; g.style.top = (ev.clientY - sh / 2) + 'px'; };
+      mv(e);
+      const up = ev => {
+        d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); g.remove();
+        if (inRect(ev, cv)) {
+          const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left) / cell, y = (ev.clientY - b.top) / cell;
+          pushUndo(); stored = stored.filter(z => z !== t);
+          tokens.push({ ...t, col: clamp(Math.round(x - t.w / 2), 0, cols - t.w), row: clamp(Math.round(y - t.h / 2), 0, rows - t.h) });
+          selected = t.id; renderTokens();
+        }
+        renderTray(); markDirty();
+      };
+      d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up);
+    });
+    box.appendChild(d);
+  });
+}
+// Crop a chosen picture to a token's shape.
+function fitImage(file, w, h) {
+  return new Promise(res => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const pw = 128 * w, ph = 128 * h, c = document.createElement('canvas'); c.width = pw; c.height = ph;
+      const k = Math.max(pw / img.width, ph / img.height), cw = pw / k, ch = ph / k; // centre-crop to the token's shape
+      c.getContext('2d').drawImage(img, (img.width - cw) / 2, (img.height - ch) / 2, cw, ch, 0, 0, pw, ph);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/png'));
+    };
+    img.src = url;
+  });
+}
+$('imgFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const w = Math.min(+$('tw').value, cols), h = Math.min(+$('th').value, rows), img = await fitImage(f, w, h);
+  const [fc, fr] = freeSpot(w, h); pushUndo(); tokens.push({ id: nextId++, col: fc, row: fr, w, h, img });
+  selected = tokens[tokens.length - 1].id; e.target.value = ''; renderTokens();
+};
+// First empty place for a new token of the given size.
+function freeSpot(w, h) {
+  for (let r = 0; r <= rows - h; r++) for (let c = 0; c <= cols - w; c++)
+    if (!viewTokens().some(t => c < t.col + t.w && t.col < c + w && r < t.row + t.h && t.row < r + h)) return [c, r];
+  return [0, 0];
+}
+const radiusOf = t => t.w === t.h ? '50%' : '9999px';   // round tokens, pill-shaped long tokens
+
+/* A token standing on a staircase belongs to both floors the staircase joins. On either floor it is shown and can be
+   picked up; dropping it anywhere makes it part of the floor you are viewing. */
+function sharedTokens() {
+  const out = [], seen = new Set(tokens.map(t => t.id));
+  stairs.forEach(z => {
+    if (!onThisFloor(z)) return;
+    floorTokens(otherFloor(z)).forEach(t => { if (!seen.has(t.id) && overlapsStair(t, z)) { seen.add(t.id); out.push(t); } });
+  });
+  return out;
+}
+const viewTokens = () => tokens.concat(sharedTokens());                 // every token visible and usable on this floor
+const allTokens = () => floors.flatMap(f => floorTokens(f.id));          // every token on the map, all floors
+function removeTok(id) {                                                 // delete a token wherever it lives
+  tokens = tokens.filter(t => t.id !== id);
+  floors.forEach(f => { if (f.id !== curFloor) f.tokens = f.tokens.filter(t => t.id !== id); });
+}
+function adoptTok(t) {                                                   // make a (shared) token part of the current floor
+  if (tokens.includes(t)) return;
+  floors.forEach(f => { if (f.id !== curFloor) f.tokens = f.tokens.filter(z => z !== t); });
+  tokens.push(t);
+}
+
+/* Long tokens (not square) can be turned 90 degrees clockwise: the size swaps and the picture turns with it. */
+function turnImage(src) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement('canvas'); c.width = im.height; c.height = im.width;
+      const g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(im, 0, 0);
+      res(c.toDataURL('image/png'));
+    };
+    im.src = src;
+  });
+}
+// Turn a long token 90 degrees clockwise around its centre (picture included).
+async function rotateToken(id) {
+  const t = viewTokens().find(z => z.id === id); if (!t) return;
+  if (t.w === t.h) return msg('Only long tokens can be rotated.');
+  const nw = t.h, nh = t.w;
+  if (nw > cols || nh > rows) return msg('The map is too small to turn this token.');
+  pushUndo(); adoptTok(t);
+  t.img = await turnImage(t.img);
+  t.col = clamp(Math.round(t.col + (t.w - nw) / 2), 0, cols - nw);      // turn around its centre
+  t.row = clamp(Math.round(t.row + (t.h - nh) / 2), 0, rows - nh);
+  t.w = nw; t.h = nh; selected = t.id; renderTokens(); markDirty();
+}
+
+/* ===== [S13] right-click menu ===== */
+function showCtx(x, y, items) {
+  const m = $('ctx'); m.innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = it.label;
+    if (it.danger) b.className = 'danger';
+    b.onclick = () => { hideCtx(); it.fn(); };
+    m.appendChild(b);
+  });
+  m.hidden = false;
+  m.style.left = Math.max(4, Math.min(x, innerWidth - m.offsetWidth - 4)) + 'px';
+  m.style.top = Math.max(4, Math.min(y, innerHeight - m.offsetHeight - 4)) + 'px';
+  m.firstChild.focus();
+}
+// Close the right-click menu.
+function hideCtx() { $('ctx').hidden = true; }
+document.addEventListener('pointerdown', e => { if (!$('ctx').hidden && !$('ctx').contains(e.target)) hideCtx(); }, true);
+document.addEventListener('keydown', e => {
+  if ($('ctx').hidden) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); hideCtx(); }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    const b = [...$('ctx').children], i = b.indexOf(document.activeElement), d = e.key === 'ArrowDown' ? 1 : -1;
+    b[(i + d + b.length) % b.length].focus();
+  }
+}, true);
+addEventListener('resize', hideCtx); addEventListener('blur', hideCtx); document.addEventListener('scroll', hideCtx, true);
+$('ctx').addEventListener('contextmenu', e => e.preventDefault());
+
+/* ===== [S14] character sheet (Markdown text per token) ===== */
+const SHEET_TEMPLATE = `# Character name
+
+**Level:** 1
+**Class / role:**
+**HP:** 10 / 10
+**AC:** 10
+
+## Attributes
+| STR | DEX | CON | INT | WIS | CHA |
+|---|---|---|---|---|---|
+| 10 | 10 | 10 | 10 | 10 | 10 |
+
+## Inventory
+- [ ] Item one
+- [ ] Item two
+- Gold: 0
+
+## Notes
+`;
+// Hover name of a token: the first "# heading" of its sheet.
+function sheetName(t) { const m = t.sheet && /^#\s+(.+)$/m.exec(t.sheet); return m ? m[1].trim() : ''; }
+let sheetId = null;
+// The token whose sheet is open.
+const sheetTok = () => allTokens().concat(stored).find(t => t.id === sheetId);
+// Open the character sheet (Markdown) of a token.
+function openSheet(id) {
+  const t = viewTokens().find(z => z.id === id); if (!t) return;
+  sheetId = id; $('sText').value = t.sheet != null ? t.sheet : SHEET_TEMPLATE;
+  $('sTitle').textContent = 'Character sheet' + (sheetName(t) ? ': ' + sheetName(t) : '');
+  $('sdlg').showModal();
+  sheetMode(t.sheet != null && t.sheet.trim() ? 'view' : 'edit');
+}
+// Switch the sheet between Edit and Preview.
+function sheetMode(m) {
+  const v = m === 'view';
+  $('sText').hidden = v; $('sPrev').hidden = !v;
+  $('sEdit').classList.toggle('on', !v); $('sView').classList.toggle('on', v);
+  if (v) $('sPrev').innerHTML = md($('sText').value); else $('sText').focus();
+}
+$('sEdit').onclick = () => sheetMode('edit'); $('sView').onclick = () => sheetMode('view');
+$('sText').addEventListener('input', () => {
+  const t = sheetTok(); if (!t) return; t.sheet = $('sText').value; markDirty();
+});
+$('sPrev').addEventListener('change', e => {
+  const c = e.target; if (c.dataset.ln == null) return;
+  const L = $('sText').value.split('\n'), i = +c.dataset.ln;
+  L[i] = c.checked ? L[i].replace(/\[ \]/, '[x]') : L[i].replace(/\[[xX]\]/, '[ ]');
+  $('sText').value = L.join('\n'); const t = sheetTok(); if (t) { t.sheet = $('sText').value; markDirty(); }
+});
+$('sClose').onclick = () => $('sdlg').close();
+$('sdlg').addEventListener('close', () => { sheetId = null; renderTokens(); markDirty(); });
+
+// Small Markdown to HTML converter for sheets (headings, lists, checkboxes, tables, bold/italic/code).
+function md(src) {
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inl = x => esc(x).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>').replace(/~~([^~]+)~~/g, '<s>$1</s>');
+  const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  const isRow = r => /^\s*\|.*\|\s*$/.test(r), isSep = r => /^\s*\|[\s:|-]+\|\s*$/.test(r);
+  const L = src.split('\n'); let out = '', i = 0, list = '';
+  const close = () => { if (list) { out += '</' + list + '>'; list = ''; } };
+  const open = (tag, cls) => { if (list !== tag) { close(); out += '<' + tag + (cls ? ' class="' + cls + '"' : '') + '>'; list = tag; } };
+  while (i < L.length) {
+    const ln = L[i]; let m;
+    if (isRow(ln) && i + 1 < L.length && isSep(L[i + 1])) {
+      close(); out += '<table><thead><tr>' + cells(ln).map(c => '<th>' + inl(c) + '</th>').join('') + '</tr></thead><tbody>'; i += 2;
+      while (i < L.length && isRow(L[i])) { out += '<tr>' + cells(L[i]).map(c => '<td>' + inl(c) + '</td>').join('') + '</tr>'; i++; }
+      out += '</tbody></table>'; continue;
+    }
+    if ((m = /^(#{1,6})\s+(.*)$/.exec(ln))) { close(); out += '<h' + m[1].length + '>' + inl(m[2]) + '</h' + m[1].length + '>'; }
+    else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { close(); out += '<hr>'; }
+    else if ((m = /^\s*[-*+]\s+\[( |x|X)\]\s+(.*)$/.exec(ln))) { open('ul', 'tl'); out += '<li><input type="checkbox" data-ln="' + i + '"' + (m[1] === ' ' ? '' : ' checked') + '>' + inl(m[2]) + '</li>'; }
+    else if ((m = /^\s*[-*+]\s+(.*)$/.exec(ln))) { open('ul'); out += '<li>' + inl(m[1]) + '</li>'; }
+    else if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(ln))) { open('ol'); out += '<li>' + inl(m[1]) + '</li>'; }
+    else if (!ln.trim()) close();
+    else { close(); out += '<p>' + inl(ln) + '</p>'; }
+    i++;
+  }
+  close(); return out || '<p style="opacity:.6">Empty. Switch to Edit to start writing.</p>';
+}
+
+// Delete the selected token, wherever it lives.
+function removeSelected() {
+  if (selected == null) return;
+  pushUndo(); removeTok(selected); selected = null; renderTokens();
+}
+
+/* ===== [S15] floors ===== */
+/* The globals terrain, tokens, bg, bgImg and bgFit always hold the floor being viewed.
+   Every other floor keeps its own copy in the floors list; saveFloor() writes the live floor back. */
+const floorObj = id => floors.find(f => f.id === id);
+// The tokens of a floor (the live list if it is the floor being viewed).
+const floorTokens = id => id === curFloor ? tokens : (floorObj(id) || { tokens: [] }).tokens;
+// Start with one floor holding the current empty map.
+function initFloors() {
+  floors = [{ id: 1, name: 'Floor 1', terrain, tokens, bg, bgImg: '', bgFit: 'cover', gridOn, gridColor, gridWidth, gridAlpha }]; curFloor = 1; nextFloorId = 2;
+}
+// Write the live floor data back into its entry in the floors list.
+function saveFloor() {
+  const f = floorObj(curFloor); if (!f) return;
+  f.terrain = terrain; f.tokens = tokens; f.bg = bg; f.bgImg = bgImg; f.bgFit = bgFit;
+  f.gridOn = gridOn; f.gridColor = gridColor; f.gridWidth = gridWidth; f.gridAlpha = gridAlpha;
+}
+// Make a floor the one being viewed: loads its paint, tokens and background, then redraws.
+function loadFloor(id) {
+  const f = floorObj(id); curFloor = id;
+  terrain = f.terrain; tokens = f.tokens; bg = f.bg; bgFit = f.bgFit;
+  gridOn = f.gridOn; gridColor = f.gridColor; gridWidth = f.gridWidth; gridAlpha = f.gridAlpha;
+  selected = null; overlays = []; drag = null; down = false; cur = null; pan = null; hideCtx();
+  bgImg = f.bgImg || ''; bgEl = null;
+  const hit = bgImg && bgCache.get(bgImg);
+  if (hit) bgEl = hit; else if (bgImg) setBgImg(bgImg);
+  if (floors.length > 1 && stairA !== curFloor && stairB !== curFloor) adoptPair();
+  renderLayers(); renderFloors(); drawAll(); updateHits();
+}
+// Go to another floor.
+function switchFloor(id) {
+  if (id === curFloor || !floorObj(id)) return;
+  saveFloor(); loadFloor(id); markDirty();
+}
+function addFloor() {   // empty floor of the same size, on top; Ctrl+Z removes it again
+  saveFloor();
+  const prev = curFloor, id = nextFloorId++;
+  let n = floors.length + 1; while (floors.some(f => f.name === 'Floor ' + n)) n++;
+  floors.push({ id, name: 'Floor ' + n, terrain: mkTerrain([], false), tokens: [], bg, bgImg: '', bgFit: 'cover', gridOn, gridColor, gridWidth, gridAlpha });   // starts with this floor's colours, no image
+  pushUndo({ kind: 'addFloor', id, prev });
+  stairA = prev; stairB = id;
+  loadFloor(id); markDirty(); msg('Added ' + floorObj(id).name + '.');
+}
+function deleteFloor() {   // asks first; Ctrl+Z brings the floor back with its tokens and staircases
+  if (floors.length < 2) return;
+  const f = floorObj(curFloor);
+  if (!confirm('Delete "' + f.name + '" with all its paint and tokens? Staircases that touch it are removed too. You can undo this.')) return;
+  saveFloor();
+  const i = floors.indexOf(f), removed = stairs.filter(z => z.f1 === f.id || z.f2 === f.id);
+  floors.splice(i, 1);
+  stairs = stairs.filter(z => !removed.includes(z));
+  pushUndo({ kind: 'delFloor', floor: f, index: i, stairs: removed });
+  stairA = stairB = null;
+  loadFloor(floors[Math.max(0, i - 1)].id); markDirty();
+}
+// Undo of adding a floor.
+function undoAddFloor(d) {
+  if (floors.length < 2 || !floorObj(d.id)) return;
+  saveFloor();
+  const i = floors.findIndex(f => f.id === d.id), wasViewing = curFloor === d.id;
+  floors.splice(i, 1);
+  stairs = stairs.filter(z => z.f1 !== d.id && z.f2 !== d.id); stairA = stairB = null;
+  if (wasViewing) loadFloor(floorObj(d.prev) ? d.prev : floors[Math.max(0, i - 1)].id); else { renderFloors(); drawAll(); }
+  msg('Removed the floor you added.');
+}
+// Undo of deleting a floor: puts it back with its staircases.
+function undoDeleteFloor(d) {
+  saveFloor();
+  floors.splice(Math.min(d.index, floors.length), 0, d.floor);
+  stairs = stairs.concat(d.stairs); stairA = stairB = null;
+  loadFloor(d.floor.id); msg('Brought back ' + d.floor.name + '.');
+}
+// Ask for a new name for the current floor.
+function renameFloor() {
+  const f = floorObj(curFloor), n = prompt('Floor name', f.name);
+  if (n && n.trim()) { f.name = n.trim().slice(0, 40); renderFloors(); drawBase(); markDirty(); }
+}
+// Make sure the two floors chosen for the staircase tool include the floor being viewed.
+function adoptPair() {
+  const ok = floorObj(stairA) && floorObj(stairB) && stairA !== stairB && (stairA === curFloor || stairB === curFloor);
+  if (ok) return;
+  stairA = curFloor;
+  const i = floors.findIndex(f => f.id === curFloor), o = floors[i + 1] || floors[i - 1];
+  stairB = o ? o.id : null;
+}
+// Draw the floor list, the staircase pickers and the floor name in the top bar.
+function renderFloors() {
+  const f = floorObj(curFloor); if (!f) return;
+  $('floorNm').textContent = f.name;
+  const box = $('floorList'); box.innerHTML = '';
+  floors.slice().reverse().forEach(fl => {            // top floor first, like a building
+    const b = document.createElement('button'); b.className = 'wide' + (fl.id === curFloor ? ' on' : '');
+    b.textContent = fl.name; b.onclick = () => switchFloor(fl.id); box.appendChild(b);
+  });
+  $('floorDel').disabled = floors.length < 2;
+  [['stA', stairA], ['stB', stairB]].forEach(([id, v]) => {
+    const sel = $(id); sel.innerHTML = '';
+    floors.slice().reverse().forEach(fl => { const o = document.createElement('option'); o.value = fl.id; o.textContent = fl.name; sel.appendChild(o); });
+    if (v != null) sel.value = v;
+  });
+  const sp = $('stairPrev'), none = stairTex === 'none';
+  sp.classList.toggle('none', none); sp.textContent = none ? 'none' : '';
+  sp.style.backgroundImage = none ? 'none' : 'url(' + (stairTex || defaultStairTex()) + ')';
+  renderStairList();
+}
+$('floorAdd').onclick = addFloor; $('floorDel').onclick = deleteFloor; $('floorRen').onclick = renameFloor;
+$('stA').onchange = () => { stairA = +$('stA').value; if (stairB === stairA) { const o = floors.find(z => z.id !== stairA); stairB = o ? o.id : null; } renderFloors(); };
+$('stB').onchange = () => { stairB = +$('stB').value; if (stairA === stairB) { const o = floors.find(z => z.id !== stairB); stairA = o ? o.id : null; } renderFloors(); };
+
+/* ===== [S16] staircases ===== */
+/* A staircase joins two floors, is drawn on both, and its squares may not overlap another staircase on a shared floor. */
+const otherFloor = z => z.f1 === curFloor ? z.f2 : z.f1;
+// Does a staircase appear on the floor being viewed?
+const onThisFloor = z => z.f1 === curFloor || z.f2 === curFloor;
+// Does a token touch a staircase?
+const overlapsStair = (t, z) => t.col < z.col + z.w && z.col < t.col + t.w && t.row < z.row + z.h && z.row < t.row + t.h;
+// The staircase covering a square on this floor (topmost), used by right-click.
+function stairAtCell(c, r) {
+  if (!layers.stairs.vis) return null;
+  for (let i = stairs.length - 1; i >= 0; i--) {
+    const z = stairs[i];
+    if (onThisFloor(z) && c >= z.col && c < z.col + z.w && r >= z.row && r < z.row + z.h) return z;
+  }
+  return null;
+}
+// Generated stone steps, used when no texture was chosen.
+function defaultStairTex() {
+  if (defTex) return defTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 8; i++) {
+    const y = i * 16; g.fillStyle = i % 2 ? '#cdc6b7' : '#b3ac9c'; g.fillRect(0, y, 128, 16);
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0, y, 128, 2); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(0, y + 2, 128, 2);
+  }
+  return (defTex = c.toDataURL('image/png'));
+}
+const stairCache = new Map();
+// Cached picture element for a staircase texture.
+function stairImg(src) {
+  let im = stairCache.get(src);
+  if (!im) { im = new Image(); im.onload = () => drawBase(); im.src = src; stairCache.set(src, im); }
+  return im;
+}
+// Store a texture once in the shared list; returns its index.
+function addTex(src) { let i = texLib.indexOf(src); if (i < 0) { texLib.push(src); i = texLib.length - 1; } return i; }
+// Read an image file and shrink it for use as a staircase texture.
+function readTex(file) {
+  return new Promise((res, rej) => {
+    const rd = new FileReader();
+    rd.onerror = rej;
+    rd.onload = () => {
+      const im = new Image();
+      im.onerror = rej;
+      im.onload = () => {
+        const k = Math.min(1, 384 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/png'));
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+// Draw the staircases of this floor on the map canvas.
+function drawStairs() {
+  stairs.forEach(z => {
+    if (!onThisFloor(z)) return;
+    const x = z.col * cell, y = z.row * cell, w = z.w * cell, h = z.h * cell;
+    if (z.tex === -1) {                      // "no texture": the map picture already shows the stairs, so only a faint outline
+      if (!showBare && tool !== 'stairs') return;
+      ctx.save(); ctx.setLineDash([7, 5]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); ctx.restore();
+      return;
+    }
+    const im = stairImg(texLib[z.tex] || defaultStairTex());
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, x, y, w, h); else { ctx.fillStyle = '#b3ac9c'; ctx.fillRect(x, y, w, h); }
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    const o = floorObj(otherFloor(z)); if (!o) return;
+    const fs = clamp(cell * .3, 10, 16), txt = '↕ ' + o.name; ctx.font = 'bold ' + fs + 'px Georgia, serif';
+    const tw = ctx.measureText(txt).width + 10;
+    if (tw <= w - 6 && fs + 8 <= h - 4) {
+      ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(x + 3, y + 3, tw, fs + 6);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(txt, x + 8, y + 6);
+    }
+  });
+}
+function stairsReady(quiet) {   // is a staircase between the two chosen floors possible from the floor being viewed?
+  const no = m => { if (!quiet) msg(m); return false; };
+  if (floors.length < 2) return no('Add a second floor first.');
+  if (!floorObj(stairA) || !floorObj(stairB) || stairA === stairB) return no('Pick two different floors for the staircase.');
+  if (stairA !== curFloor && stairB !== curFloor) return no('Switch to one of the two floors first: a staircase is drawn on the floor you are viewing.');
+  return true;
+}
+/* Two staircases may not cover the same square if they share a floor (e.g. 1-2 and 2-3 both appear on floor 2). */
+function stairBlockers(a, r0, w, h, f1, f2) {
+  return stairs.filter(z => (z.f1 === f1 || z.f1 === f2 || z.f2 === f1 || z.f2 === f2)
+    && z.col < a + w && a < z.col + z.w && z.row < r0 + h && r0 < z.row + z.h);
+}
+function outlineStair(z, alpha) {                  // faint outline (on the overlay canvas) of a staircase that is in the way
+  const x = z.col * cell, y = z.row * cell, w = z.w * cell, h = z.h * cell;
+  octx.save(); octx.globalAlpha = alpha;
+  octx.fillStyle = 'rgba(255,59,48,.18)'; octx.fillRect(x, y, w, h);
+  octx.setLineDash([8, 5]); octx.strokeStyle = '#ff3b30'; octx.lineWidth = 3; octx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); octx.setLineDash([]);
+  const a = floorObj(z.f1), b = floorObj(z.f2);
+  if (a && b) {
+    const fs = clamp(cell * .3, 11, 16), txt = a.name + ' ↔ ' + b.name; octx.font = 'bold ' + fs + 'px Georgia, serif';
+    const tw = octx.measureText(txt).width + 10;
+    const ty = Math.max(y + 3, y + h - fs - 9);      // bottom of the rectangle: the staircase's own label sits at the top
+    octx.fillStyle = 'rgba(0,0,0,.75)'; octx.fillRect(x + 3, ty, tw, fs + 6);
+    octx.fillStyle = '#fff'; octx.textAlign = 'left'; octx.textBaseline = 'top'; octx.fillText(txt, x + 8, ty + 3);
+  }
+  octx.restore();
+}
+function drawStairFlash() {                       // called by drawOver: shows the blocking staircases for 3 seconds, fading out
+  if (!flash) return;
+  const age = performance.now() - flash.t0;
+  if (age > 3000) { flash = null; return; }
+  const alpha = age < 2000 ? .8 : .8 * (1 - (age - 2000) / 1000);
+  flash.ids.forEach(id => { const z = stairs.find(q => q.id === id); if (z) outlineStair(z, alpha); });
+}
+// Show the blocking staircases for 3 seconds (see drawStairFlash).
+function flashStairs(list) {
+  flash = { ids: list.map(z => z.id), t0: performance.now() };
+  clearInterval(flashT); flashT = setInterval(() => { drawOver(); if (!flash) clearInterval(flashT); }, 100); drawOver();
+}
+// Finish drawing a staircase: place it unless it overlaps one on a shared floor.
+function commitStairs() {
+  const { a, b, r0, r1 } = dragBox();
+  if (!stairsReady()) return;
+  const blockers = stairBlockers(a, r0, b - a + 1, r1 - r0 + 1, stairA, stairB);
+  if (blockers.length) { flashStairs(blockers); return msg('Blocked: a staircase already uses that space on a floor these two share.'); }
+  pushUndo();
+  stairs.push({ id: nextStairId++, col: a, row: r0, w: b - a + 1, h: r1 - r0 + 1, tex: stairTex === 'none' ? -1 : addTex(stairTex || defaultStairTex()), f1: stairA, f2: stairB });
+  drawBase(); renderTokens(); renderFloors();
+  msg('Staircase added between ' + floorObj(stairA).name + ' and ' + floorObj(stairB).name + '.');
+}
+// Right-click menu of a staircase: go to other floor, change texture, delete.
+function stairMenu(z) {
+  const o = floorObj(otherFloor(z));
+  return [
+    { label: 'Go to ' + (o ? o.name : 'other floor'), fn: () => o && switchFloor(o.id) },
+    ...(layers.stairs.lock ? [] : [
+      { label: 'Change texture…', fn: () => { retexId = z.id; $('stairRetex').click(); } },
+      z.tex === -1 ? { label: 'Use default texture', fn: () => { pushUndo(); z.tex = addTex(defaultStairTex()); drawBase(); renderFloors(); } }
+                   : { label: 'Remove texture (invisible)', fn: () => { pushUndo(); z.tex = -1; drawBase(); renderFloors(); } },
+      { label: 'Delete staircase', danger: true, fn: () => deleteStair(z.id) }])
+  ];
+}
+function deleteStair(id) { pushUndo(); stairs = stairs.filter(q => q.id !== id); drawBase(); renderTokens(); renderFloors(); msg('Staircase deleted. Ctrl+Z brings it back.'); }
+// List of the staircases on this floor (Floors tab): click one to flash where it is, x deletes it.
+function renderStairList() {
+  const box = $('stairList'); box.innerHTML = '';
+  stairs.filter(onThisFloor).forEach(z => {
+    const o = floorObj(otherFloor(z)), r = document.createElement('div'); r.className = 'srow';
+    const a = document.createElement('button'); a.textContent = '↕ ' + (o ? o.name : '?') + ' · ' + z.w + '×' + z.h + ' at ' + (z.col + 1) + ',' + (z.row + 1) + (z.tex === -1 ? ' · no texture' : '');
+    a.title = 'Click to show where it is'; a.onclick = () => flashStairs([z]);
+    const d = document.createElement('button'); d.textContent = '✕'; d.title = 'Delete this staircase'; d.disabled = layers.stairs.lock; d.onclick = () => deleteStair(z.id);
+    r.append(a, d); box.appendChild(r);
+  });
+  if (!box.children.length) box.innerHTML = '<small>None yet.</small>';
+}
+let retexId = null;
+$('stairRetex').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const src = await readTex(f), z = stairs.find(q => q.id === retexId); if (!z) return;
+    pushUndo(); z.tex = addTex(src); drawBase(); renderFloors(); markDirty();
+  } catch (err) { msg('That file is not an image.'); }
+};
+$('stairFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { stairTex = await readTex(f); renderFloors(); msg('Stair texture chosen. Now press Draw staircase.'); }
+  catch (err) { msg('That file is not an image.'); }
+};
+$('stairDef').onclick = () => { stairTex = ''; renderFloors(); };
+$('stairNone').onclick = () => { stairTex = 'none'; renderFloors(); msg('Staircases will be invisible (only an outline). Press Draw staircase.'); };
+
+/* right-click menu of a token (also used for tokens standing on a shared staircase) */
+function tokenMenu(t) {
+  const items = [{ label: 'Open character sheet', fn: () => openSheet(t.id) }];
+  if (t.w !== t.h) items.push({ label: 'Rotate 90°', fn: () => rotateToken(t.id) });
+  items.push({ label: 'Delete token', danger: true, fn: () => { selected = t.id; removeSelected(); } });
+  return items;
+}
+
+/* ===== [S17] grid size and saving ===== */
+function setGrid() {
+  cols = clamp(+$('cols').value || cols, 1, MAX_COLS); rows = clamp(+$('rows').value || rows, 1, MAX_ROWS);
+  $('cols').value = cols; $('rows').value = rows;
+  saveFloor();
+  floors.forEach(f => {                                  // every floor keeps the same size
+    f.terrain = mkTerrain(f.terrain, true);
+    f.tokens.forEach(t => { t.col = clamp(t.col, 0, Math.max(0, cols - t.w)); t.row = clamp(t.row, 0, Math.max(0, rows - t.h)); });
+  });
+  stairs.forEach(z => {                                  // staircases are squeezed into the new size, never deleted
+    z.col = Math.min(z.col, cols - 1); z.row = Math.min(z.row, rows - 1); z.w = Math.min(z.w, cols - z.col); z.h = Math.min(z.h, rows - z.row);
+  });
+  const f = floorObj(curFloor); terrain = f.terrain; tokens = f.tokens;
+  undoStack = []; markDirty(); fit();
+}
+$('cols').onchange = setGrid; $('rows').onchange = setGrid;
+$('ftsq').onchange = e => { ftSq = Math.max(1, +e.target.value || 5); drawOver(); updateHits(); markDirty(); };
+const mapData = () => {   // everything that makes up a setup
+  saveFloor();
+  return { cols, rows, ftSq, presets, nextPid, showBare, floors, curFloor, stairs, texLib, stored };
+};
+function markDirty() { dirty = true; try { localStorage.setItem('mindopera-square-v1', JSON.stringify(mapData())); } catch (e) {} }   // auto-save the current square board locally
+function buildFile() {                    // this page's HTML with the current setup embedded
+  const data = JSON.stringify(mapData()).replace(/</g, '\\u003c'), i = PAGE_SRC.indexOf('<script>');   // must come BEFORE the main script so it can read it
+  return PAGE_SRC.slice(0, i) + '<scr' + 'ipt type="application/json" id="savedSetup">' + data + '<\/scr' + 'ipt>\n' + PAGE_SRC.slice(i);
+}
+// File name for a "save as new".
+const newFileName = () => 'MindOpera-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.html';
+// Open the save dialog.
+function openSaveDialog() {
+  $('saveReplace').textContent = fileHandle ? 'Replace "' + fileHandle.name + '"' : 'Replace a previous save…';
+  $('saveNote').textContent = window.showSaveFilePicker ? '' : 'This browser cannot overwrite a file directly, so both buttons download a new file. Delete or replace the old one yourself.';
+  if (!$('savedlg').open) $('savedlg').showModal();
+}
+async function saveSetup(asNew) {         // asNew: pick a new file; otherwise replace the previous one
+  const html = buildFile();
+  if (window.showSaveFilePicker) {        // Chrome / Edge: lets you pick an existing file to replace, or a new name
+    try {
+      if (asNew || !fileHandle) fileHandle = await window.showSaveFilePicker({ suggestedName: asNew ? newFileName() : 'MindOperaVTT.html', types: [{ description: 'Table setup (HTML)', accept: { 'text/html': ['.html'] } }] });
+      const w = await fileHandle.createWritable(); await w.write(new Blob([html], { type: 'text/html' })); await w.close();
+      dirty = false; $('savedlg').close(); return msg('Saved to ' + fileHandle.name + '.');
+    } catch (e) { if (e && e.name === 'AbortError') return; fileHandle = null; }   // anything else: fall back to a download
+  }
+  const a = document.createElement('a'), name = asNew || !fileHandle ? (asNew ? newFileName() : 'MindOperaVTT.html') : fileHandle.name;
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  dirty = false; $('savedlg').close(); msg('Downloaded ' + name + '.');
+}
+$('saveReplace').onclick = () => saveSetup(false); $('saveNew').onclick = () => saveSetup(true); $('saveClose').onclick = () => $('savedlg').close();
+addEventListener('beforeunload', e => {   // closing the tab with unsaved changes: the browser asks, and our dialog is waiting if you stay
+  if (!dirty) return;
+  e.preventDefault(); e.returnValue = '';
+  openSaveDialog();
+});
+
+function applyMap(d) {    // put a saved setup (from mapData) on the table
+  cols = d.cols; rows = d.rows; ftSq = d.ftSq || 5; stored = d.stored || [];
+  presets = d.presets && d.presets.length ? d.presets : [{ id: 'p1', name: 'Grass', color: '#6aa84f' }];
+  nextPid = d.nextPid || presets.length + 1; curPreset = presets[0].id;
+  floors = d.floors.map(f => ({ id: f.id, name: f.name, terrain: mkTerrain(f.terrain || [], true), tokens: f.tokens || [],
+    bg: f.bg || '#e8e0cc', bgImg: f.bgImg || '', bgFit: f.bgFit || 'cover',
+    gridOn: f.gridOn != null ? f.gridOn : d.gridOn !== false, gridColor: f.gridColor != null ? f.gridColor : (d.gridColor || ''),
+    gridWidth: f.gridWidth || d.gridWidth || 1, gridAlpha: f.gridAlpha != null ? f.gridAlpha : (d.gridAlpha != null ? d.gridAlpha : 0.28) }));
+  showBare = d.showBare !== false;
+  texLib = d.texLib || [];
+  stairs = (d.stairs || []).filter(z => floorObj(z.f1) && floorObj(z.f2) && z.f1 !== z.f2);
+  nextStairId = stairs.reduce((m, z) => Math.max(m, z.id), 0) + 1;
+  nextFloorId = floors.reduce((m, f) => Math.max(m, f.id), 0) + 1;
+  nextId = floors.flatMap(f => f.tokens).concat(stored).reduce((m, t) => Math.max(m, t.id), 0) + 1;
+  overlays = []; undoStack = []; zoom = 1; stairTex = ''; stairA = stairB = null;
+  $('cols').value = cols; $('rows').value = rows; $('ftsq').value = ftSq;
+  loadFloor(floorObj(d.curFloor) ? d.curFloor : floors[0].id);
+  renderTray(); setTool('select'); fit(); $('table').scrollLeft = 0; $('table').scrollTop = 0;
+}
+
+/* ===== [S18] keyboard shortcuts ===== */
+function loadBindings() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem('gridTableKeys') || '{}'); } catch (e) {}
+  const known = new Set(ACTIONS.map(a => a[0]));            // forget bindings of features that no longer exist
+  Object.keys(s).forEach(k => { if (!known.has(k) && !k.startsWith('preset:')) delete s[k]; });
+  bindings = Object.assign({}, DEFAULT_KEYS, s);
+}
+// Remember changed shortcuts in this browser.
+function saveBindings() { try { localStorage.setItem('gridTableKeys', JSON.stringify(bindings)); } catch (e) {} }
+// Text name of a key press, for example "Ctrl+Shift+Z".
+function keyName(e) {
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return null;
+  let k = e.key;
+  if (/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3);
+  else if (/^Digit\d$/.test(e.code)) k = e.code.slice(5);
+  else if (k === ' ') k = 'Space';
+  return (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + k;
+}
+// Show shortcut hints on the buttons.
+function refreshKeys() {
+  document.querySelectorAll('[data-act]').forEach(b => {
+    let k = b.querySelector('kbd');
+    if (!k) { k = document.createElement('kbd'); b.appendChild(k); }
+    const key = bindings[b.dataset.act]; k.textContent = key || ''; k.style.display = key ? '' : 'none';
+  });
+  renderPresets();
+}
+// Every action that can have a shortcut (one extra per paint preset).
+const allActions = () => ACTIONS.concat(presets.map(p => ['preset:' + p.id, 'Select preset: ' + p.name]));
+// Draw the shortcuts dialog.
+function renderShortcuts() {
+  const box = $('klist'); box.innerHTML = '';
+  allActions().forEach(([id, label]) => {
+    const row = document.createElement('div'); row.className = 'krow';
+    const s = document.createElement('span'); s.textContent = label;
+    const b = document.createElement('button'); b.textContent = capturing === id ? 'Press a key…' : (bindings[id] || 'Not set');
+    b.onclick = () => { capturing = id; renderShortcuts(); };
+    const x = document.createElement('button'); x.textContent = 'Clear';
+    x.onclick = () => { bindings[id] = ''; saveBindings(); renderShortcuts(); refreshKeys(); };
+    row.append(s, b, x); box.appendChild(row);
+  });
+}
+$('kReset').onclick = () => { bindings = Object.assign({}, DEFAULT_KEYS); saveBindings(); renderShortcuts(); refreshKeys(); };
+$('kClose').onclick = () => $('kdlg').close();
+$('kdlg').addEventListener('close', () => { capturing = null; });
+
+document.addEventListener('keydown', e => {
+  const k = keyName(e); if (!k) return;
+  if (capturing) {
+    e.preventDefault(); e.stopPropagation();
+    if (k !== 'Escape') {
+      Object.keys(bindings).forEach(a => { if (bindings[a] === k) bindings[a] = ''; });
+      bindings[capturing] = k; saveBindings();
+    }
+    capturing = null; renderShortcuts(); refreshKeys(); return;
+  }
+  if (document.querySelector('dialog[open]')) return;
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !/^Ctrl/.test(k) && k !== 'Escape') return;
+  const act = Object.keys(bindings).find(a => bindings[a] === k) || (k === 'Shift++' && bindings.zoomIn === '=' ? 'zoomIn' : null);
+  if (act) { e.preventDefault(); runAction(act); }
+  else if (k === 'Backspace') { e.preventDefault(); removeSelected(); }
+}, true);
+
+// Run a named action (from a button or a shortcut).
+function runAction(a) {
+  if (a.startsWith('tool:')) return setTool(a.slice(5));
+  if (a.startsWith('preset:')) { if (!pre(a.slice(7))) return; curPreset = a.slice(7); return setTool('paint'); }
+  if (a.startsWith('vis:')) { const l = layers[a.slice(4)]; l.vis = !l.vis; return applyLayers(); }
+  if (a.startsWith('lock:')) { const l = layers[a.slice(5)]; l.lock = !l.lock; return applyLayers(); }
+  if (a.startsWith('fold:')) return toggleFold(a.slice(5));
+  if (a.startsWith('grid:')) {
+    const k = a.slice(5), f = k.startsWith('cols') ? $('cols') : $('rows');
+    f.value = +f.value + (k.endsWith('+') ? 1 : -1); return setGrid();
+  }
+  switch (a) {
+    case 'presetNext': case 'presetPrev': {
+      if (!presets.length) return;
+      const i = presets.findIndex(p => p.id === curPreset), d = a === 'presetNext' ? 1 : -1;
+      curPreset = presets[(i + d + presets.length) % presets.length].id; return setTool('paint');
+    }
+    case 'newPreset': return openPreset(null);
+    case 'editPreset': return curPreset ? openPreset(curPreset) : msg('Create a preset first.');
+    case 'addToken': return $('imgFile').click();
+    case 'removeToken': return removeSelected();
+    case 'tokenSize': { const n = (Math.max(+$('tw').value, +$('th').value) % 4) + 1; $('tw').value = $('th').value = n; return msg('New token size ' + n + ' × ' + n); }
+    case 'floorUp': case 'floorDown': {
+      const i = floors.findIndex(f => f.id === curFloor) + (a === 'floorUp' ? 1 : -1);
+      return floors[i] ? switchFloor(floors[i].id) : msg(a === 'floorUp' ? 'This is the top floor.' : 'This is the bottom floor.');
+    }
+    case 'rotateToken': return selected != null ? rotateToken(selected) : msg('Select a long token first.');
+    case 'zoomIn': return zoomTo(zoom * 1.25);
+    case 'zoomOut': return zoomTo(zoom / 1.25);
+    case 'zoomFit': return zoomReset();
+    case 'undo': return doUndo();
+    case 'clearOverlays': if (overlays.length) { pushUndo(); overlays = []; drawOver(); updateHits(); } return;
+    case 'keep': $('keep').checked = !$('keep').checked; return msg('Keep earlier overlays: ' + ($('keep').checked ? 'on' : 'off'));
+    case 'clearMap': pushUndo(); grids(false); drawBase(); return;
+    case 'save': return openSaveDialog();
+    case 'shortcuts': renderShortcuts(); return $('kdlg').showModal();
+  }
+}
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => runAction(b.dataset.act));
+
+/* ===== [S19] start-up ===== */
+loadBindings(); grids(false); initFloors(); renderLayers(); renderFloors(); renderTray(); refreshKeys(); setTool('select'); fit();
+if (SAVED) { try { applyMap(SAVED); } catch (e) { msg('The setup saved in this file could not be read.'); } } else { try { const local = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null'); if (local) applyMap(local); } catch (e) {} }
+</script>
+<script>
+document.getElementById('moSquareBack').addEventListener('click',()=>{document.body.dataset.view='home';document.getElementById('moHome').hidden=false});
+</script>
+</body>
+</html>
