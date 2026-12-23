@@ -33,7 +33,10 @@ kbd{font:11px/1 sans-serif;margin-left:auto;padding:2px 4px;border:1px solid var
 #tray.drop{outline:3px solid #ffd34d;outline-offset:-3px}
 .side{display:flex;flex-direction:column;flex:none;width:212px;padding:8px;overflow:hidden}
 #left{border-right:1px solid var(--line)}
-#right{display:none!important}
+/* Right panel is the floor-specific background and grid editor, not a layer manager. */
+#right{display:flex;width:238px;min-width:210px}
+#layers .ly:not(.layer-background){display:none}
+#layers>p{display:none}
 .side .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .side .content{overflow:auto;flex:1;min-height:0}
 .side.col,#right.col{width:36px;padding:8px 4px}
@@ -129,7 +132,7 @@ body{font-size:var(--mo-font)}
 body[data-view="home"]> :not(#moShell),body[data-view="settings"]> :not(#moShell),body[data-view="hex"]> :not(#moShell):not(#hexApp){display:none!important}
 body[data-view="square"] #moShell{display:none}
 body[data-view="hex"] #moShell{display:none}
-body[data-view="square"] #right{display:none!important}
+/* Keep Map & Grid visible in square-board mode. */
 #moShell{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#345344,#17251e 70%);color:#f4efe2;font:16px/1.45 system-ui,sans-serif}
 .mo-wrap{width:min(920px,100%)}.mo-brand{font-size:clamp(32px,6vw,54px);font-weight:900;letter-spacing:2px;text-align:center;margin:0 0 8px}.mo-brand span{color:#d8bd83}.mo-sub{text-align:center;color:#d1d6ce;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid #738276;border-radius:14px;background:linear-gradient(145deg,#344b3e,#202e27);color:#f7f2e7;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 32px #0004}.mo-card:hover{transform:translateY(-2px);border-color:#e0c68e}.mo-card b{font-size:21px}.mo-card small{color:#d1d8ce}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;border-radius:14px;background:#26372e;border:1px solid #718276}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:6px;border:1px solid #89988c;background:#17241d;color:#fff}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:#c4d0c5;font-size:12px;margin-top:22px}
 #hexApp{display:none;position:fixed;inset:0;z-index:900;background:var(--felt);color:var(--ink);font:inherit;flex-direction:column}body[data-view="hex"] #hexApp{display:flex}.hex-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--bar);border-bottom:1px solid var(--line)}.hex-body{display:flex;min-height:0;flex:1}.hex-wrap{flex:1;min-width:0;overflow:auto;padding:22px;display:flex}.hex-board{margin:auto;position:relative}.hex-board canvas{display:block;touch-action:none}.hex-side{width:245px;overflow:auto;padding:10px;background:var(--bar);border-left:1px solid var(--line);display:grid;align-content:start;gap:10px}.hex-box{border:1px solid var(--line);border-radius:7px;padding:10px;background:var(--btn)}.hex-box h3{font-size:14px;margin:0 0 8px}.hex-box label{display:grid;gap:4px;margin:7px 0}.hex-box input,.hex-box select{max-width:100%;padding:5px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.hex-row{display:flex;gap:6px;flex-wrap:wrap}.hex-row button{flex:1}.hex-hint{font-size:12px;opacity:.75}.hex-token{cursor:grab}
@@ -147,7 +150,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
    <button class="mo-card" id="openSquare"><span class="mo-symbol">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openHex"><span class="mo-symbol">⬡</span><b>Hex Grid</b><small>Hex-based board with token placement and movement.</small></button>
    <button class="mo-card" id="openSettings"><span class="mo-symbol">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
-  </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p>
+  </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
@@ -156,7 +159,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Hex board defaults</h3>
    <label>Default hex orientation<select id="moHexOrientation"><option value="vertical">Vertical / pointy top</option><option value="horizontal">Horizontal / flat top</option></select></label>
-   <label>Default cell height ratio<input id="moHexAspect" type="number" min="1" max="2" step=".01"></label>
+   <label>Default cell height / width ratio<input id="moHexAspect" type="number" min="0.5" max="1.5" step=".01"></label>
    <label>Default token colour<input id="moTokenColor" type="color"></label>
    <label>Default token size<input id="moTokenScale" type="range" min="20" max="48"></label>
    <label>Show hex coordinates by default<input id="moHexLabels" type="checkbox"></label>
@@ -165,15 +168,28 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
   </div>
  </div>
 </div>
+<!-- Shared getting-started guide: available from the launcher and both board modes. -->
+<dialog id="moTutorial" class="sheet">
+ <div class="row hd"><h3>MindOpera quick tutorial</h3><button id="moTutorialClose">Close</button></div>
+ <div id="moTutorialBody">
+  <h3>1. Choose a board</h3><p>Start from the home screen and choose Square Grid or Hex Grid. Your two boards save separately in this browser. Back returns to the home screen after saving the current board.</p>
+  <h3>2. Set up the map</h3><p>On Square Grid, use the right-hand <b>Map &amp; Grid</b> panel to change the current floor's background colour or image, image fit, grid visibility, line colour, thickness and opacity. Each floor keeps its own background and grid settings.</p>
+  <p>On Hex Grid, use Grid Layout to set orientation, offset, rows, columns and cell proportions. Flat-top is the default and matches the uploaded Neptune reference.</p>
+  <h3>3. Move around</h3><p>Scroll to pan around a board. On the hex board, use the mouse wheel to zoom towards the pointer. Drag empty board space to pan; Shift-drag, Space-drag or middle-mouse drag also pans. Use the zoom slider for a precise level.</p>
+  <h3>4. Add and move tokens</h3><p>Choose Add token, enter a label and drag the token. Enable snapping to place it at a cell centre, or choose free movement for precise positioning. Select a token to edit its label and colour. Arrow keys move a selected hex token to a neighbouring hex.</p>
+  <h3>5. Save and share</h3><p>Both boards autosave locally in this browser. Use Export to download a JSON backup and Import to restore it. Keep backups if you clear browser data or move to another computer.</p>
+  <h3>6. Appearance</h3><p>Open Settings from the home screen to change theme, text size and default hex/token preferences. Parchment is generated from CSS textures and does not require an image file.</p>
+ </div>
+</dialog>
 <div id="hexApp">
- <header class="hex-top"><button id="hexBack">← Back</button><b>MindOpera · Hex Grid</b><span style="flex:1"></span><button id="hexAdd">+ Add token</button><button id="hexExport">Export</button><button id="hexImport">Import</button><input id="hexImportFile" type="file" accept="application/json" hidden></header>
+ <header class="hex-top"><button id="hexBack">← Back</button><b>MindOpera · Hex Grid</b><button id="hexTutorialOpen">Tutorial</button><span style="flex:1"></span><button id="hexAdd">+ Add token</button><button id="hexExport">Export</button><button id="hexImport">Import</button><input id="hexImportFile" type="file" accept="application/json" hidden></header>
  <div class="hex-body"><div class="hex-wrap" id="hexWrap"><div class="hex-board"><canvas id="hexCanvas"></canvas></div></div>
   <aside class="hex-side">
    <section class="hex-box"><h3>Grid layout</h3>
 <label>Orientation<select id="hexOrientation"><option value="vertical">Vertical hexes (pointy top)</option><option value="horizontal">Horizontal hexes (flat top)</option></select></label>
 <label>Offset pattern<select id="hexOffset"><option value="odd">Odd columns / rows offset</option><option value="even">Even columns / rows offset</option></select></label>
 <label>Columns<input id="hexCols" type="number" min="2" max="120" value="24"></label><label>Rows<input id="hexRows" type="number" min="2" max="120" value="18"></label>
-<label>Cell width (px)<input id="hexSize" type="number" min="12" max="160" value="67"></label><label>Cell height ratio<input id="hexAspect" type="number" min="1" max="2" step=".01" value="1.43"></label>
+<label>Cell width (px)<input id="hexSize" type="number" min="12" max="160" value="67"></label><label>Height / width ratio<input id="hexAspect" type="number" min="0.5" max="1.5" step=".01" value="0.866"></label>
 <div class="hex-row"><button id="hexApply">Apply grid</button><button id="hexToggle">Hide grid</button></div>
 <label>Zoom<input id="hexZoom" type="range" min="25" max="300" value="100"></label><label>Snap tokens<select id="hexSnap"><option value="1">Snap to hex centres</option><option value="0">Free movement</option></select></label>
 <label><span>Show cell coordinates</span><input id="hexLabels" type="checkbox"></label></section>
@@ -187,7 +203,9 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
 <script>
 (()=>{
  const $=id=>document.getElementById(id); let view='home';
- let prefs={theme:'dark',text:'14px',hexOrientation:'vertical',hexAspect:1.43,tokenColor:'#4c91bd',tokenScale:34,showHexLabels:false,confirmClear:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(e){}
+ let prefs={theme:'dark',text:'14px',hexOrientation:'horizontal',hexAspect:0.866,tokenColor:'#4c91bd',tokenScale:34,showHexLabels:false,confirmClear:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(e){}
+ // Migrate the former tall-cell default to the proper flat-top proportions used by the Neptune reference.
+ if(prefs.hexAspect===1.43){prefs.hexAspect=0.866;prefs.hexOrientation='horizontal'}
  function savePrefs(){localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}
  function applyPrefs(){document.body.dataset.theme=prefs.theme;document.documentElement.style.setProperty('--mo-font',prefs.text);$('moTheme').value=prefs.theme;$('moText').value=prefs.text;$('moHexOrientation').value=prefs.hexOrientation;$('moHexAspect').value=prefs.hexAspect;$('moTokenColor').value=prefs.tokenColor;$('moTokenScale').value=prefs.tokenScale;$('moHexLabels').checked=!!prefs.showHexLabels;$('moConfirmClear').checked=!!prefs.confirmClear;document.body.style.fontSize=prefs.text}
  function show(v){view=v;document.body.dataset.view=v;$('moHome').hidden=v!=='home';$('moSettings').hidden=v!=='settings';if(v==='hex')hexDraw()}
@@ -197,11 +215,12 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  $('hexBack').onclick=back;
  // Hex board: shared-edge tessellation with offset coordinates.
  const cv=$('hexCanvas'),cx=cv.getContext('2d'),wrap=$('hexWrap');
- let hs={cols:24,rows:18,size:67,aspect:prefs.hexAspect,orientation:prefs.hexOrientation,offset:'odd',grid:true,snap:true,labels:prefs.showHexLabels,lineColor:'#89979a',opacity:55,lineWidth:1,lineStyle:'solid',bgColor:'#e7ebed',mapFit:'stretch',mapOpacity:100,scale:5,units:'ft',customUnit:'',tokens:[],map:null},hz=1,sel=null,drag=null,img=null,pan=null,measureMode=false,measure=null;
- try{const q=JSON.parse(localStorage.getItem('mindopera-hex-v1')||'null');if(q&&Array.isArray(q.tokens)){hs={...hs,...q};if(q.aspect==null){hs.size=67;hs.aspect=1.43}}}catch(e){}
+ let hs={cols:24,rows:18,size:72,aspect:prefs.hexAspect,orientation:prefs.hexOrientation,offset:'odd',grid:true,snap:true,labels:prefs.showHexLabels,lineColor:'#89979a',opacity:55,lineWidth:1,lineStyle:'solid',bgColor:'#e7ebed',mapFit:'stretch',mapOpacity:100,scale:5,units:'ft',customUnit:'',tokens:[],map:null},hz=1,sel=null,drag=null,img=null,pan=null,measureMode=false,measure=null;
+ try{const q=JSON.parse(localStorage.getItem('mindopera-hex-v1')||'null');if(q&&Array.isArray(q.tokens)){hs={...hs,...q};if(q.aspect==null||q.aspect===1.43){hs.size=72;hs.aspect=0.866;hs.orientation='horizontal'}}}catch(e){}
  const save=()=>{try{localStorage.setItem('mindopera-hex-v1',JSON.stringify(hs))}catch(e){alert('Browser storage is full. Export this board to keep your changes.')}};
  const vertical=()=>hs.orientation==='vertical',W=()=>hs.size*hz,H=()=>hs.size*hs.aspect*hz;
- function center(q,r){if(vertical())return{x:W()*(q+.5)+(((r%2===1)===(hs.offset==='odd'))?W()*.5:0),y:H()/2+H()*.75*r};return{x:W()/2+W()*.75*q,y:H()*(r+.5)+(((q%2===1)===(hs.offset==='odd'))?H()*.5:0)}}
+ // Flat-top layout follows Neptune's offset-column geometry: 1.5 radii horizontally and one hex-height vertically.
+ function center(q,r){if(vertical())return{x:W()*(q+.5)+(((r%2===1)===(hs.offset==='odd'))?W()*.5:0),y:H()/2+H()*.75*r};return{x:W()/2+W()*.75*q,y:H()/2+H()*r+(((q%2===1)===(hs.offset==='odd'))?H()*.5:0)}}
  function dims(){return vertical()?{w:W()*(hs.cols+.5),h:H()*(1+.75*(hs.rows-1))}:{w:W()*(1+.75*(hs.cols-1)),h:H()*(hs.rows+.5)}}
  function hexPath(x,y){const rx=W()/2,ry=H()/2,base=vertical()?-90:0;cx.beginPath();for(let i=0;i<6;i++){const a=(base+i*60)*Math.PI/180,px=x+rx*Math.cos(a),py=y+ry*Math.sin(a);if(!i)cx.moveTo(px,py);else cx.lineTo(px,py)}cx.closePath()}
  function nearest(p){let best={q:0,r:0,d:Infinity};for(let q=0;q<hs.cols;q++)for(let r=0;r<hs.rows;r++){const z=center(q,r),d=(z.x-p.x)**2+(z.y-p.y)**2;if(d<best.d)best={q,r,d}}return best}
@@ -219,7 +238,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  function add(){const label=prompt('Token label:','NPC');if(label===null)return;hs.tokens.push({id:Math.random().toString(36).slice(2),label:label.trim()||'?',color:prefs.tokenColor,q:Math.floor(hs.cols/2),r:Math.floor(hs.rows/2)});sel=hs.tokens.at(-1).id;save();hexSync();hexDraw()}
  $('hexAdd').onclick=add;$('hexLabel').oninput=e=>{const t=hs.tokens.find(x=>x.id===sel);if(t){t.label=e.target.value;save();hexDraw()}};$('hexColor').oninput=e=>{const t=hs.tokens.find(x=>x.id===sel);if(t){t.color=e.target.value;save();hexDraw()}};
  $('hexDelete').onclick=()=>{hs.tokens=hs.tokens.filter(t=>t.id!==sel);sel=null;save();hexSync();hexDraw()};$('hexDuplicate').onclick=()=>{const t=hs.tokens.find(x=>x.id===sel);if(t){const n={...t,id:Math.random().toString(36).slice(2),q:Math.min(hs.cols-1,t.q+1)};delete n.fx;delete n.fy;hs.tokens.push(n);sel=n.id;save();hexSync();hexDraw()}};
- $('hexApply').onclick=()=>{hs.cols=Math.max(2,Math.min(120,+$('hexCols').value||24));hs.rows=Math.max(2,Math.min(120,+$('hexRows').value||18));hs.size=Math.max(12,Math.min(160,+$('hexSize').value||67));hs.aspect=Math.max(1,Math.min(2,+$('hexAspect').value||1.43));hs.orientation=$('hexOrientation').value;hs.offset=$('hexOffset').value;hs.tokens.forEach(t=>{t.q=Math.min(hs.cols-1,t.q);t.r=Math.min(hs.rows-1,t.r)});save();hexDraw()};
+ $('hexApply').onclick=()=>{hs.cols=Math.max(2,Math.min(120,+$('hexCols').value||24));hs.rows=Math.max(2,Math.min(120,+$('hexRows').value||18));hs.size=Math.max(12,Math.min(160,+$('hexSize').value||67));hs.aspect=Math.max(0.5,Math.min(1.5,+$('hexAspect').value||0.866));hs.orientation=$('hexOrientation').value;hs.offset=$('hexOffset').value;hs.tokens.forEach(t=>{t.q=Math.min(hs.cols-1,t.q);t.r=Math.min(hs.rows-1,t.r)});save();hexDraw()};
  $('hexToggle').onclick=()=>{hs.grid=!hs.grid;save();syncControls();hexDraw()};$('hexMeasure').onclick=()=>{measureMode=!measureMode;measure=null;$('hexMeasure').classList.toggle('on',measureMode);$('hexMeasure').textContent=measureMode?'Finish measuring':'Measure distance';cv.style.cursor=measureMode?'crosshair':'grab'};$('hexSnap').onchange=e=>{hs.snap=e.target.value==='1';if(hs.snap)hs.tokens.forEach(t=>{if(t.fx!=null){const p=nearest({x:t.fx,y:t.fy});t.q=p.q;t.r=p.r;delete t.fx;delete t.fy}});save();hexDraw()};$('hexZoom').oninput=e=>{hz=+e.target.value/100;hexDraw()};
  const bind=(id,key,parse=v=>v)=>$(id).addEventListener('change',e=>{hs[key]=parse(e.target.value);save();hexDraw()});
  bind('hexLineColor','lineColor');bind('hexOpacity','opacity',Number);bind('hexLineWidth','lineWidth',Number);bind('hexLineStyle','lineStyle');bind('hexBgColor','bgColor');bind('hexMapFit','mapFit');bind('hexMapOpacity','mapOpacity',Number);bind('hexScale','scale',Number);bind('hexUnits','units');bind('hexCustomUnit','customUnit');$('hexLabels').onchange=e=>{hs.labels=e.target.checked;save();hexDraw()};
@@ -229,12 +248,17 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  function loadImg(){if(!hs.map){img=null;hexDraw();return}const im=new Image();im.onload=()=>{img=im;hexDraw()};im.src=hs.map}loadImg();$('hexRemoveMap').onclick=()=>{hs.map=null;img=null;save();hexDraw()};
  $('hexExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(hs)],{type:'application/json'}));a.download='mindopera-hex-board.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  $('hexImport').onclick=()=>$('hexImportFile').click();$('hexImportFile').onchange=async e=>{try{const q=JSON.parse(await e.target.files[0].text());if(!Array.isArray(q.tokens))throw Error();hs={...hs,...q};save();syncControls();hexSync();hexDraw();loadImg()}catch(_){alert('Invalid hex board file')}e.target.value=''};
- cv.addEventListener('pointerdown',e=>{const p=local(e);if(measureMode){measure={a:p,b:p};cv.setPointerCapture(e.pointerId);hexDraw();return}if(e.button===1||e.shiftKey){pan={x:e.clientX,y:e.clientY,sl:wrap.scrollLeft,st:wrap.scrollTop};cv.setPointerCapture(e.pointerId);e.preventDefault();return}const t=at(p);sel=t?.id||null;if(t){drag={id:t.id};cv.setPointerCapture(e.pointerId)}hexSync();hexDraw()});
+ // Drag empty board space to pan; middle mouse, Shift-drag, or Space-drag pans over tokens.
+ let spaceHeld=false;
+ cv.addEventListener('pointerdown',e=>{const p=local(e);if(measureMode){measure={a:p,b:p};cv.setPointerCapture(e.pointerId);hexDraw();return}const t=at(p);if(e.button===1||e.shiftKey||spaceHeld||!t){pan={x:e.clientX,y:e.clientY,sl:wrap.scrollLeft,st:wrap.scrollTop};cv.setPointerCapture(e.pointerId);e.preventDefault();if(!t){sel=null;hexSync()}return}sel=t.id;drag={id:t.id};cv.setPointerCapture(e.pointerId);hexSync();hexDraw()});
  cv.addEventListener('pointermove',e=>{if(measureMode&&measure){measure.b=local(e);hexDraw();return}if(pan){wrap.scrollLeft=pan.sl-(e.clientX-pan.x);wrap.scrollTop=pan.st-(e.clientY-pan.y);return}if(!drag)return;const t=hs.tokens.find(x=>x.id===drag.id);if(!t)return;const raw=local(e),p=nearest(raw);if(hs.snap){t.q=p.q;t.r=p.r;delete t.fx;delete t.fy}else{t.fx=raw.x;t.fy=raw.y;t.q=p.q;t.r=p.r}hexDraw()});
  cv.addEventListener('pointerup',()=>{if(drag){drag=null;save()}pan=null;if(measureMode&&measure){measure.b=measure.b||measure.a;hexDraw()}});cv.addEventListener('pointercancel',()=>{drag=null;pan=null;save()});
  document.addEventListener('keydown',e=>{if(document.body.dataset.view!=='hex'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(!sel)return;const t=hs.tokens.find(x=>x.id===sel);if(!t)return;if(e.key==='Delete'||e.key==='Backspace'){$('hexDelete').click();return}
    const odd=(vertical()?t.r:t.q)%2===1,shifted=(odd===(hs.offset==='odd'));const dirs=vertical()?(shifted?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]]):(shifted?[[0,1],[0,-1],[1,0],[1,1],[-1,0],[-1,1]]:[[0,1],[0,-1],[1,-1],[1,0],[-1,-1],[-1,0]]);
    if(e.key in keyDirs){e.preventDefault();const candidates=dirs.map(([dq,dr])=>({q:t.q+dq,r:t.r+dr})).filter(p=>p.q>=0&&p.q<hs.cols&&p.r>=0&&p.r<hs.rows);const wanted=keyDirs[e.key];let best=null,score=-Infinity;for(const p of candidates){const a=center(p.q,p.r),b=center(t.q,t.r),dx=a.x-b.x,dy=a.y-b.y,vec={'ArrowRight':[1,0],'ArrowLeft':[-1,0],'ArrowDown':[0,1],'ArrowUp':[0,-1]}[e.key],s=dx*vec[0]+dy*vec[1];if(s>score){score=s;best=p}}if(best){t.q=best.q;t.r=best.r;delete t.fx;delete t.fy;save();hexDraw()}}});
+ // Wheel zoom is anchored under the pointer so the map point being inspected stays put.
+ wrap.addEventListener('wheel',e=>{e.preventDefault();const old=hz,next=Math.max(.25,Math.min(4,hz*Math.exp(-e.deltaY*0.0015)));if(next===old)return;const before=cv.getBoundingClientRect(),wx=(e.clientX-before.left)/old,wy=(e.clientY-before.top)/old;hz=next;$('hexZoom').value=Math.round(hz*100);hexDraw();const after=cv.getBoundingClientRect();wrap.scrollLeft+=after.left+wx*hz-e.clientX;wrap.scrollTop+=after.top+wy*hz-e.clientY;},{passive:false});
+ window.addEventListener('keydown',e=>{if(e.code==='Space'&&document.body.dataset.view==='hex'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){spaceHeld=true;e.preventDefault()}});window.addEventListener('keyup',e=>{if(e.code==='Space')spaceHeld=false});
  $('hexCols').value=hs.cols;$('hexRows').value=hs.rows;$('hexSize').value=hs.size;$('hexSnap').value=hs.snap?'1':'0';syncControls();hexDraw();
 
 })();
@@ -250,7 +274,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
     <label>Feet per square <input id="ftsq" type="number" min="1" value="5"></label>
     <button data-act="addToken">Add token</button>
     <button data-act="save" title="Download your whole setup as one HTML file">Save setup</button>
-    <button data-act="shortcuts">Shortcuts</button>
+    <button data-act="shortcuts">Shortcuts</button><button id="squareTutorialOpen">Tutorial</button>
     <span class="grp">Floor <button data-act="floorDown" title="Go down a floor">▼</button><b id="floorNm">Floor 1</b><button data-act="floorUp" title="Go up a floor">▲</button></span>
     <span class="grp">Zoom <button data-act="zoomOut" title="Zoom out (mouse wheel also zooms)">−</button><button data-act="zoomFit" title="Reset zoom to fit the screen"><span id="zoomLbl">100%</span></button><button data-act="zoomIn" title="Zoom in">+</button></span>
     <input id="imgFile" type="file" accept="image/*">
@@ -307,9 +331,9 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
   <!-- [H2b] THE MAP: #cv = paint/staircases canvas, #tokens = token elements, #ov = overlay canvas (all stacked) -->
   <div id="table"><div id="board"><canvas id="cv"></canvas><div id="tokens"></div><canvas id="ov"></canvas></div></div>
 
-  <!-- [H2c] RIGHT PANEL: layers (show/lock), background colour + image, grid style -->
+  <!-- [H2c] RIGHT PANEL: floor-specific background image/colour and grid controls. -->
   <aside class="panel side" id="right">
-    <div class="ph"><span class="pt">Layers</span><button class="fold" data-fold="right"></button></div>
+    <div class="ph"><span class="pt">Map &amp; Grid</span><button class="fold" data-fold="right"></button></div>
     <div class="content" id="layers"></div>
   </aside>
 </div>
@@ -605,7 +629,7 @@ function renderLayers() {
   const el = $('layers');
   el.innerHTML = '<p>Back to front</p>';
   LAYERS.forEach(([id, name]) => {
-    const d = document.createElement('div'); d.className = 'ly';
+    const d = document.createElement('div'); d.className = 'ly layer-' + id; // Stable class keeps unrelated layer controls out of the focused panel.
     let h = '<b>' + name + (id === 'background' ? ' of ' + (floorObj(curFloor) || { name: '' }).name : '') + '</b>' + (id === 'background' ? '<small>Colour, image and grid are set separately for each floor.</small>' : '') + '<label><input type="checkbox" data-v="' + id + '"' + (layers[id].vis ? ' checked' : '') + '> Show</label>';
     if (id === 'background') h += '<label>Colour <input type="color" id="bgc" value="' + bg + '"></label>'
       + '<label class="filebtn" title="Click to choose an image file">Choose background image… <input type="file" id="bgimg" accept="image/*"></label>'
@@ -1721,6 +1745,11 @@ if (SAVED) { try { applyMap(SAVED); } catch (e) { msg('The setup saved in this f
 </script>
 <script>
 document.getElementById('moSquareBack').addEventListener('click',()=>{document.body.dataset.view='home';document.getElementById('moHome').hidden=false});
+</script>
+<script>
+// Tutorial launchers are bound after all three views exist in the document.
+['moTutorialOpen','hexTutorialOpen','squareTutorialOpen'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>document.getElementById('moTutorial').showModal())});
+document.getElementById('moTutorialClose').addEventListener('click',()=>document.getElementById('moTutorial').close());
 </script>
 </body>
 </html>
