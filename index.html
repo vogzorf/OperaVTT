@@ -126,6 +126,8 @@ dialog.sheet h3{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowr
 /* [C9] Save dialog */
 #savedlg{width:min(520px,94vw)}
 #savedlg .row{display:flex;gap:8px;flex-wrap:wrap}
+/* Square-edged interface; token silhouettes retain their own shapes. */
+button,select,input,.panel,.sheet,dialog,.mo-card,.mo-settings,.mo-back,.mo-brand,.ph,.content{border-radius:0!important}
 </style>
 </head>
 <body data-view="home" data-theme="dark">
@@ -181,7 +183,7 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
 
 
 <script>
-/* Launcher and appearance settings for the square-grid-only edition. */
+/* Launcher and appearance settings for the square-grid-only edition. Token dimensions remain board-level controls. */
 (()=>{
  const $=id=>document.getElementById(id);
  let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',tokenScale:1,confirmClear:true};
@@ -204,7 +206,6 @@ body[data-theme="light"] #moShell{background:radial-gradient(ellipse at 50% 15%,
  $('moTheme').onchange=e=>{prefs.theme=e.target.value;apply();save()};
  $('moText').onchange=e=>{prefs.text=e.target.value;apply();save()};
  $('moTokenColor').onchange=e=>{prefs.tokenColor=e.target.value;save()};
- $('moTokenScale').oninput=e=>{prefs.tokenScale=+e.target.value;save()};
  $('moConfirmClear').onchange=e=>{prefs.confirmClear=e.target.checked;save()};
  // The square editor persists its board as it changes; Back simply returns to the launcher.
  // Square-board Back is bound after its toolbar has been parsed, near the end of the document.
