@@ -924,7 +924,7 @@ function drawBase() {
   sizeBoardCanvas(cv,ctx,W,H);
   ctx.clearRect(0,0,W,H);
   if (layers.background.vis) {
-    ctx.fillStyle = document.body.dataset.theme==='harbour' ? '#6b5039' : bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     if (bgEl) {
       const iw = bgEl.naturalWidth, ih = bgEl.naturalHeight;
       if (bgFit === 'stretch') ctx.drawImage(bgEl, 0, 0, W, H);
