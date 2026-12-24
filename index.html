@@ -243,7 +243,7 @@ body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
 body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:none!important}
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:none!important}
 #moRain{display:none;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;isolation:isolate!important}
-#moRain::before{content:"";position:absolute;inset:0;height:200%;background-image:url("./assets/wizard-rain-v310.svg");background-size:100% 50%;background-repeat:repeat-y;opacity:.48;transform:translate3d(0,-50%,0);backface-visibility:hidden;will-change:transform;animation:wizard-rain-fall .55s linear infinite}
+#moRain::before{content:"";position:absolute;inset:0 -120px;height:200%;background-image:url("./assets/wizard-rain-v310.svg");background-size:100% 50%;background-repeat:repeat-y;opacity:.48;transform:translate3d(0,-50%,0);backface-visibility:hidden;will-change:transform;animation:wizard-rain-fall .55s linear infinite}
 body[data-theme="aurora"] #moRain{display:block!important} body[data-view="audio"] #moRain,body[data-view="square"] #moRain{display:none!important}
 @keyframes wizard-rain-fall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
 body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
@@ -302,7 +302,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.20">v3.20</div>
+<div id="moVersion" aria-label="Mind Opera version 3.21">v3.21</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2145,24 +2145,26 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  function playThunderIfAllowed(){
   if(!thunderAllowed()||!ac)return;
   if(ac.state==='suspended')ac.resume().catch(()=>{});
-  const now=ac.currentTime;
-  const echoSend=ac.createGain();echoSend.gain.value=.52;
-  const echoDelay=ac.createDelay(1.5);echoDelay.delayTime.value=.48;
-  const echoTone=ac.createBiquadFilter();echoTone.type='lowpass';echoTone.frequency.value=1050;
-  const echoLevel=ac.createGain();echoLevel.gain.value=.62;
-  const echoFeedback=ac.createGain();echoFeedback.gain.value=.40;
-  echoSend.connect(echoDelay);echoDelay.connect(echoTone);echoTone.connect(echoLevel);echoLevel.connect(ac.destination);
+  const now=ac.currentTime,random=(a,b)=>a+Math.random()*(b-a);
+  const duration=random(4.8,6.8),attack=random(.28,.58),tail=duration-.18;
+  const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=18;compressor.ratio.value=3.2;compressor.attack.value=.012;compressor.release.value=.55;compressor.connect(ac.destination);
+  const echoSend=ac.createGain();echoSend.gain.value=random(.48,.78);
+  const echoDelay=ac.createDelay(1.5);echoDelay.delayTime.value=random(.34,.66);
+  const echoTone=ac.createBiquadFilter();echoTone.type='lowpass';echoTone.frequency.value=random(680,1250);
+  const echoLevel=ac.createGain();echoLevel.gain.value=random(.58,.82);
+  const echoFeedback=ac.createGain();echoFeedback.gain.value=random(.30,.43);
+  echoSend.connect(echoDelay);echoDelay.connect(echoTone);echoTone.connect(echoLevel);echoLevel.connect(compressor);
   echoDelay.connect(echoFeedback);echoFeedback.connect(echoDelay);
-  // A broad, low thunder body replaces the old high-passed noise transient
-  // that sounded like a stick striking a hi-hat.
-  const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(5.2,true);
-  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(260,now);low.frequency.exponentialRampToValueAtTime(42,now+5);
-  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(2.25,now+.42);rumbleGain.gain.setValueAtTime(1.8,now+1.05);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+5.05);
-  rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(ac.destination);rumbleGain.connect(echoSend);rumble.start(now);rumble.stop(now+5.2);
-  const bodyNoise=ac.createBufferSource();bodyNoise.buffer=noiseBuffer(3.4,true);
-  const bodyTone=ac.createBiquadFilter();bodyTone.type='bandpass';bodyTone.frequency.setValueAtTime(185,now+.08);bodyTone.frequency.exponentialRampToValueAtTime(75,now+3.2);bodyTone.Q.value=.72;
-  const bodyGain=ac.createGain();bodyGain.gain.setValueAtTime(.0001,now);bodyGain.gain.exponentialRampToValueAtTime(1.15,now+.34);bodyGain.gain.setValueAtTime(.78,now+1.0);bodyGain.gain.exponentialRampToValueAtTime(.0001,now+3.3);
-  bodyNoise.connect(bodyTone);bodyTone.connect(bodyGain);bodyGain.connect(ac.destination);bodyGain.connect(echoSend);bodyNoise.start(now+.04);bodyNoise.stop(now+3.45);
+  // Deep, wide thunder only: no bright transient that can resemble a hi-hat.
+  const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(duration,true);
+  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(random(210,310),now);low.frequency.exponentialRampToValueAtTime(random(34,52),now+duration-.2);
+  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(random(3.0,4.0),now+attack);rumbleGain.gain.setValueAtTime(random(2.35,3.0),now+random(.85,1.3));rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+tail);
+  rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(compressor);rumbleGain.connect(echoSend);rumble.start(now);rumble.stop(now+duration);
+  const bodyDuration=random(2.8,4.2);
+  const bodyNoise=ac.createBufferSource();bodyNoise.buffer=noiseBuffer(bodyDuration,true);
+  const bodyTone=ac.createBiquadFilter();bodyTone.type='bandpass';bodyTone.frequency.setValueAtTime(random(145,225),now+.06);bodyTone.frequency.exponentialRampToValueAtTime(random(58,88),now+bodyDuration-.1);bodyTone.Q.value=random(.55,.9);
+  const bodyGain=ac.createGain();bodyGain.gain.setValueAtTime(.0001,now);bodyGain.gain.exponentialRampToValueAtTime(random(1.5,2.0),now+random(.25,.45));bodyGain.gain.setValueAtTime(random(1.0,1.45),now+random(.8,1.2));bodyGain.gain.exponentialRampToValueAtTime(.0001,now+bodyDuration);
+  bodyNoise.connect(bodyTone);bodyTone.connect(bodyGain);bodyGain.connect(compressor);bodyGain.connect(echoSend);bodyNoise.start(now+.03);bodyNoise.stop(now+bodyDuration);
  }
  window.addEventListener('pointerdown',syncAmbient,{capture:true});
  window.addEventListener('keydown',syncAmbient,{capture:true});
@@ -2223,12 +2225,12 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    };
    // Two short, slightly different contacts give it a tactile toggle feel,
    // with the energy kept in the body of the click rather than a bright tick.
-   makeClick(now,.30,.045);
-   makeClick(now+.055,.22,.065);
+   makeClick(now,.68,.045);
+   makeClick(now+.055,.48,.065);
    const osc=ctx.createOscillator(),tone=ctx.createBiquadFilter(),env=ctx.createGain();
    osc.type='triangle';osc.frequency.setValueAtTime(310,now);osc.frequency.exponentialRampToValueAtTime(175,now+.055);
    tone.type='lowpass';tone.frequency.value=950;
-   env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(.10,now+.003);env.gain.exponentialRampToValueAtTime(.0001,now+.075);
+   env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(.22,now+.003);env.gain.exponentialRampToValueAtTime(.0001,now+.075);
    osc.connect(tone);tone.connect(env);env.connect(ctx.destination);osc.start(now);osc.stop(now+.08);
   }catch(_){}
  }
