@@ -183,6 +183,29 @@ body[data-theme="moss"]{--felt:#18251d;--bar:#26382b;--ink:#e7e5d3;--line:#59694
 body[data-theme="moss"] #moShell{background:radial-gradient(ellipse at center,#314532 0%,#18251d 75%)}
 body[data-theme="briarwood"]{--felt:#241d19;--bar:#382c25;--ink:#eee2ce;--line:#75604b;--btn:#49382d;--on:#c69b62}
 body[data-theme="briarwood"] #moShell{background:radial-gradient(ellipse at center,#49372b 0%,#241d19 76%)}
+/* Aurora Observatory: layered gradients, glassy midnight panels and a prismatic glow. */
+body[data-theme="aurora"]{--felt:#101629;--bar:#202944;--ink:#edf2ff;--line:#53658b;--btn:#293858;--on:#f1b978}
+body[data-theme="aurora"]{background:linear-gradient(138deg,#0b1224 0%,#18264a 38%,#30244c 70%,#142e3d 100%);background-attachment:fixed}
+body[data-theme="aurora"] #moShell{background:radial-gradient(ellipse at 18% 18%,#315b78cc 0%,transparent 42%),radial-gradient(ellipse at 82% 78%,#714b80aa 0%,transparent 46%),linear-gradient(135deg,#101a32 0%,#1d2c50 48%,#302343 100%)}
+body[data-theme="aurora"] .panel,
+body[data-theme="aurora"] .audio-library,
+body[data-theme="aurora"] .mo-settings,
+body[data-theme="aurora"] dialog{background:linear-gradient(145deg,#263858 0%,#202944 48%,#302b4d 100%)}
+body[data-theme="aurora"] .mo-card,
+body[data-theme="aurora"] .ly,
+body[data-theme="aurora"] .audio-track.active,
+body[data-theme="aurora"] .audio-track:hover{background:linear-gradient(120deg,#2d4566 0%,#303252 58%,#453452 100%)}
+body[data-theme="aurora"] button,
+body[data-theme="aurora"] select{background:linear-gradient(135deg,#344968 0%,#303858 52%,#493858 100%)}
+body[data-theme="aurora"] button:hover{background:linear-gradient(135deg,#496a87 0%,#4b4b78 55%,#67496d 100%);border-color:#f1b978}
+body[data-theme="aurora"] .mo-brand{background:linear-gradient(115deg,#182b49 0%,#344b70 48%,#59436a 100%);box-shadow:0 8px 28px #070d1e88}
+body[data-theme="aurora"] .mo-card{border-image:linear-gradient(135deg,#6d9db4,#a17db0,#d7a875) 1}
+body[data-theme="aurora"] #table{background:radial-gradient(ellipse at 50% 45%,#27385855 0%,transparent 68%)}
+body[data-theme="aurora"] #hint{background:linear-gradient(90deg,#1c2d49 0%,#302b4b 55%,#1b3544 100%)}
+body[data-theme="aurora"] .audio-stage{background:linear-gradient(150deg,#111b32 0%,#182542 54%,#29223f 100%)}
+body[data-theme="aurora"] .audio-deck{background:linear-gradient(90deg,#1c2d49 0%,#302b4b 55%,#1b3544 100%)}
+body[data-theme="aurora"] .filebtn{background:linear-gradient(120deg,#2e4b67,#463858);border-color:#8db8c6}
+body[data-theme="aurora"] input[type=range]{accent-color:#e6b77f}
 body[data-view="settings"] #moShell{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain}
 body[data-view="settings"] #moSettings{max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 12px 28px}
 body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
@@ -212,7 +235,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Aurora Observatory</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -278,9 +301,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','moss','briarwood'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss','briarwood','aurora'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9edf0',dark:'#171b1e',moss:'#18251d',briarwood:'#241d19'};
+  const themeColors={light:'#e9edf0',dark:'#171b1e',moss:'#18251d',briarwood:'#241d19',aurora:'#101629'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
