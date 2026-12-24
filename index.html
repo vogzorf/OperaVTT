@@ -168,19 +168,23 @@ body[data-view="audio"] #audioView{display:flex}
 #mobileNotice{display:none;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;padding:28px;background:#090d1b;color:#eeeaff;text-align:center;font:clamp(24px,6vw,42px)/1.25 Georgia,serif;letter-spacing:.02em}body.mobile-block>#mobileNotice{display:flex}body.mobile-block>:not(#mobileNotice){display:none!important}
 </style>
 <style>
-/* Launcher icon details: tactile, restrained hover motion. */
+/* Launcher icons: clear silhouettes with continuous hover motion. */
 .mo-card .mo-symbol{width:44px;height:44px;display:grid;place-items:center;position:relative;font-size:0;line-height:1}
-.mo-vinyl-mark{border-radius:50%;background:repeating-radial-gradient(circle at center,#171717 0 1px,#292929 1.5px 2.5px,#101010 3px 4px);border:1px solid #555;box-shadow:inset 0 0 0 3px #202020,0 2px 5px #0003;transition:transform .35s ease}
-.mo-vinyl-mark i{width:13px;height:13px;border-radius:50%;background:#c6a56d;border:2px solid #e1c58d;box-shadow:0 0 0 2px #161616;display:block}
-#openAudio:hover .mo-vinyl-mark{transform:rotate(220deg)}
-.mo-grid-mark{width:44px;height:44px}
-.mo-grid-mark i{position:absolute;width:15px;height:15px;border:2px solid currentColor;border-radius:50%;left:3px;top:14px;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 18%,transparent);transition:transform .48s cubic-bezier(.2,.75,.25,1)}
-#openSquare:hover .mo-grid-mark i{transform:translate(23px,-7px)}
+.mo-vinyl-mark{border-radius:50%;background:repeating-radial-gradient(circle at center,#171717 0 1px,#292929 1.5px 2.5px,#101010 3px 4px);border:1px solid #666;box-shadow:inset 0 0 0 3px #202020,0 2px 5px #0003;isolation:isolate}
+.mo-vinyl-mark:after{content:"";position:absolute;inset:4px;border-radius:50%;border-top:2px solid #aaa9;border-right:1px solid #7778;transform:rotate(28deg);pointer-events:none}
+.mo-vinyl-mark i{width:13px;height:13px;border-radius:50%;background:#c6a56d;border:2px solid #e1c58d;box-shadow:0 0 0 2px #161616;display:block;z-index:1}
+#openAudio:hover .mo-vinyl-mark{animation:mo-vinyl-spin 1.65s linear infinite}
+@keyframes mo-vinyl-spin{to{transform:rotate(360deg)}}
+.mo-grid-mark{width:44px;height:44px;border:2px solid currentColor;border-radius:4px;background-image:linear-gradient(to right,color-mix(in srgb,currentColor 62%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,currentColor 62%,transparent) 1px,transparent 1px);background-size:calc(100% / 3) calc(100% / 3);background-position:-1px -1px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 14%,transparent),0 2px 5px #0002}
+.mo-grid-mark i{position:absolute;width:9px;height:9px;border:2px solid #171717;border-radius:50%;left:3px;top:3px;background:#e0bd79;box-shadow:0 0 0 1px #fff,0 1px 3px #0009;z-index:1}
+#openSquare:hover .mo-grid-mark i{animation:mo-token-route 3.2s linear infinite}
+@keyframes mo-token-route{0%,100%{transform:translate(0,0)}24%{transform:translate(25px,0)}50%{transform:translate(25px,25px)}74%{transform:translate(0,25px)}}
 .mo-gear-mark svg{width:43px;height:43px;overflow:visible;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
 .mo-gear-mark svg path{fill:currentColor;stroke:none}
 .mo-gear-mark svg circle{fill:var(--bar);stroke:currentColor;stroke-width:3}
-.mo-gear-mark{transition:transform .2s ease}
-@media(prefers-reduced-motion:reduce){#openAudio:hover .mo-vinyl-mark,#openSquare:hover .mo-grid-mark i,.mo-gear-mark{transition:none;transform:none}}
+#openSettings:hover .mo-gear-mark{animation:mo-gear-clock 3.2s linear infinite;transform-origin:50% 50%}
+@keyframes mo-gear-clock{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#openAudio:hover .mo-vinyl-mark,#openSquare:hover .mo-grid-mark i,#openSettings:hover .mo-gear-mark{animation:none}}
 </style>
 </head>
 <body data-view="home" data-theme="dark">
@@ -317,7 +321,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.24">v3.24</div>
+<div id="moVersion" aria-label="Mind Opera version 3.25">v3.25</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2162,7 +2166,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   if(ac.state==='suspended')ac.resume().catch(()=>{});
   const now=ac.currentTime,random=(a,b)=>a+Math.random()*(b-a);
   const duration=random(4.8,6.8),attack=random(.28,.58),tail=duration-.18;
-  const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=18;compressor.ratio.value=3.2;compressor.attack.value=.012;compressor.release.value=.55;compressor.connect(ac.destination);
+  const compressor=ac.createDynamicsCompressor();compressor.threshold.value=-22;compressor.knee.value=22;compressor.ratio.value=2.2;compressor.attack.value=.008;compressor.release.value=.7;const thunderMaster=ac.createGain();thunderMaster.gain.value=1.85;compressor.connect(thunderMaster);thunderMaster.connect(ac.destination);
   const echoSend=ac.createGain();echoSend.gain.value=random(.48,.78);
   const echoDelay=ac.createDelay(1.5);echoDelay.delayTime.value=random(.34,.66);
   const echoTone=ac.createBiquadFilter();echoTone.type='lowpass';echoTone.frequency.value=random(680,1250);
@@ -2172,13 +2176,13 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   echoDelay.connect(echoFeedback);echoFeedback.connect(echoDelay);
   // Deep, wide thunder only: no bright transient that can resemble a hi-hat.
   const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(duration,true);
-  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(random(210,310),now);low.frequency.exponentialRampToValueAtTime(random(34,52),now+duration-.2);
+  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(random(260,360),now);low.frequency.exponentialRampToValueAtTime(random(72,96),now+duration-.2);
   const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(random(3.0,4.0),now+attack);rumbleGain.gain.setValueAtTime(random(2.35,3.0),now+random(.85,1.3));rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+tail);
   rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(compressor);rumbleGain.connect(echoSend);rumble.start(now);rumble.stop(now+duration);
   const bodyDuration=random(2.8,4.2);
   const bodyNoise=ac.createBufferSource();bodyNoise.buffer=noiseBuffer(bodyDuration,true);
-  const bodyTone=ac.createBiquadFilter();bodyTone.type='bandpass';bodyTone.frequency.setValueAtTime(random(145,225),now+.06);bodyTone.frequency.exponentialRampToValueAtTime(random(58,88),now+bodyDuration-.1);bodyTone.Q.value=random(.55,.9);
-  const bodyGain=ac.createGain();bodyGain.gain.setValueAtTime(.0001,now);bodyGain.gain.exponentialRampToValueAtTime(random(1.5,2.0),now+random(.25,.45));bodyGain.gain.setValueAtTime(random(1.0,1.45),now+random(.8,1.2));bodyGain.gain.exponentialRampToValueAtTime(.0001,now+bodyDuration);
+  const bodyTone=ac.createBiquadFilter();bodyTone.type='bandpass';bodyTone.frequency.setValueAtTime(random(190,270),now+.06);bodyTone.frequency.exponentialRampToValueAtTime(random(92,125),now+bodyDuration-.1);bodyTone.Q.value=random(.55,.9);
+  const bodyGain=ac.createGain();bodyGain.gain.setValueAtTime(.0001,now);bodyGain.gain.exponentialRampToValueAtTime(random(2.0,2.6),now+random(.25,.45));bodyGain.gain.setValueAtTime(random(1.45,1.9),now+random(.8,1.2));bodyGain.gain.exponentialRampToValueAtTime(.0001,now+bodyDuration);
   bodyNoise.connect(bodyTone);bodyTone.connect(bodyGain);bodyGain.connect(compressor);bodyGain.connect(echoSend);bodyNoise.start(now+.03);bodyNoise.stop(now+bodyDuration);
  }
  window.addEventListener('pointerdown',syncAmbient,{capture:true});
@@ -2286,24 +2290,6 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 })();
 </script>
 
-<script>
-(()=> {
- const gear=document.querySelector("#openSettings .mo-gear-mark");
- if(!gear)return;
- let timer=0,active=false,angle=0;
- const tick=()=>{
-   if(!active)return;
-   angle+=(Math.random()<.72?90:180)*(Math.random()<.5?-1:1);
-   gear.style.transform="rotate("+angle+"deg)";
-   timer=setTimeout(tick,650+Math.random()*1850);
- };
- const start=()=>{if(active)return;active=true;tick()};
- const stop=()=>{active=false;clearTimeout(timer);gear.style.transform="rotate("+angle+"deg)"};
- gear.closest("button").addEventListener("pointerenter",start);
- gear.closest("button").addEventListener("pointerleave",stop);
- gear.closest("button").addEventListener("focus",start);
- gear.closest("button").addEventListener("blur",stop);
-})();
-</script>
+
 </body>
 </html>
