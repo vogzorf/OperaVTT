@@ -178,7 +178,7 @@ body[data-view="audio"] #audioView{display:flex}
 .mo-grid-mark:before,.mo-grid-mark:after,.mo-vinyl-mark:before,.mo-vinyl-mark:after{content:none}
 .mo-grid-mark i,.mo-vinyl-mark i{display:none}
 .mo-gear-mark svg{display:none}
-
+</style>
 </head>
 <body data-view="home" data-theme="dark">
 <script>(()=>{const ua=navigator.userAgent||"";const mobile=!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)||(matchMedia("(pointer: coarse)").matches&&innerWidth<=900);if(mobile){document.body.classList.add("mobile-block");const notice=document.createElement("div");notice.id="mobileNotice";notice.textContent="come back on desktop";notice.setAttribute("role","status");document.body.appendChild(notice)}})();</script>
@@ -314,7 +314,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.34">v3.34</div>
+<div id="moVersion" aria-label="Mind Opera version 3.35">v3.35</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1957,7 +1957,7 @@ if (SAVED) { try { applyMap(SAVED); $('autosaveStatus').textContent = 'Loaded sa
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){
- navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.info('[Mind Opera] Offline cache could not start:',error));
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.info('[Mind Opera] Offline cache could not start:',error));
 }
 </script>
 <script>
