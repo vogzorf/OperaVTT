@@ -2,11 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- NOTES FOR FUTURE EDITS
- * One file, no build. Square grid only (hex mode was removed). Deployed by GitHub Pages from main.
- * Never write code with literal backslash-n as a line break: it once commented out renderTokens() and killed the board.
- * After any edit: open Square Grid, check the console, try Save setup and reload.
--->
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mind Opera</title>
 <meta name="description" content="A private, DM-only square-grid tabletop board for placing tokens, building maps and tracking multiple floors.">
@@ -183,11 +179,13 @@ body[data-view="square"] #moShell{display:none}
 .mo-word{display:inline-block;white-space:nowrap;transform:scale(.85,1.08);transform-origin:left center;margin-right:-.7em}.mo-wrap{width:min(920px,100%)}.mo-brand{display:flex;align-items:center;justify-content:flex-start;gap:18px;width:max-content;max-width:100%;margin:0 auto 24px;padding:10px 24px;background:#000;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:0;text-align:left}.mo-brand span{color:#fff}.mo-logo{width:auto;height:clamp(80px,11vw,120px);flex:none}.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-board-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0}.mo-board-card{background:var(--btn);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}.mo-board-card .two button{flex:1}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
+body[data-theme="moss"]{--felt:#18251d;--bar:#26382b;--ink:#e7e5d3;--line:#59694f;--btn:#344735;--on:#d5b66b}
+body[data-theme="moss"] #moShell{background:radial-gradient(ellipse at center,#314532 0%,#18251d 75%)}
 @media(max-width:850px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
 </style>
 <div id="moShell">
  <div class="mo-wrap" id="moHome">
-  <h1 class="mo-brand"><!-- NOTE: owner's own logo. Never redraw or replace it. --><img class="mo-logo" alt="Mind Opera lightbulb logo" src="./assets/lightbulb.png"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
+  <h1 class="mo-brand"><img class="mo-logo" alt="Mind Opera lightbulb logo" src="./assets/lightbulb.png"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
   <div class="mo-cards">
    <button class="mo-card" id="openSquare"><span class="mo-symbol">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openAudio"><span class="mo-symbol">♫</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
@@ -208,14 +206,24 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="moss">Moss &amp; Candlelight</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
+   <h3>Board &amp; history</h3>
+   <label>Autosave<input id="settingAutosave" type="checkbox"></label>
+   <label>Recover last session on launch<input id="settingRecovery" type="checkbox"></label>
+   <label>Undo history<select id="settingUndoLimit"><option value="25">25 steps</option><option value="50">50 steps</option><option value="100">100 steps</option><option value="200">200 steps</option><option value="500">500 steps</option></select></label>
+   <button id="settingsBoardPresets">Manage board presets…</button>
    <h3>Token defaults</h3>
    <label>Default border colour<input id="moTokenColor" type="color"></label>
    <h3>Keyboard shortcuts</h3>
-   <p class="mo-foot">Shortcuts use the characters produced by your active keyboard layout, including Swiss QWERTZ.</p>
    <button id="openShortcuts">Configure keyboard shortcuts…</button>
-   <p class="mo-foot">Choose a surface or colour palette for the interface. Floor backgrounds and grid appearance can be changed independently in the Map &amp; Grid panel while editing a board.</p>
+   <h3>Audio player</h3>
+   <label>Default volume <span><input id="settingAudioVolume" type="range" min="0" max="100" value="80"><output id="settingAudioVolumeValue">80%</output></span></label>
+   <label>Playlist shuffle<input id="settingAudioShuffle" type="checkbox"></label>
+   <label>Loop playlists automatically<input id="settingAudioLoop" type="checkbox"></label>
+   <label>Startup fade-in<select id="settingAudioFade"><option value="0">Off</option><option value="1">1 second</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="8">8 seconds</option></select></label>
+   <button id="settingsAudioPresets">Manage audio presets…</button>
+   <p class="mo-foot">Map backgrounds, grid appearance, paint tools and floor options remain available in their respective board panels.</p>
   </div>
  </div>
 </div>
@@ -257,22 +265,27 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
 
 
 <script>
-/* Launcher and appearance settings for the square-grid-only edition. Token dimensions remain board-level controls. */
+/* Launcher and appearance settings. */
 (()=>{
  const $=id=>document.getElementById(id);
- let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd'};
+ let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',autosave:true,recovery:true,undoLimit:100,audioVolume:80,audioShuffle:true,audioLoop:true,audioFade:3};
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9edf0',dark:'#171b1e'};
+  const themeColors={light:'#e9edf0',dark:'#171b1e',moss:'#18251d'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
   document.body.style.fontSize=prefs.text;
   $('moTheme').value=prefs.theme;$('moText').value=prefs.text;
   $('moTokenColor').value=prefs.tokenColor;
+  $('settingAutosave').checked=prefs.autosave!==false;$('settingRecovery').checked=prefs.recovery!==false;
+  $('settingUndoLimit').value=String(prefs.undoLimit||100);
+  $('settingAudioVolume').value=prefs.audioVolume??80;$('settingAudioVolumeValue').textContent=(prefs.audioVolume??80)+'%';
+  $('settingAudioShuffle').checked=prefs.audioShuffle!==false;$('settingAudioLoop').checked=prefs.audioLoop!==false;
+  $('settingAudioFade').value=String(prefs.audioFade??3);
  }
  function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
  apply();show('home');
@@ -285,11 +298,16 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
  $('openAudio').onclick=()=>{show('audio');window.MindOperaAudio?.open()};
  $('openSettings').onclick=()=>show('settings');
  $('settingsBack').onclick=()=>show('home');
+ $('settingsBoardPresets').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
+ $('settingsAudioPresets').onclick=()=>{show('audio');window.MindOperaAudio?.open()};
+ [['settingAutosave','autosave'],['settingRecovery','recovery'],['settingAudioShuffle','audioShuffle'],['settingAudioLoop','audioLoop']].forEach(([id,key])=>$(id).onchange=e=>{prefs[key]=e.target.checked;save()});
+ $('settingUndoLimit').onchange=e=>{prefs.undoLimit=Number(e.target.value);save();window.MindOperaHistory?.setLimit(prefs.undoLimit)};
+ $('settingAudioVolume').oninput=e=>{prefs.audioVolume=Number(e.target.value);$('settingAudioVolumeValue').textContent=e.target.value+'%';save();window.MindOperaAudio?.setVolume(prefs.audioVolume)};
+ $('settingAudioFade').onchange=e=>{prefs.audioFade=Number(e.target.value);save()};
+ window.MindOperaSettings={get:()=>({...prefs}),save};
  $('moTheme').onchange=e=>{prefs.theme=e.target.value;apply();save()};
  $('moText').onchange=e=>{prefs.text=e.target.value;apply();save()};
  $('moTokenColor').onchange=e=>{prefs.tokenColor=e.target.value;save()};
- // The square editor persists its board as it changes; Back simply returns to the launcher.
- // Square-board Back is bound after its toolbar has been parsed, near the end of the document.
 })();
 </script>
 
@@ -452,8 +470,7 @@ document.getElementById('moTutorialClose').addEventListener('click',()=>document
    [S19] Start-up: first draw, and loading the setup embedded in a saved file
    Floor data model: the globals terrain/tokens/bg always hold the floor being viewed; see [S15].
    ===================================================================================================== */
-/* ===== [S00] Page capture: the pristine page is kept so "Save setup" can write a copy of this very file with the
-   current setup embedded in it. A saved file carries that setup in a <script id="savedSetup"> element. ===== */
+/* ===== [S00] Page capture and portable board export. ===== */
 let SAVED = null;
 const PAGE_SRC = (() => {
   const el = document.getElementById('savedSetup');
@@ -555,7 +572,7 @@ document.querySelectorAll('[data-fold]').forEach(b => {
 const snap = () => JSON.parse(JSON.stringify(mapData()));
 function pushUndo(before) {
   undoStack.push(before || snap());
-  if (undoStack.length > 100) undoStack.shift();
+  if (undoStack.length > (window.MindOperaSettings?.get().undoLimit||100)) undoStack.shift();
   redoStack = [];
   markDirty();
 }
@@ -579,6 +596,7 @@ function doRedo() {
   restoreHistorySnapshot(next);
   msg('Redo.');
 }
+window.MindOperaHistory={setLimit(limit){while(undoStack.length>limit)undoStack.shift()}};
 
 /* ===== [S06] tools, tabs and paint presets ===== */
 function paintHint() {
@@ -1631,6 +1649,7 @@ const mapData = () => {   // everything that makes up a setup
 let saveTimer = 0;
 function autosave() {
   saveTimer = 0;
+  if (window.MindOperaSettings?.get().autosave===false) { dirty=true; $('autosaveStatus').textContent='Autosave off'; return; }
   try {
     localStorage.setItem('mindopera-square-v1', JSON.stringify(mapData()));
     dirty = false; $('autosaveStatus').textContent = 'Saved locally';
@@ -1641,7 +1660,8 @@ function autosave() {
 function markDirty() {
   dirty = true; $('autosaveStatus').textContent = 'Saving…';
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(autosave, 250);
+  if (window.MindOperaSettings?.get().autosave!==false) saveTimer = setTimeout(autosave, 250);
+  else $('autosaveStatus').textContent='Autosave off';
 }
 addEventListener('pagehide', () => { if (saveTimer) autosave(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) autosave(); });
@@ -1851,7 +1871,7 @@ window.MindOperaBoards = { openPresets: renderBoardPresetCards, savePreset: save
 
 /* ===== [S19] start-up ===== */
 loadBindings(); grids(false); initFloors(); renderLayers(); renderFloors(); renderTray(); refreshKeys(); setTool('select'); fit();
-if (SAVED) { try { applyMap(SAVED); $('autosaveStatus').textContent = 'Loaded saved setup'; } catch (e) { msg('The setup saved in this file could not be read.'); } } else { try { const local = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null'); if (local) { applyMap(local); $('autosaveStatus').textContent = 'Last session recovered'; } } catch (e) { $('autosaveStatus').textContent = 'Could not recover last session'; } }
+if (SAVED) { try { applyMap(SAVED); $('autosaveStatus').textContent = 'Loaded saved setup'; } catch (e) { msg('The setup saved in this file could not be read.'); } } else if (window.MindOperaSettings?.get().recovery!==false) { try { const local = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null'); if (local) { applyMap(local); $('autosaveStatus').textContent = 'Last session recovered'; } } catch (e) { $('autosaveStatus').textContent = 'Could not recover last session'; } }
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){
@@ -1966,16 +1986,17 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    }
    setCurrent(p,target);
    if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null}
-   fadeProgress=mode==='fresh'?0:1;
+   const audioPrefs=window.MindOperaSettings?.get()||{};
+   fadeProgress=mode==='fresh'&&Number(audioPrefs.audioFade??3)>0?0:1;
    if(audioUrl)URL.revokeObjectURL(audioUrl);
    audioUrl=URL.createObjectURL(p.tracks[index].blob);audio.src=audioUrl;audio.currentTime=0;
    const targetVolume=Number($('audioVolume').value)/100;
    audio.volume=targetVolume*fadeProgress;
    await audio.play();paused=false;
-   if(mode==='fresh'){
-    const fadeStarted=performance.now();
+   if(mode==='fresh'&&Number(audioPrefs.audioFade??3)>0){
+    const fadeStarted=performance.now(),fadeDuration=Number(audioPrefs.audioFade??3)*1000;
     fadeTimer=setInterval(()=>{
-     fadeProgress=Math.min(1,(performance.now()-fadeStarted)/3000);
+     fadeProgress=Math.min(1,(performance.now()-fadeStarted)/fadeDuration);
      audio.volume=(Number($('audioVolume').value)/100)*fadeProgress;
      if(fadeProgress>=1){clearInterval(fadeTimer);fadeTimer=null}
     },40);
@@ -1988,7 +2009,9 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   const p=currentPlaylist();if(!p||!p.tracks.length||changing)return;
   ensureShuffle(p);
   if(!p.upcomingPaths.length){
-   p.playedPaths=[];p.upcomingPaths=shuffle(p.tracks.map(pathOf).filter(x=>x!==p.currentPath));
+   p.playedPaths=[];
+   if(window.MindOperaSettings?.get().audioShuffle===false)p.upcomingPaths=p.tracks.map(pathOf).filter(x=>x!==p.currentPath);
+   else p.upcomingPaths=shuffle(p.tracks.map(pathOf).filter(x=>x!==p.currentPath));
    if(p.currentPath)p.upcomingPaths.push(p.currentPath);
    p.currentPath=null;
   }
@@ -2005,7 +2028,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  function stopAll(){stopAudio();renderNow()}
  function playPlaylist(id){
   const p=playlists.find(x=>x.id===id);if(!p||!p.tracks.length)return;
-  const order=shuffle(p.tracks.map(pathOf)),first=order.shift();
+  const order=(window.MindOperaSettings?.get().audioShuffle===false?p.tracks.map(pathOf):shuffle(p.tracks.map(pathOf))),first=order.shift();
   p.playedPaths=[];p.upcomingPaths=order;p.currentPath=null;
   playTrack(id,trackIndex(p,first),'fresh');
  }
@@ -2033,7 +2056,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   $('audioProgress').value=d?Math.round(t/d*1000):0;
  }
  audio.addEventListener('timeupdate',tick);
- audio.addEventListener('ended',()=>{nextTrack()});
+ audio.addEventListener('ended',()=>{if(window.MindOperaSettings?.get().audioLoop!==false)nextTrack();else{paused=true;renderNow()}});
  $('audioAddFolder').onclick=()=>$('audioFolderInput').click();
   $('audioPresetSave').onclick=saveAudioPreset;$('audioPresetLoad').onclick=loadAudioPreset;$('audioPresetDelete').onclick=deleteAudioPreset;
  $('audioFolderInput').addEventListener('change',e=>importFolder(e.target.files));
@@ -2044,7 +2067,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  $('audioNext').onclick=nextTrack;$('audioPrev').onclick=previousTrack;
  $('audioProgress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*(+e.target.value/1000)});
  $('audioVolume').addEventListener('input',e=>{audio.volume=(Number(e.target.value)/100)*fadeProgress;$('audioVolumeValue').textContent=e.target.value+'%'});
- window.MindOperaAudio={open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);renderAll();renderAudioPresets();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
+ window.MindOperaAudio={setVolume(value){$('audioVolume').value=value;$('audioVolumeValue').textContent=value+'%';audio.volume=(value/100)*fadeProgress},open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);$('audioVolume').value=window.MindOperaSettings?.get().audioVolume??80;$('audioVolumeValue').textContent=$('audioVolume').value+'%';audio.volume=Number($('audioVolume').value)/100;renderAll();renderAudioPresets();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
 })();</script>
 
 </body>
