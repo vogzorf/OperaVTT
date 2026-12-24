@@ -245,7 +245,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 @media(max-height:650px){body[data-view="settings"] #moSettings{max-height:calc(100dvh - 24px)}}
 @media(max-width:850px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
 </style>
-<div id="moRain" aria-hidden="true"></div>
 <div id="moShell">
  <div class="mo-wrap" id="moHome">
   <h1 class="mo-brand"><img class="mo-logo" alt="Mind Opera lightbulb logo" src="./assets/lightbulb.png"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
@@ -288,6 +287,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <p class="mo-foot">Map backgrounds, grid appearance, paint tools and floor options remain available in their respective board panels.</p>
   </div>
  </div>
+ <div id="moRain" aria-hidden="true"></div>
 </div>
 
 <div id="audioView" hidden>
@@ -2132,14 +2132,21 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   if(!thunderAllowed()||!ac)return;
   if(ac.state==='suspended')ac.resume().catch(()=>{});
   const now=ac.currentTime;
-  const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(3.8,true);
-  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(340,now);low.frequency.exponentialRampToValueAtTime(58,now+3.5);
-  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(.72,now+.12);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+3.6);
-  rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(ac.destination);rumble.start(now);rumble.stop(now+3.7);
-  const crack=ac.createBufferSource();crack.buffer=noiseBuffer(.24,false);
+  const echoSend=ac.createGain();echoSend.gain.value=.52;
+  const echoDelay=ac.createDelay(1.5);echoDelay.delayTime.value=.48;
+  const echoTone=ac.createBiquadFilter();echoTone.type='lowpass';echoTone.frequency.value=1050;
+  const echoLevel=ac.createGain();echoLevel.gain.value=.62;
+  const echoFeedback=ac.createGain();echoFeedback.gain.value=.40;
+  echoSend.connect(echoDelay);echoDelay.connect(echoTone);echoTone.connect(echoLevel);echoLevel.connect(ac.destination);
+  echoDelay.connect(echoFeedback);echoFeedback.connect(echoDelay);
+  const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(4.8,true);
+  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(340,now);low.frequency.exponentialRampToValueAtTime(48,now+4.5);
+  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(.68,now+.18);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+4.6);
+  rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(ac.destination);rumbleGain.connect(echoSend);rumble.start(now);rumble.stop(now+4.7);
+  const crack=ac.createBufferSource();crack.buffer=noiseBuffer(.28,false);
   const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=1100;
-  const crackGain=ac.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.20,now+.012);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.22);
-  crack.connect(high);high.connect(crackGain);crackGain.connect(ac.destination);crack.start(now);crack.stop(now+.24);
+  const crackGain=ac.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.24,now+.014);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.26);
+  crack.connect(high);high.connect(crackGain);crackGain.connect(ac.destination);crackGain.connect(echoSend);crack.start(now);crack.stop(now+.28);
  }
  window.addEventListener('pointerdown',syncAmbient,{capture:true});
  window.addEventListener('keydown',syncAmbient,{capture:true});
@@ -2164,7 +2171,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    body.style.setProperty('--storm-x',rand(8,92)+'%');
    body.style.setProperty('--storm-y',rand(4,48)+'%');
    body.classList.remove('storm-flash');void body.offsetWidth;body.classList.add('storm-flash');
-   window.MindOperaStormAudio?.playThunder?.();
+   window.setTimeout(()=>window.MindOperaStormAudio?.playThunder?.(),rand(720,1280));
    scheduleLightning();
   },rand(8500,22000));
  }
