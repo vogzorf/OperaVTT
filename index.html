@@ -185,6 +185,7 @@ body[data-theme="briarwood"]{--felt:#241d19;--bar:#382c25;--ink:#eee2ce;--line:#
 body[data-theme="aurora"]{--felt:#090d1b;--bar:#171b31;--ink:#eeeaff;--line:#65618f;--btn:#252541;--on:#d8b5ff;--pattern:rgba(190,174,238,.09)}
 body[data-theme="pomegranate"]{--felt:#321b25;--bar:#492832;--ink:#f0e3d8;--line:#80515a;--btn:#5a3540;--on:#d5ad79;--pattern:rgba(213,173,121,.08)}
 body[data-theme="observatory"]{--felt:#101b30;--bar:#1b2b45;--ink:#e2e9ef;--line:#536d83;--btn:#263d58;--on:#d39a69;--pattern:rgba(135,181,207,.08)}
+body[data-theme="saffron"]{--felt:#282017;--bar:#403123;--ink:#f2e5c8;--line:#8b6c3f;--btn:#59422b;--on:#e2ae4f;--pattern:rgba(226,174,79,.10)}
 /* Fine monochrome grain, limited to Porcelain and Charcoal. */
 body[data-theme="light"]::after,body[data-theme="dark"]::after{content:"";position:fixed;inset:0;z-index:20000;pointer-events:none;opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 180 180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.82%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27 opacity=%27.28%27/%3E%3C/svg%3E");background-size:180px 180px}
 /* Smooth, uninterrupted material surfaces; individual themes add deliberate non-dot finishes. */
@@ -215,6 +216,9 @@ body[data-theme="pomegranate"] .mo-settings,body[data-theme="pomegranate"] .pane
 /* Cobalt Observatory: midnight enamel, blue steel and restrained copper hardware. */
 body[data-theme="observatory"] #moShell{background-image:radial-gradient(ellipse at 16% 18%,rgba(47,105,153,.22),transparent 43%),radial-gradient(ellipse at 88% 82%,rgba(173,111,75,.13),transparent 40%),radial-gradient(ellipse at 58% 4%,rgba(116,156,188,.10),transparent 46%)}
 body[data-theme="observatory"] .mo-settings,body[data-theme="observatory"] .panel,body[data-theme="observatory"] .mo-card{box-shadow:0 9px 25px rgba(0,0,0,.27),inset 0 1px rgba(208,229,243,.07)}
+/* Saffron: dark umber, sun-baked ochre and warm parchment. */
+body[data-theme="saffron"] #moShell{background-image:radial-gradient(ellipse at 18% 20%,rgba(207,139,48,.19),transparent 43%),radial-gradient(ellipse at 86% 82%,rgba(154,77,35,.16),transparent 42%)}
+body[data-theme="saffron"] .mo-settings,body[data-theme="saffron"] .panel,body[data-theme="saffron"] .mo-card{box-shadow:0 9px 24px rgba(0,0,0,.26),inset 0 1px rgba(255,224,164,.07)}
 /* Theme-owned shape language and restrained ambient motion. */
 body[data-theme="light"]{--mo-radius:5px;--mo-radius-small:3px;--mo-motion:220ms}
 body[data-theme="dark"]{--mo-radius:3px;--mo-radius-small:2px;--mo-motion:180ms}
@@ -223,6 +227,7 @@ body[data-theme="briarwood"]{--mo-radius:2px;--mo-radius-small:1px;--mo-motion:3
 body[data-theme="aurora"]{--mo-radius:15px;--mo-radius-small:9px;--mo-motion:700ms}
 body[data-theme="pomegranate"]{--mo-radius:8px;--mo-radius-small:4px;--mo-motion:560ms}
 body[data-theme="observatory"]{--mo-radius:6px;--mo-radius-small:3px;--mo-motion:360ms}
+body[data-theme="saffron"]{--mo-radius:12px;--mo-radius-small:7px;--mo-motion:440ms}
 body[data-theme] button,body[data-theme] select,body[data-theme] input,body[data-theme] .filebtn{border-radius:var(--mo-radius-small)}
 body[data-theme] .mo-card,body[data-theme] .mo-settings,body[data-theme] .panel,body[data-theme] .audio-library,body[data-theme] .audio-deck,body[data-theme] .audio-stage,body[data-theme] dialog,body[data-theme] .mo-board-card{border-radius:var(--mo-radius)}
 body[data-theme] .mo-card,body[data-theme] button,body[data-theme] .panel,body[data-theme] .mo-settings{transition:background-color var(--mo-motion) ease,border-color var(--mo-motion) ease,box-shadow var(--mo-motion) ease,border-radius var(--mo-motion) ease,transform var(--mo-motion) ease}
@@ -248,12 +253,15 @@ body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradie
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:aurora-lava 68s ease-in-out infinite alternate}
 #moRain{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:20001;pointer-events:none}
 body[data-theme="aurora"] #moRain{display:block}
-body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 68% 12%,rgba(218,228,255,.42),transparent 48%),linear-gradient(105deg,transparent 30%,rgba(210,222,255,.15) 48%,transparent 65%);animation:arcane-lightning 23s steps(1,end) infinite}
+body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
+body[data-theme="aurora"].storm-flash::after{animation:storm-flash 1.15s ease-out both}
 @keyframes aurora-lava{0%{background-position:0% 10%,100% 80%,45% 0%}50%{background-position:70% 65%,20% 25%,80% 75%}100%{background-position:100% 90%,0% 10%,15% 100%}}
-@keyframes arcane-lightning{0%,91%,100%{opacity:0}92%{opacity:.8}93%{opacity:.12}94%{opacity:.55}95%{opacity:0}97%{opacity:.35}98%{opacity:0}}92%{opacity:.8}93%{opacity:.12}94%{opacity:.55}95%{opacity:0}97%{opacity:.35}98%{opacity:0}}
+@keyframes storm-flash{0%,100%{opacity:0}8%{opacity:.95}16%{opacity:.08}28%{opacity:.72}40%{opacity:0}52%{opacity:.38}62%{opacity:0}}
 /* Pomegranate Study's ambient colour pools drift very slowly. */
 body[data-theme="pomegranate"] #moShell{background-size:160% 160%,160% 160%;animation:pomegranate-drift 54s ease-in-out infinite alternate}
 body[data-theme="observatory"] #moShell{background-size:175% 175%,175% 175%,180% 180%;animation:observatory-drift 48s ease-in-out infinite alternate}
+body[data-theme="saffron"] #moShell{background-size:170% 170%,170% 170%;animation:saffron-drift 58s ease-in-out infinite alternate}
+@keyframes saffron-drift{from{background-position:0% 12%,100% 88%}to{background-position:100% 88%,0% 12%}}
 @keyframes observatory-drift{from{background-position:0% 12%,100% 88%,40% 0%}to{background-position:100% 88%,0% 12%,70% 100%}}
 to{background-position:100% 88%,0% 12%}}
 @keyframes pomegranate-drift{from{background-position:0% 10%,100% 90%}to{background-position:100% 90%,0% 10%}}
@@ -288,7 +296,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="pomegranate">Pomegranate Study</option><option value="observatory">Cobalt Observatory</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="pomegranate">Pomegranate Study</option><option value="observatory">Cobalt Observatory</option><option value="saffron">Saffron</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -349,9 +357,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','moss','briarwood','aurora','pomegranate','observatory'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss','briarwood','aurora','pomegranate','observatory','saffron'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',pomegranate:'#321b25',observatory:'#101b30'};
+  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',pomegranate:'#321b25',observatory:'#101b30',saffron:'#282017'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
@@ -2118,39 +2126,62 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 })();</script>
 
 <script>
-/* Wizard's Tower rain: individually simulated drops with changing wind gusts. */
+/* Wizard's Tower storm: dense, bright rain, gusting wind and randomly placed lightning. */
 (()=>{
  const canvas=document.getElementById('moRain'),ctx=canvas?.getContext('2d');
  if(!canvas||!ctx)return;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let width=0,height=0,dpr=1,drops=[],raf=0,last=0,wind=0,targetWind=0,gustAt=0,active=false;
+ let width=0,height=0,dpr=1,drops=[],raf=0,last=0,wind=0,targetWind=0,gustAt=0,active=false,bolt=null,lightningTimer=0;
  const rand=(a,b)=>a+Math.random()*(b-a);
  function resize(){
   dpr=Math.min(devicePixelRatio||1,1.6);width=innerWidth;height=innerHeight;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.round(Math.min(360,Math.max(110,width*height/5200)));
-  drops=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,len:rand(12,29),speed:rand(850,1450),thick:rand(.55,1.25),alpha:rand(.12,.34),drift:rand(-.12,.12)}));
+  const count=Math.round(Math.min(2200,Math.max(650,width*height/1500)));
+  drops=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,len:rand(17,38),speed:rand(1100,1900),thick:rand(.8,1.65),alpha:rand(.30,.68),drift:rand(-.16,.16)}));
+ }
+ function scheduleLightning(){
+  clearTimeout(lightningTimer);
+  if(!active||reduced.matches)return;
+  lightningTimer=setTimeout(()=>{
+   const x=rand(8,92),y=rand(4,48);
+   document.body.style.setProperty('--storm-x',x+'%');
+   document.body.style.setProperty('--storm-y',y+'%');
+   document.body.classList.remove('storm-flash');void document.body.offsetWidth;document.body.classList.add('storm-flash');
+   bolt={x:width*x/100,y:height*y/100,until:performance.now()+360};
+   scheduleLightning();
+  },rand(8500,22000));
+ }
+ function drawBolt(now){
+  if(!bolt||now>bolt.until){bolt=null;return}
+  const fade=Math.max(0,(bolt.until-now)/360);
+  ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='rgba(225,239,255,.95)';ctx.shadowColor='rgba(177,211,255,.95)';ctx.shadowBlur=18;ctx.lineWidth=2.6;ctx.lineJoin='round';
+  let x=bolt.x,y=bolt.y,points=[[x,y]];
+  for(let i=0;i<9;i++){x+=rand(-24,24);y+=rand(18,34);points.push([x,y])}
+  ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(const p of points.slice(1))ctx.lineTo(p[0],p[1]);ctx.stroke();
+  for(let j=2;j<7;j+=2){const p=points[j];ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+rand(18,48),p[1]+rand(14,35));ctx.stroke()}
+  ctx.restore();
  }
  function frame(now){
   if(!active)return;
   const dt=Math.min(.04,(now-last)/1000||.016);last=now;
-  if(now>gustAt){targetWind=rand(-.58,.62);gustAt=now+rand(3800,8500)}
-  wind+=(targetWind-wind)*Math.min(1,dt*.28);
+  if(now>gustAt){targetWind=rand(-1.05,1.05);gustAt=now+rand(2600,6800)}
+  wind+=(targetWind-wind)*Math.min(1,dt*.42);
   ctx.clearRect(0,0,width,height);ctx.lineCap='round';
   for(const d of drops){
-   d.y+=d.speed*dt;d.x+=(wind+d.drift)*d.speed*.43*dt;
-   if(d.y>height+32||d.x<-50||d.x>width+50){
-    d.x=rand(-20,width+20);d.y=rand(-height*.22,-18);d.len=rand(12,30);d.speed=rand(850,1500);d.thick=rand(.5,1.25);d.alpha=rand(.10,.32);d.drift=rand(-.13,.13);
+   d.y+=d.speed*dt;d.x+=(wind+d.drift)*d.speed*.52*dt;
+   if(d.y>height+42||d.x<-70||d.x>width+70){
+    d.x=rand(-25,width+25);d.y=rand(-height*.3,-18);d.len=rand(17,40);d.speed=rand(1100,1950);d.thick=rand(.75,1.7);d.alpha=rand(.28,.72);d.drift=rand(-.17,.17);
    }
-   const dx=(wind+d.drift)*d.len*.43;
-   ctx.strokeStyle='rgba(201,218,245,'+d.alpha+')';ctx.lineWidth=d.thick;
+   const dx=(wind+d.drift)*d.len*.52;
+   ctx.strokeStyle='rgba(218,231,250,'+d.alpha+')';ctx.lineWidth=d.thick;
    ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+dx,d.y+d.len);ctx.stroke();
   }
+  drawBolt(now);
   raf=requestAnimationFrame(frame);
  }
- function start(){if(active||reduced.matches)return;active=true;last=performance.now();gustAt=last+rand(1200,4200);raf=requestAnimationFrame(frame)}
- function stop(){active=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,width,height)}
+ function start(){if(active||reduced.matches)return;active=true;last=performance.now();gustAt=last+rand(900,2400);scheduleLightning();raf=requestAnimationFrame(frame)}
+ function stop(){active=false;cancelAnimationFrame(raf);clearTimeout(lightningTimer);bolt=null;document.body.classList.remove('storm-flash');ctx.clearRect(0,0,width,height)}
  const observer=new MutationObserver(()=>{if(document.body.dataset.theme==='aurora')start();else stop()});
  observer.observe(document.body,{attributes:true,attributeFilter:['data-theme']});
  reduced.addEventListener?.('change',()=>{if(reduced.matches)stop();else if(document.body.dataset.theme==='aurora')start()});
