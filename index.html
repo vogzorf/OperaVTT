@@ -167,6 +167,21 @@ body[data-view="audio"] #audioView{display:flex}
 #moVersion{position:fixed;right:12px;bottom:10px;z-index:2147483001;padding:3px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bar);color:var(--ink);font:11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;opacity:.72;pointer-events:none;user-select:none}
 #mobileNotice{display:none;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;padding:28px;background:#090d1b;color:#eeeaff;text-align:center;font:clamp(24px,6vw,42px)/1.25 Georgia,serif;letter-spacing:.02em}body.mobile-block>#mobileNotice{display:flex}body.mobile-block>:not(#mobileNotice){display:none!important}
 </style>
+<style>
+/* Launcher icon details: tactile, restrained hover motion. */
+.mo-card .mo-symbol{width:44px;height:44px;display:grid;place-items:center;position:relative;font-size:0;line-height:1}
+.mo-vinyl-mark{border-radius:50%;background:repeating-radial-gradient(circle at center,#171717 0 1px,#292929 1.5px 2.5px,#101010 3px 4px);border:1px solid #555;box-shadow:inset 0 0 0 3px #202020,0 2px 5px #0003;transition:transform .35s ease}
+.mo-vinyl-mark i{width:13px;height:13px;border-radius:50%;background:#c6a56d;border:2px solid #e1c58d;box-shadow:0 0 0 2px #161616;display:block}
+#openAudio:hover .mo-vinyl-mark{transform:rotate(220deg)}
+.mo-grid-mark{width:44px;height:44px}
+.mo-grid-mark i{position:absolute;width:15px;height:15px;border:2px solid currentColor;border-radius:50%;left:3px;top:14px;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 18%,transparent);transition:transform .48s cubic-bezier(.2,.75,.25,1)}
+#openSquare:hover .mo-grid-mark i{transform:translate(23px,-7px)}
+.mo-gear-mark svg{width:43px;height:43px;overflow:visible;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.mo-gear-mark svg path{fill:currentColor;stroke:none}
+.mo-gear-mark svg circle{fill:var(--bar);stroke:currentColor;stroke-width:3}
+.mo-gear-mark{transition:transform .2s ease}
+@media(prefers-reduced-motion:reduce){#openAudio:hover .mo-vinyl-mark,#openSquare:hover .mo-grid-mark i,.mo-gear-mark{transition:none;transform:none}}
+</style>
 </head>
 <body data-view="home" data-theme="dark">
 <script>(()=>{const ua=navigator.userAgent||"";const mobile=!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)||(matchMedia("(pointer: coarse)").matches&&innerWidth<=900);if(mobile){document.body.classList.add("mobile-block");const notice=document.createElement("div");notice.id="mobileNotice";notice.textContent="come back on desktop";notice.setAttribute("role","status");document.body.appendChild(notice)}})();</script>
@@ -262,9 +277,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moHome">
   <h1 class="mo-brand"><img class="mo-logo" alt="Mind Opera lightbulb logo" src="./assets/lightbulb.png"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
   <div class="mo-cards">
-   <button class="mo-card" id="openSquare"><span class="mo-symbol">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
-   <button class="mo-card" id="openAudio"><span class="mo-symbol">♫</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
-   <button class="mo-card" id="openSettings"><span class="mo-symbol">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
+   <button class="mo-card" id="openSquare"><span class="mo-symbol mo-grid-mark" aria-hidden="true"><i></i></span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
+   <button class="mo-card" id="openAudio"><span class="mo-symbol mo-vinyl-mark" aria-hidden="true"><i></i></span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
+   <button class="mo-card" id="openSettings"><span class="mo-symbol mo-gear-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M20 3h8l1.5 5.2a16.7 16.7 0 0 1 3.5 1.5l4.8-2.4 5.7 5.7-2.4 4.8a16.7 16.7 0 0 1 1.5 3.5L48 23v8l-5.4 1.5a16.7 16.7 0 0 1-1.5 3.5l2.4 4.8-5.7 5.7-4.8-2.4a16.7 16.7 0 0 1-3.5 1.5L28 51h-8l-1.5-5.4a16.7 16.7 0 0 1-3.5-1.5l-4.8 2.4-5.7-5.7 2.4-4.8a16.7 16.7 0 0 1-1.5-3.5L0 31v-8l5.4-1.5a16.7 16.7 0 0 1 1.5-3.5l-2.4-4.8 5.7-5.7 4.8 2.4a16.7 16.7 0 0 1 3.5-1.5z" transform="translate(0 -3) scale(1 .94)"/><circle cx="24" cy="24" r="9" /></svg></span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
   </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
  <div class="mo-wrap" id="moBoards" hidden>
@@ -302,7 +317,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.22">v3.22</div>
+<div id="moVersion" aria-label="Mind Opera version 3.23">v3.23</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2252,6 +2267,26 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  observer.observe(body,{attributes:true,attributeFilter:['data-theme']});
  document.addEventListener('visibilitychange',sync);
  sync();
+})();
+</script>
+
+<script>
+(()=> {
+ const gear=document.querySelector("#openSettings .mo-gear-mark");
+ if(!gear)return;
+ let timer=0,active=false,angle=0;
+ const tick=()=>{
+   if(!active)return;
+   angle+=(Math.random()<.72?90:180)*(Math.random()<.5?-1:1);
+   gear.style.transform="rotate("+angle+"deg)";
+   timer=setTimeout(tick,650+Math.random()*1850);
+ };
+ const start=()=>{if(active)return;active=true;tick()};
+ const stop=()=>{active=false;clearTimeout(timer);gear.style.transform="rotate("+angle+"deg)"};
+ gear.closest("button").addEventListener("pointerenter",start);
+ gear.closest("button").addEventListener("pointerleave",stop);
+ gear.closest("button").addEventListener("focus",start);
+ gear.closest("button").addEventListener("blur",stop);
 })();
 </script>
 </body>
