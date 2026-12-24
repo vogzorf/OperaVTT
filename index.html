@@ -178,6 +178,39 @@ body[data-theme="astral"] #hint,body[data-theme="astral"] .audio-deck{background
 body[data-theme="astral"] .audio-stage{background:linear-gradient(150deg,#122923 0%,#244b40 54%,#3a3554 100%)}
 body[data-theme="astral"] .filebtn{background:linear-gradient(120deg,#376b59,#64517a);border-color:#9dcbb4}
 body[data-theme="astral"] input[type=range]{accent-color:#b9e2c4}
+
+/* Glass: layered, optically clear surfaces with cool refraction and soft reflections. */
+body[data-theme="glass"]{--felt:#172630;--bar:rgba(211,232,240,.18);--ink:#edf8fc;--line:rgba(213,239,250,.48);--btn:rgba(194,224,237,.22);--on:#c9f0ff}
+body[data-theme="glass"]{background:radial-gradient(ellipse at 18% 8%,#a9e3f055 0%,transparent 36%),radial-gradient(ellipse at 85% 82%,#6d9bb855 0%,transparent 42%),linear-gradient(145deg,#0b1720 0%,#284653 48%,#172b3a 100%);background-attachment:fixed}
+body[data-theme="glass"] #moShell{background:radial-gradient(ellipse at 18% 14%,#e6fbff33 0%,transparent 35%),radial-gradient(ellipse at 82% 78%,#8fc9e744 0%,transparent 42%),linear-gradient(135deg,#10212b 0%,#294958 52%,#172b3b 100%)}
+body[data-theme="glass"] .panel,body[data-theme="glass"] .audio-library,body[data-theme="glass"] .mo-settings,body[data-theme="glass"] dialog{background:linear-gradient(135deg,rgba(226,246,252,.20),rgba(137,184,204,.09));backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);border:1px solid rgba(225,247,255,.42);box-shadow:inset 1px 1px 0 rgba(255,255,255,.38),inset -1px -1px 0 rgba(178,221,238,.12),0 14px 38px rgba(0,8,16,.24)}
+body[data-theme="glass"] .mo-card,body[data-theme="glass"] .ly,body[data-theme="glass"] .audio-track.active,body[data-theme="glass"] .audio-track:hover{background:rgba(210,238,248,.13);backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%);border:1px solid rgba(225,247,255,.35);box-shadow:inset 1px 1px 0 rgba(255,255,255,.24),0 8px 24px #07131b44}
+body[data-theme="glass"] button,body[data-theme="glass"] select{background:rgba(190,224,238,.24);border:1px solid rgba(225,247,255,.52);box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),0 2px 8px #07131b33}
+body[data-theme="glass"] button:hover{background:rgba(213,241,250,.34);border-color:#e1f8ff;box-shadow:inset 1px 1px 0 #ffffff88,0 0 14px #a8e6ff55}
+body[data-theme="glass"] .mo-brand{background:rgba(190,224,238,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #dff7ff66;box-shadow:0 12px 32px #07131b66,inset 1px 1px 0 #fff6}
+body[data-theme="glass"] #table{background:radial-gradient(ellipse at 50% 45%,#c5edff22 0%,transparent 68%)}
+body[data-theme="glass"] #hint,body[data-theme="glass"] .audio-deck{background:rgba(188,220,234,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+body[data-theme="glass"] .audio-stage{background:linear-gradient(145deg,rgba(15,37,49,.42),rgba(46,82,99,.28))}
+body[data-theme="glass"] .filebtn{background:rgba(190,224,238,.22);border-color:#c9efff}
+body[data-theme="glass"] input[type=range]{accent-color:#c9f0ff}
+/* Porcelain: quiet chalk white, warm ceramic and fine ink detailing. */
+body[data-theme="porcelain"]{--felt:#e8e5dd;--bar:#f5f2eb;--ink:#30363a;--line:#c9c5bb;--btn:#e1ded5;--on:#657d88}
+body[data-theme="porcelain"]{background:radial-gradient(ellipse at 20% 10%,#ffffff 0%,transparent 42%),linear-gradient(145deg,#d9d6ce 0%,#f0eee8 52%,#d4d1c8 100%);background-attachment:fixed}
+body[data-theme="porcelain"] #moShell{background:radial-gradient(ellipse at 50% 0%,#fff9 0%,transparent 48%),linear-gradient(135deg,#e9e6de 0%,#f7f5ef 55%,#d8d5cc 100%)}
+body[data-theme="porcelain"] .panel,body[data-theme="porcelain"] .audio-library,body[data-theme="porcelain"] .mo-settings,body[data-theme="porcelain"] dialog{background:#f5f2eb;box-shadow:0 5px 18px #49443a18}
+body[data-theme="porcelain"] .mo-card,body[data-theme="porcelain"] .ly,body[data-theme="porcelain"] .audio-track.active,body[data-theme="porcelain"] .audio-track:hover{background:#e9e6de}
+body[data-theme="porcelain"] button,body[data-theme="porcelain"] select{background:#e1ded5}
+body[data-theme="porcelain"] button:hover{background:#d5d2c8;border-color:#657d88}
+body[data-theme="porcelain"] .mo-brand{background:#30363a;box-shadow:0 8px 24px #30363a25}
+body[data-theme="porcelain"] #table{background:radial-gradient(ellipse at 50% 45%,#ffffff88 0%,transparent 68%)}
+body[data-theme="porcelain"] #hint,body[data-theme="porcelain"] .audio-deck{background:#e5e1d8}
+body[data-theme="porcelain"] .audio-stage{background:linear-gradient(145deg,#eeeae2,#e2dfd6)}
+body[data-theme="porcelain"] .filebtn{background:#e1ded5;border-color:#657d88}
+body[data-theme="porcelain"] input[type=range]{accent-color:#657d88}
+/* Gradient belongs to atmospheric surfaces; controls stay clean and solid in every theme. */
+body[data-theme="astral"] button,body[data-theme="astral"] select,body[data-theme="aurora"] button,body[data-theme="aurora"] select,body[data-theme="celestial"] button,body[data-theme="celestial"] select{background:var(--btn)}
+body[data-theme="astral"] button:hover,body[data-theme="aurora"] button:hover,body[data-theme="celestial"] button:hover{background:var(--bar)}
+body[data-theme="astral"] .filebtn,body[data-theme="aurora"] .filebtn,body[data-theme="celestial"] .filebtn{background:var(--btn)}
 </style>
 </head>
 <body data-view="home" data-theme="dark">
@@ -266,7 +299,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="white">White</option><option value="black">Black</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="celestial">Celestial Archive</option><option value="astral">Astral Greenhouse</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="white">White</option><option value="black">Black</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="celestial">Celestial Archive</option><option value="astral">Astral Greenhouse</option><option value="glass">Glass</option><option value="porcelain">Porcelain</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -327,9 +360,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','white','black','moss','briarwood','aurora','celestial','astral'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','white','black','moss','briarwood','aurora','celestial','astral','glass','porcelain'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9edf0',dark:'#171b1e',white:'#ffffff',black:'#000000',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',celestial:'#101d1b',astral:'#101b1b'};
+  const themeColors={light:'#e9edf0',dark:'#171b1e',white:'#ffffff',black:'#000000',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',celestial:'#101d1b',astral:'#101b1b',glass:'#a8c4d2',porcelain:'#eeeae2'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
