@@ -227,6 +227,11 @@ body[data-theme="tessellated"] .mo-settings,body[data-theme="tessellated"] .pane
 body[data-theme="oxide"]{--felt:#292321;--bar:#3a302c;--ink:#f0e5df;--line:#80665b;--btn:#4a3932;--on:#d49a78;--pattern:rgba(212,154,120,.12)}
 body[data-theme="oxide"] #moShell{background-image:radial-gradient(ellipse at 76% 16%,rgba(181,102,69,.13),transparent 42%),linear-gradient(145deg,transparent 0 48%,rgba(235,191,160,.025) 48.2% 48.7%,transparent 49%)}
 body[data-theme="oxide"] .mo-settings,body[data-theme="oxide"] .panel,body[data-theme="oxide"] .mo-card{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04)}
+/* Verdigris: deep patinated bronze, mineral teal and old-gold detailing. */
+body[data-theme="verdigris"]{--felt:#172b2a;--bar:#243b38;--ink:#e7e8d8;--line:#66847b;--btn:#304c47;--on:#c3ae72;--pattern:rgba(195,174,114,.12)}
+body[data-theme="verdigris"] #moShell{background-image:radial-gradient(ellipse at 18% 18%,rgba(89,151,133,.16),transparent 38%),radial-gradient(ellipse at 86% 82%,rgba(185,153,91,.09),transparent 40%),repeating-linear-gradient(118deg,transparent 0 72px,rgba(194,218,196,.025) 73px 74px,transparent 75px 146px)}
+body[data-theme="verdigris"] .mo-settings,body[data-theme="verdigris"] .panel,body[data-theme="verdigris"] .mo-card{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(205,226,207,.055)}
+
 /* Theme-owned shape language and restrained ambient motion. */
 body[data-theme="light"]{--mo-radius:5px;--mo-radius-small:3px;--mo-motion:220ms}
 body[data-theme="dark"]{--mo-radius:3px;--mo-radius-small:2px;--mo-motion:180ms}
@@ -236,6 +241,7 @@ body[data-theme="aurora"]{--mo-radius:15px;--mo-radius-small:9px;--mo-motion:700
 body[data-theme="glass"]{--mo-radius:18px;--mo-radius-small:12px;--mo-motion:420ms}
 body[data-theme="tessellated"]{--mo-radius:0px;--mo-radius-small:0px;--mo-motion:260ms}
 body[data-theme="oxide"]{--mo-radius:6px;--mo-radius-small:2px;--mo-motion:360ms}
+body[data-theme="verdigris"]{--mo-radius:9px;--mo-radius-small:5px;--mo-motion:640ms}
 body[data-theme] button,body[data-theme] select,body[data-theme] input,body[data-theme] .filebtn{border-radius:var(--mo-radius-small)}
 body[data-theme] .mo-card,body[data-theme] .mo-settings,body[data-theme] .panel,body[data-theme] .audio-library,body[data-theme] .audio-deck,body[data-theme] .audio-stage,body[data-theme] dialog,body[data-theme] .mo-board-card{border-radius:var(--mo-radius)}
 body[data-theme] .mo-card,body[data-theme] button,body[data-theme] .panel,body[data-theme] .mo-settings{transition:background-color var(--mo-motion) ease,border-color var(--mo-motion) ease,box-shadow var(--mo-motion) ease,border-radius var(--mo-motion) ease,transform var(--mo-motion) ease}
@@ -253,6 +259,9 @@ body[data-theme="glass"] .mo-card{animation:glass-sheen 9s ease-in-out infinite}
 body[data-theme="tessellated"] #moShell{animation:tess-turn 24s linear infinite}
 @keyframes oxide-glow{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04)}50%{box-shadow:0 10px 25px rgba(0,0,0,.28),inset 0 1px rgba(212,154,120,.12)}}
 body[data-theme="oxide"] .mo-card{animation:oxide-glow 8s ease-in-out infinite}
+@keyframes verdigris-patina{0%,100%{background-position:0% 0%,100% 100%,0 0}50%{background-position:5% 3%,95% 97%,24px 0}}
+body[data-theme="verdigris"] #moShell{background-size:120% 120%,120% 120%,auto;animation:verdigris-patina 22s ease-in-out infinite}
+
 @media(prefers-reduced-motion:reduce){body[data-theme] *,body[data-theme] *::before,body[data-theme] *::after{animation:none!important;transition:none!important}}
 body[data-view="settings"] #moShell{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain}
 body[data-view="settings"] #moSettings{max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 12px 28px}
@@ -283,7 +292,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="glass">Glass</option><option value="tessellated">Tessellated</option><option value="oxide">Oxide</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="glass">Glass</option><option value="tessellated">Tessellated</option><option value="oxide">Oxide</option><option value="verdigris">Verdigris</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -344,9 +353,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','moss','briarwood','aurora','glass','tessellated','oxide'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss','briarwood','aurora','glass','tessellated','oxide','verdigris'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',glass:'#383936',tessellated:'#20232b',oxide:'#292321'};
+  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',glass:'#383936',tessellated:'#20232b',oxide:'#292321',verdigris:'#172b2a'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
