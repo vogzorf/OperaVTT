@@ -1,0 +1,41 @@
+name: Build tileset inspection preview
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets/moss/Mossy - TileSet.png"
+      - ".github/workflows/tileset-preview.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Create inspection previews
+        run: |
+          python -m pip install pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          src = Path("assets/moss/Mossy - TileSet.png")
+          out = Path("preview")
+          out.mkdir()
+          im = Image.open(src).convert("RGBA")
+          print(f"Tileset dimensions: {im.width}x{im.height}")
+          im.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+          im.save(out / "tileset-overview.png", optimize=True)
+          # Also export a full-resolution JPEG on a neutral background for fine tile inspection.
+          bg = Image.new("RGB", im.size, (38, 38, 38))
+          bg.paste(im, mask=im.getchannel("A"))
+          bg.save(out / "tileset-detail.jpg", quality=94, optimize=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moss-tileset-inspection
+          path: preview/
+          retention-days: 7
