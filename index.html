@@ -25,8 +25,7 @@ html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;font:14px/1.3 "Eczar",Georgia,"Times New Roman",serif;color:var(--ink);background:var(--felt);isolation:isolate}
 #moThemeBackdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
 #moThemeBackdrop canvas{display:block;width:100%;height:100%;opacity:1}
-body[data-theme="moss"] #moShell,body[data-theme="harbour"] #moShell{background:transparent}
-body[data-theme="harbour"]> :not(#moThemeBackdrop):not(#moShell){position:relative;z-index:1}
+body[data-theme="moss"] #moShell{background:transparent}
 label{display:flex;gap:5px;align-items:center}
 input[type=number]{width:56px;padding:3px;font:inherit}
 input[type=text]{font:inherit;padding:4px;width:100%}
@@ -152,15 +151,7 @@ body[data-view="square"] #moShell{display:none}
 .mo-word{display:inline-block;white-space:nowrap;transform:scale(.85,1.08);transform-origin:left center;margin-right:-.7em}.mo-wrap{width:min(920px,100%)}.mo-brand{display:flex;align-items:center;justify-content:flex-start;gap:18px;width:max-content;max-width:100%;margin:0 auto 24px;padding:10px 24px;background:#000;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:0;text-align:left}.mo-brand span{color:#fff}.mo-logo{width:auto;height:clamp(80px,11vw,120px);flex:none}.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:620px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
-body[data-theme="moss"]{--felt:#d0d9ca;--bar:#e9efe5;--ink:#243326;--line:#a5b39d;--btn:#f5f8f2;--on:#55704f;background-color:#d0d9ca}
-body[data-theme="harbour"]{--felt:#382419;--bar:#21130d;--ink:#fff;--line:#a77b51;--btn:#29180f;--on:#e7bd7d;background-color:#382419;color:#fff}
-body[data-theme="harbour"] #moShell{background:transparent}
-body[data-theme="harbour"] .panel,body[data-theme="harbour"] #hint,body[data-theme="harbour"] dialog,body[data-theme="harbour"] .ly,body[data-theme="harbour"] .mo-settings,body[data-theme="harbour"] #ctx,body[data-theme="harbour"] .mo-card,body[data-theme="harbour"] .filebtn{background-color:#21130d;background-image:url("./assets/harbour/Wood064_2K-PNG_Color.png");background-repeat:repeat;background-size:240px 240px;color:#fff}
-body[data-theme="harbour"] button,body[data-theme="harbour"] select,body[data-theme="harbour"] input,body[data-theme="harbour"] textarea{background-color:#21130d;background-image:url("./assets/harbour/Wood064_2K-PNG_Color.png");background-repeat:repeat;background-size:200px 200px;color:#fff;border-color:#a77b51}
-body[data-theme="harbour"] .mo-brand{background:#000;color:#fff}
-body[data-theme="harbour"] .mo-brand span,body[data-theme="harbour"] .mo-sub,body[data-theme="harbour"] .mo-foot,body[data-theme="harbour"] .mo-card small{color:#fff}
-body[data-theme="harbour"] .mo-card small,body[data-theme="harbour"] .mo-foot{opacity:1}
-body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,body[data-theme="harbour"] .mo-sub,body[data-theme="harbour"] .mo-foot,body[data-theme="harbour"] .mo-card small{color:#f2e3ca}
+body[data-theme="moss"]{--felt:#142019;--bar:#203126;--ink:#e7eee2;--line:#526b55;--btn:#2b4030;--on:#b5cf8b;background-color:#142019;color:#e7eee2}
 @media(max-width:700px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
 </style>
 <div id="moShell">
@@ -174,7 +165,7 @@ body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,b
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="moss">Moss</option><option value="harbour">Harbour</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="moss">Moss</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Token defaults</h3>
    <label>Default border colour<input id="moTokenColor" type="color"></label>
@@ -214,12 +205,9 @@ body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,b
  */
 (()=>{
  const manifest={
-  moss:{layers:[]},
-  harbour:{layers:[
-   {type:'image',src:'./assets/harbour/Planks001_2K-JPG_Color.jpg',opacity:.92,tileScale:.22},
-   {type:'image',src:'./assets/harbour/weathered_planks_diff_4k.jpg',opacity:.30,tileScale:.17},
-   {type:'image',src:'./assets/harbour/moss_wood_diff_4k.jpg',opacity:.44,tileScale:.16,wet:true},
-   {type:'image',src:'./assets/harbour/Wood064_2K-PNG_Color.png',opacity:.26,tileScale:.20,wet:true}
+  moss:{layers:[
+   {type:'image',src:'./assets/moss/Mossy - BackgroundDecoration.png',opacity:.48,fit:'cover'},
+   {type:'image',src:'./assets/moss/Mossy - MossyHills.png',opacity:.34,fit:'cover'}
   ]}
  };
  const host=document.createElement('div');
@@ -246,38 +234,10 @@ body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,b
  function mediaHeight(img){return img&&(img.videoHeight||img.naturalHeight||img.height)||0;}
  function layerIsAnimated(layer){return layer.type==='video'||layer.type==='sheet'||layer.type==='sequence'||layer.animated===true;}
  function layerFps(layer){return Math.max(1,Math.min(60,Number(layer.fps)||(layer.type==='video'?24:12)));}
- function paintWood(target,w,h,scaleFactor=1){
-   const ready=active.filter(layer=>layer.media&&layer.type==='image');
-   target.save();target.fillStyle='#4b3325';target.fillRect(0,0,w,h);
-   function paintTile(context,layer,alpha){
-    const pattern=context.createPattern(layer.media,'repeat');if(!pattern)return;
-    const scale=(Number(layer.tileScale)||.25)*scaleFactor;
-    if(pattern.setTransform&&typeof DOMMatrix!=='undefined')pattern.setTransform(new DOMMatrix([scale,0,0,scale,0,0]));
-    context.save();context.globalAlpha=alpha??Number(layer.opacity??1);context.fillStyle=pattern;context.fillRect(0,0,w,h);context.restore();
-   }
-   ready.filter(layer=>!layer.wet).forEach(layer=>paintTile(target,layer));
-   target.fillStyle='rgba(15,8,4,.28)';target.fillRect(0,0,w,h);
-   const wet=ready.filter(layer=>layer.wet);
-   if(wet.length){
-    const temp=document.createElement('canvas');temp.width=Math.max(1,Math.ceil(w));temp.height=Math.max(1,Math.ceil(h));
-    const wetCtx=temp.getContext('2d');
-    if(wetCtx){
-     wet.forEach(layer=>paintTile(wetCtx,layer));
-     wetCtx.globalCompositeOperation='destination-in';
-     const fade=wetCtx.createLinearGradient(0,h*.38,0,h);
-     fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(.24,'rgba(0,0,0,.10)');fade.addColorStop(.58,'rgba(0,0,0,.76)');fade.addColorStop(1,'rgba(0,0,0,1)');
-     wetCtx.fillStyle=fade;wetCtx.fillRect(0,0,w,h);target.drawImage(temp,0,0,w,h);
-    }
-   }
-   const patina=target.createLinearGradient(0,h*.34,0,h);
-   patina.addColorStop(0,'rgba(28,15,8,0)');patina.addColorStop(.55,'rgba(22,11,5,.10)');patina.addColorStop(1,'rgba(14,7,3,.34)');
-   target.fillStyle=patina;target.fillRect(0,0,w,h);target.restore();
-  }
  function draw(now){
   if(!ctx)return;
   ctx.clearRect(0,0,canvas.width,canvas.height);
   const elapsed=Math.max(0,now-startedAt),w=canvas.width,h=canvas.height;
-  if(document.body.dataset.theme==='harbour'&&active.length){paintWood(ctx,w,h,dpr);return;}
   for(const layer of active){
    let img=layer.media,sx=0,sy=0,sw=mediaWidth(img),sh=mediaHeight(img);
    if(layer.type==='sequence'){
@@ -392,7 +352,7 @@ body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,b
  function refreshMotion(){if(!active.length)return;if(reduced.matches)pauseVideos(active);else resumeVideos(active);startedAt=performance.now();resize();}
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();pauseVideos(active);}else refreshMotion();});
  if(reduced.addEventListener)reduced.addEventListener('change',refreshMotion);
- window.MindOperaThemePlayer={setTheme,paintBoard:(target,w,h)=>paintWood(target,w,h,1)};
+ window.MindOperaThemePlayer={setTheme};
 })();
 </script>
 <script>
@@ -403,9 +363,9 @@ body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,b
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','moss','harbour'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss'].includes(prefs.theme)) prefs.theme='moss';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9edf0',dark:'#171b1e',moss:'#d0d9ca',harbour:'#c2d0d4'};
+  const themeColors={light:'#e9edf0',dark:'#171b1e',moss:'#142019'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   window.MindOperaThemePlayer?.setTheme(prefs.theme);
