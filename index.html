@@ -233,9 +233,9 @@ body[data-theme="light"] .mo-card{box-shadow:0 2px 5px rgba(66,59,45,.07),inset 
 body[data-theme="dark"] #moShell{background-image:none}
 body[data-theme="dark"] .mo-settings,body[data-theme="dark"] .panel{box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)}
 /* Wizard's Tower: one deliberate pool of arcane light, with fine lightning-like etched lines. */
-body[data-theme="aurora"] #moShell{background-image:radial-gradient(ellipse at 78% 12%,rgba(151,119,205,.20),transparent 34%),radial-gradient(ellipse at 12% 88%,rgba(67,145,166,.13),transparent 38%)}
-body[data-theme="aurora"] #table{background-image:radial-gradient(ellipse at 50% 50%,rgba(142,117,204,.13),transparent 65%)}
-body[data-theme="aurora"] .mo-settings,body[data-theme="aurora"] .panel{box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px rgba(218,205,255,.08)}
+body[data-theme="aurora"] #moShell{background-image:radial-gradient(ellipse at 78% 12%,rgba(151,119,205,.10),transparent 34%),radial-gradient(ellipse at 12% 88%,rgba(67,145,166,.07),transparent 38%)}
+body[data-theme="aurora"] #table{background-image:radial-gradient(ellipse at 50% 50%,rgba(142,117,204,.06),transparent 65%)}
+body[data-theme="aurora"] .mo-settings,body[data-theme="aurora"] .panel{box-shadow:0 7px 18px rgba(0,0,0,.22),inset 0 1px rgba(218,205,255,.035)}
 /* Fast, compositor-friendly interaction feedback across all themes. */
 body[data-theme="light"]{--mo-radius:5px;--mo-radius-small:3px;--mo-motion:220ms}
 body[data-theme="dark"]{--mo-radius:3px;--mo-radius-small:2px;--mo-motion:180ms}
@@ -252,14 +252,14 @@ body[data-theme] select:focus-visible,body[data-theme] input:focus-visible{outli
 body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
 @keyframes token-select{0%{transform:scale(.92)}65%{transform:scale(1.07)}100%{transform:scale(1)}}
 /* Wizard's Tower: static storm atmosphere, fine parallel rain and distant lightning. */
-body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:none!important}
-body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:none!important}
+body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.12),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.09),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.06),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:none!important}
+body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.08),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.06),transparent 46%);background-size:190% 190%,190% 190%;animation:none!important}
 #moRain{display:none;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;isolation:isolate!important}
 #moRain::before{content:"";position:absolute;inset:0;height:200%;background-image:url("./assets/wizard-rain-v310.svg");background-size:1600px 900px;background-repeat:repeat;opacity:.48;transform:translate3d(0,-50%,0);backface-visibility:hidden;will-change:transform;animation:wizard-rain-fall .55s linear infinite}
-body[data-theme="aurora"] #moRain{display:block!important} body[data-view="audio"] #moRain,body[data-view="square"] #moRain{display:none!important}
+body[data-theme="aurora"][data-view="home"] #moRain,body[data-theme="aurora"][data-view="settings"] #moRain,body[data-theme="aurora"][data-view="boards"] #moRain{display:block!important} body[data-view="audio"] #moRain,body[data-view="square"] #moRain{display:none!important}
 @keyframes wizard-rain-fall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
-body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
-body[data-theme="aurora"].storm-flash::after{animation:storm-flash 1.15s ease-out both}
+body[data-theme="aurora"][data-view="home"]::after,body[data-theme="aurora"][data-view="settings"]::after,body[data-theme="aurora"][data-view="boards"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
+body[data-theme="aurora"][data-view="home"].storm-flash::after,body[data-theme="aurora"][data-view="settings"].storm-flash::after,body[data-theme="aurora"][data-view="boards"].storm-flash::after{animation:storm-flash 1.15s ease-out both}
 @keyframes aurora-lava{0%{background-position:0% 10%,100% 80%,45% 0%}50%{background-position:70% 65%,20% 25%,80% 75%}100%{background-position:100% 90%,0% 10%,15% 100%}}
 @keyframes storm-flash{0%,100%{opacity:0}8%{opacity:.95}16%{opacity:.08}28%{opacity:.72}40%{opacity:0}52%{opacity:.38}62%{opacity:0}}
 to{background-position:100% 88%,0% 12%}}
@@ -314,7 +314,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.32">v3.32</div>
+<div id="moVersion" aria-label="Mind Opera version 3.33">v3.33</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2208,7 +2208,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   },rand(8500,22000));
  }
  function sync(){
-  const shouldRun=body.dataset.theme==='aurora'&&!document.hidden;
+  const shouldRun=body.dataset.theme==='aurora'&&['home','settings','boards'].includes(body.dataset.view)&&!document.hidden;
   if(shouldRun===active)return;
   active=shouldRun;
   clearTimeout(lightningTimer);
