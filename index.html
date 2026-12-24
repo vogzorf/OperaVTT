@@ -302,7 +302,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.18">v3.18</div>
+<div id="moVersion" aria-label="Mind Opera version 3.19">v3.19</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2177,6 +2177,8 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 /* Wizard's Tower rain is one vertically tiled image; lightning is event-driven. */
 (()=>{
  const body=document.body;
+ const rainLayer=document.getElementById("moRain");
+ if(rainLayer&&rainLayer.parentElement!==body)body.appendChild(rainLayer);
  let active=false,lightningTimer=0;
  const rand=(a,b)=>a+Math.random()*(b-a);
  function scheduleLightning(){
