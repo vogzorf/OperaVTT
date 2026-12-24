@@ -302,7 +302,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.16">v3.16</div>
+<div id="moVersion" aria-label="Mind Opera version 3.17">v3.17</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2155,11 +2155,11 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   echoDelay.connect(echoFeedback);echoFeedback.connect(echoDelay);
   const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(4.8,true);
   const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(340,now);low.frequency.exponentialRampToValueAtTime(48,now+4.5);
-  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(.68,now+.18);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+4.6);
+  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(1.15,now+.18);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+4.6);
   rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(ac.destination);rumbleGain.connect(echoSend);rumble.start(now);rumble.stop(now+4.7);
   const crack=ac.createBufferSource();crack.buffer=noiseBuffer(.28,false);
   const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=1100;
-  const crackGain=ac.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.24,now+.014);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.26);
+  const crackGain=ac.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.48,now+.014);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.26);
   crack.connect(high);high.connect(crackGain);crackGain.connect(ac.destination);crackGain.connect(echoSend);crack.start(now);crack.stop(now+.28);
  }
  window.addEventListener('pointerdown',syncAmbient,{capture:true});
@@ -2197,6 +2197,19 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   if(active)scheduleLightning();
   else body.classList.remove('storm-flash');
  }
+ const logo=document.querySelector('.mo-brand');
+ if(logo)logo.addEventListener('click',()=>{
+  if(body.dataset.theme==='aurora'){
+   body.style.setProperty('--storm-x',rand(8,92)+'%');
+   body.style.setProperty('--storm-y',rand(4,48)+'%');
+   body.classList.remove('storm-flash');void body.offsetWidth;body.classList.add('storm-flash');
+   window.MindOperaStormAudio?.playThunder?.();
+  }else{
+   const theme=document.getElementById('moTheme');
+   const next=body.dataset.theme==='light'?'dark':'light';
+   if(theme){theme.value=next;theme.dispatchEvent(new Event('change',{bubbles:true}))}
+  }
+ });
  const observer=new MutationObserver(sync);
  observer.observe(body,{attributes:true,attributeFilter:['data-theme']});
  document.addEventListener('visibilitychange',sync);
