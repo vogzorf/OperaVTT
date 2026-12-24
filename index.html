@@ -152,6 +152,34 @@ body[data-view="square"] #moShell{display:none}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
 body[data-theme="moss"]{--felt:#142019;--bar:#203126;--ink:#e7eee2;--line:#526b55;--btn:#2b4030;--on:#b5cf8b;background-color:#142019;color:#e7eee2}
+/* Moss UI: use the supplied game tileset on every rectangular surface. Keep the owner logo/brand untouched. */
+body[data-theme="moss"] .panel,
+body[data-theme="moss"] #hint,
+body[data-theme="moss"] dialog,
+body[data-theme="moss"] .ly,
+body[data-theme="moss"] .mo-settings,
+body[data-theme="moss"] #ctx,
+body[data-theme="moss"] .mo-card,
+body[data-theme="moss"] .filebtn,
+body[data-theme="moss"] button:not(.mo-brand),
+body[data-theme="moss"] select,
+body[data-theme="moss"] input:not([type="color"]),
+body[data-theme="moss"] textarea{
+ background-color:#203126;
+ background-image:url("./assets/moss/Mossy%20-%20TileSet.png");
+ background-repeat:repeat;
+ background-size:320px auto;
+ background-blend-mode:normal;
+ color:#f0f5e8;
+ border-color:#71895e;
+}
+body[data-theme="moss"] button:not(.mo-brand),
+body[data-theme="moss"] select,
+body[data-theme="moss"] input:not([type="color"]),
+body[data-theme="moss"] textarea{background-size:220px auto}
+body[data-theme="moss"] .mo-card{background-position:top left}
+body[data-theme="moss"] .panel:nth-of-type(even),
+body[data-theme="moss"] .mo-card:nth-child(even){background-position:center}
 @media(max-width:700px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
 </style>
 <div id="moShell">
@@ -205,10 +233,7 @@ body[data-theme="moss"]{--felt:#142019;--bar:#203126;--ink:#e7eee2;--line:#526b5
  */
 (()=>{
  const manifest={
-  moss:{layers:[
-   {type:'image',src:'./assets/moss/Mossy - BackgroundDecoration.png',opacity:.48,fit:'cover'},
-   {type:'image',src:'./assets/moss/Mossy - MossyHills.png',opacity:.34,fit:'cover'}
-  ]}
+  moss:{layers:[]}
  };
  const host=document.createElement('div');
  host.id='moThemeBackdrop';
