@@ -68,7 +68,7 @@ canvas{display:block;touch-action:none}
 #ov{position:absolute;left:0;top:0;pointer-events:none}
 #tokens{position:absolute;inset:0;pointer-events:none}
 .tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,0 2px 5px rgba(0,0,0,.5);background-size:cover;user-select:none}
-.tok.sel{box-shadow:0 0 0 3px #ffd34d,0 0 0 4px #000}
+.tok.sel{box-shadow:0 0 0 2px #ffd34d,0 0 0 3px #000}\n.selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
 .tok.hit{box-shadow:0 0 0 3px #ff3b30,0 0 0 4px #000}
 #board.inert .tok,#board.tlock .tok{pointer-events:none}
 /* [C5] Layers panel, tray items, drag ghost, bottom bar */
@@ -314,7 +314,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.35">v3.35</div>
+<div id="moVersion" aria-label="Mind Opera version 3.36">v3.36</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -611,7 +611,7 @@ const DEFAULT_KEYS = {
 let cols = 20, rows = 14, cell = 40, ftSq = 5;
 let terrain = [], tokens = [], stored = [], overlays = [];
 let presets = [{ id: 'p1', name: 'Grass', color: '#6aa84f' }], nextPid = 2, curPreset = 'p1';
-let tool = 'select', selected = null, nextId = 1;
+let tool = 'select', selected = null, nextId = 1, marquee = null;
 let bg = '#e8e0cc', gridOn = true;
 let bgImg = '', bgFit = 'cover', bgEl = null;
 let gridColor = '', gridWidth = 1, gridAlpha = 0.28; // gridColor '' = automatic
@@ -1068,9 +1068,15 @@ function commitDrag() {
 }
 cv.addEventListener('pointerdown', e => {
   if (e.button === 2) return;
-  select(null);
-  if (e.button === 1) return startPan(e);
+  if (e.button === 1) { select(null); return startPan(e); }
   if (e.button !== 0) return;
+  if (tool === 'select' && e.shiftKey) {
+    const p=pt(e), box=document.createElement('div');box.className='selection-box';
+    marquee={x:p[0]*cell,y:p[1]*cell,el:box};
+    Object.assign(box.style,{left:marquee.x+'px',top:marquee.y+'px',width:'0px',height:'0px'});
+    board.appendChild(box);cv.setPointerCapture(e.pointerId);return;
+  }
+  select(null);
   if (tool === 'select') {
     if (overlays.length && !$('keep').checked) { pushUndo(); overlays = []; drawOver(); updateHits(); }
     return startPan(e);
@@ -1097,6 +1103,11 @@ cv.addEventListener('pointerdown', e => {
   drawOver();
 });
 cv.addEventListener('pointermove', e => {
+  if (marquee) {
+    const p=pt(e),x=Math.min(marquee.x,p[0]*cell),y=Math.min(marquee.y,p[1]*cell);
+    Object.assign(marquee.el.style,{left:x+'px',top:y+'px',width:Math.abs(p[0]*cell-marquee.x)+'px',height:Math.abs(p[1]*cell-marquee.y)+'px'});
+    return;
+  }
   if (pan) { const t = $('table'); t.scrollLeft = pan.sl - (e.clientX - pan.x); t.scrollTop = pan.st - (e.clientY - pan.y); return; }
   const [x, y] = pt(e), c = clamp(Math.floor(x), 0, cols - 1), r = clamp(Math.floor(y), 0, rows - 1);
   if (!down) return;
@@ -1104,12 +1115,23 @@ cv.addEventListener('pointermove', e => {
   else if (tool === 'paint') paintCell(c, r);
   else if (cur) { updateOverlay(cur, x, y); drawOver(); updateHits(); }
 });
-cv.addEventListener('pointerup', () => {
+cv.addEventListener('pointerup', e => {
+  if (marquee) {
+    const r=marquee.el.getBoundingClientRect();marquee.el.remove();marquee=null;
+    viewTokens().forEach(t=>{
+      const el=layer.querySelector('.tok[data-id="'+t.id+'"]'),b=el?.getBoundingClientRect();
+      if(b&&b.right>=r.left&&b.left<=r.right&&b.bottom>=r.top&&b.top<=r.bottom)addSelection(t.id);
+    });
+    syncSelection();return;
+  }
   if (pan) { pan = null; cv.style.cursor = tool === 'select' ? 'grab' : ''; return; }
   if (drag) { if (drag.kind === 'stairs') commitStairs(); else commitDrag(); drag = null; }
   down = false; cur = null; drawOver(); markDirty();
 });
-cv.addEventListener('pointercancel', () => { pan = null; cv.style.cursor = tool === 'select' ? 'grab' : ''; });
+cv.addEventListener('pointercancel', () => {
+  if(marquee){marquee.el.remove();marquee=null;}
+  pan = null; cv.style.cursor = tool === 'select' ? 'grab' : '';
+});
 cv.addEventListener('contextmenu', e => {
   const [x, y] = pt(e), s = stairAtCell(Math.floor(x), Math.floor(y));
   if (!s) return;
@@ -1118,10 +1140,22 @@ cv.addEventListener('contextmenu', e => {
 
 /* ===== [S12] tokens and the tray ===== */
 const inRect = (e, el) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
-// Select a token (null clears the selection).
-function select(id) {
-  selected = id;
-  layer.querySelectorAll('.tok').forEach(el => el.classList.toggle('sel', +el.dataset.id === id));
+// Single and additive token selection.
+const selectedIds = new Set();
+function syncSelection() {
+  layer.querySelectorAll('.tok').forEach(el => el.classList.toggle('sel', selectedIds.has(+el.dataset.id)));
+}
+function select(id, additive = false) {
+  if (!additive) selectedIds.clear();
+  if (id != null) {
+    if (additive && selectedIds.has(id)) selectedIds.delete(id);
+    else selectedIds.add(id);
+  }
+  selected = selectedIds.size ? [...selectedIds].at(-1) : null;
+  syncSelection();
+}
+function addSelection(id) {
+  selectedIds.add(id); selected = id;
 }
 // Pie-slice shape used when several tokens share one square.
 function sliceClip(i, n) {
@@ -1144,48 +1178,66 @@ function renderTokens() {
     const g = groups[t.col + ',' + t.row + ',' + t.w + 'x' + t.h], idx = g.indexOf(t);
     if (idx >= 4) return;
     const d = document.createElement('div');
-    d.className = 'tok' + (t.id === selected ? ' sel' : ''); d.dataset.id = t.id; d.style.zIndex = 40 - t.w * t.h;
+    d.className = 'tok' + (selectedIds.has(t.id) ? ' sel' : ''); d.dataset.id = t.id; d.style.zIndex = 40 - t.w * t.h;
     const sw = t.w * cell - 6, sh = t.h * cell - 6, rad = radiusOf(t);
     Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 3) + 'px', top: (t.row * cell + 3) + 'px', backgroundImage: 'url(' + t.img + ')', borderColor: t.ringColor || localTokenDefaults().color });
     const nm = sheetName(t); if (nm) d.title = nm;
     d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); select(t.id); showCtx(e.clientX, e.clientY, tokenMenu(t)); });
     if (g.length > 1) d.style.clipPath = sliceClip(idx, Math.min(g.length, 4));
-    let dr = false, moved = false, before = null, oc = 0, orow = 0, gx = 0, gy = 0, sx = 0, sy = 0, ghost = null;
-    const finish = () => { dr = false; $('tray').classList.remove('drop'); if (ghost) { ghost.remove(); ghost = null; } };
+    let dr = false, moved = false, before = null, sx = 0, sy = 0, dragMembers = [], ghosts = [];
+    const finish = () => {
+      dr = false; $('tray').classList.remove('drop');
+      ghosts.forEach(g => g.remove()); ghosts = [];
+      layer.querySelectorAll('.tok').forEach(el => el.style.opacity = '');
+    };
     d.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
-      hideCtx(); e.stopPropagation(); select(t.id); dr = true; moved = false; before = snap(); oc = t.col; orow = t.row;
-      const b = d.getBoundingClientRect(); gx = e.clientX - b.left; gy = e.clientY - b.top; sx = e.clientX; sy = e.clientY;
+      hideCtx(); e.stopPropagation();
+      if (e.shiftKey && selectedIds.has(t.id)) { select(t.id, true); return; }
+      if (e.shiftKey) select(t.id, true);
+      else if (!selectedIds.has(t.id)) select(t.id);
+      dr = true; moved = false; before = snap(); sx = e.clientX; sy = e.clientY;
+      dragMembers = viewTokens().filter(z => selectedIds.has(z.id)).map(z => {
+        const el = layer.querySelector('.tok[data-id="'+z.id+'"]'), r = el?.getBoundingClientRect();
+        return { token:z, col:z.col, row:z.row, left:r?.left ?? (cv.getBoundingClientRect().left+z.col*cell), top:r?.top ?? (cv.getBoundingClientRect().top+z.row*cell), width:z.w*cell-6, height:z.h*cell-6, radius:radiusOf(z), image:z.img };
+      });
       d.setPointerCapture(e.pointerId);
     });
     d.addEventListener('pointermove', e => {
       if (!dr) return;
-      if (!ghost) {
-        if (Math.hypot(e.clientX - sx, e.clientY - sy) < 4) return;
-        ghost = document.createElement('div'); ghost.className = 'ghost'; moved = true;
-        Object.assign(ghost.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, backgroundImage: d.style.backgroundImage });
-        document.body.appendChild(ghost); d.style.opacity = .3;
+      const dx=e.clientX-sx, dy=e.clientY-sy;
+      if (!moved) {
+        if (Math.hypot(dx,dy)<4) return;
+        moved=true;
+        dragMembers.forEach(m=>{
+          const g=document.createElement('div');g.className='ghost';
+          Object.assign(g.style,{width:m.width+'px',height:m.height+'px',borderRadius:m.radius,backgroundImage:'url('+m.image+')',left:m.left+'px',top:m.top+'px'});
+          document.body.appendChild(g);ghosts.push(g);
+          const el=layer.querySelector('.tok[data-id="'+m.token.id+'"]');if(el)el.style.opacity='.28';
+        });
       }
-      ghost.style.left = (e.clientX - gx) + 'px'; ghost.style.top = (e.clientY - gy) + 'px';
-      $('tray').classList.toggle('drop', inRect(e, $('tray')));
+      dragMembers.forEach((m,i)=>{ghosts[i].style.left=(m.left+dx)+'px';ghosts[i].style.top=(m.top+dy)+'px';});
+      $('tray').classList.toggle('drop',dragMembers.length===1&&inRect(e,$('tray')));
     });
     d.addEventListener('pointerup', e => {
       if (!dr) return;
-      const wasMoved = moved; finish();
-      if (!wasMoved) return renderTokens();
-      if (inRect(e, $('tray'))) {
-        pushUndo(before);
-        const st = { ...t }; delete st.col; delete st.row; stored.push(st);
-        removeTok(t.id); if (selected === t.id) selected = null;
-        renderTokens(); renderTray(); return;
+      const wasMoved=moved;finish();
+      if (!wasMoved) return;
+      if (dragMembers.length===1&&inRect(e,$('tray'))) {
+        const t=dragMembers[0].token;pushUndo(before);
+        const st={...t};delete st.col;delete st.row;stored.push(st);removeTok(t.id);
+        selectedIds.delete(t.id);selected=selectedIds.size?[...selectedIds].at(-1):null;
+        renderTokens();renderTray();return;
       }
-      const b = cv.getBoundingClientRect();
-      t.col = clamp(Math.round((e.clientX - gx - b.left - 3) / cell), 0, Math.max(0, cols - t.w));
-      t.row = clamp(Math.round((e.clientY - gy - b.top - 3) / cell), 0, Math.max(0, rows - t.h));
-      const pickedUp = !tokens.includes(t);       // it was standing on a shared staircase: this floor takes it over
-      adoptTok(t);
-      if (t.col !== oc || t.row !== orow || pickedUp) pushUndo(before);
-      renderTokens();
+      const deltaCol=Math.round((e.clientX-sx)/cell),deltaRow=Math.round((e.clientY-sy)/cell);
+      if(!deltaCol&&!deltaRow)return;
+      const minCol=Math.min(...dragMembers.map(m=>m.col)),maxCol=Math.max(...dragMembers.map(m=>m.col+m.token.w));
+      const minRow=Math.min(...dragMembers.map(m=>m.row)),maxRow=Math.max(...dragMembers.map(m=>m.row+m.token.h));
+      const dc=clamp(deltaCol,-minCol,cols-maxCol),drw=clamp(deltaRow,-minRow,rows-maxRow);
+      if(!dc&&!drw)return;
+      pushUndo(before);
+      dragMembers.forEach(m=>{adoptTok(m.token);m.token.col=m.col+dc;m.token.row=m.row+drw;});
+      renderTokens();markDirty();
     });
     d.addEventListener('pointercancel', () => { finish(); renderTokens(); });
     layer.appendChild(d);
@@ -1224,7 +1276,7 @@ function renderTray() {
           const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left) / cell, y = (ev.clientY - b.top) / cell;
           pushUndo(); stored = stored.filter(z => z !== t);
           tokens.push({ ...t, col: clamp(Math.round(x - t.w / 2), 0, cols - t.w), row: clamp(Math.round(y - t.h / 2), 0, rows - t.h) });
-          selected = t.id; renderTokens();
+          select(t.id); renderTokens();
         }
         renderTray(); markDirty();
       };
@@ -1250,7 +1302,7 @@ $('imgFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   const w = Math.min(+$('tw').value, cols), h = Math.min(+$('th').value, rows), img = await fitImage(f, w, h);
   const [fc, fr] = freeSpot(w, h); pushUndo(); tokens.push({ id: nextId++, col: fc, row: fr, w, h, img, ringColor: localTokenDefaults().color });
-  selected = tokens[tokens.length - 1].id; e.target.value = ''; renderTokens();
+  select(tokens[tokens.length - 1].id); e.target.value = ''; renderTokens();
 };
 // First empty place for a new token of the given size.
 function freeSpot(w, h) {
@@ -1303,7 +1355,7 @@ async function rotateToken(id) {
   t.img = await turnImage(t.img);
   t.col = clamp(Math.round(t.col + (t.w - nw) / 2), 0, cols - nw);      // turn around its centre
   t.row = clamp(Math.round(t.row + (t.h - nh) / 2), 0, rows - nh);
-  t.w = nw; t.h = nh; selected = t.id; renderTokens(); markDirty();
+  t.w = nw; t.h = nh; select(t.id); renderTokens(); markDirty();
 }
 
 /* ===== [S13] right-click menu ===== */
@@ -1419,8 +1471,8 @@ function md(src) {
 
 // Delete the selected token, wherever it lives.
 function removeSelected() {
-  if (selected == null) return;
-  pushUndo(); removeTok(selected); selected = null; renderTokens();
+  if (!selectedIds.size && selected == null) return;
+  pushUndo(); [...selectedIds].forEach(removeTok); selectedIds.clear(); selected = null; renderTokens(); markDirty();
 }
 
 /* ===== [S15] floors ===== */
@@ -1444,7 +1496,7 @@ function loadFloor(id) {
   const f = floorObj(id); curFloor = id;
   terrain = f.terrain; tokens = f.tokens; bg = f.bg; bgFit = f.bgFit;
   gridOn = f.gridOn; gridColor = f.gridColor; gridWidth = f.gridWidth; gridAlpha = f.gridAlpha;
-  selected = null; overlays = []; drag = null; down = false; cur = null; pan = null; hideCtx();
+  selected = null; selectedIds.clear(); marquee = null; overlays = []; drag = null; down = false; cur = null; pan = null; hideCtx();
   bgImg = f.bgImg || ''; bgEl = null;
   const hit = bgImg && bgCache.get(bgImg);
   if (hit) bgEl = hit; else if (bgImg) setBgImg(bgImg);
@@ -1702,7 +1754,7 @@ $('stairNone').onclick = () => { stairTex = 'none'; renderFloors(); msg('Stairca
 function tokenMenu(t) {
   const items = [{ label: 'Open character sheet', fn: () => openSheet(t.id) }];
   if (t.w !== t.h) items.push({ label: 'Rotate 90°', fn: () => rotateToken(t.id) });
-  items.push({ label: 'Delete token', danger: true, fn: () => { selected = t.id; removeSelected(); } });
+  items.push({ label: 'Delete token', danger: true, fn: () => { select(t.id); removeSelected(); } });
   return items;
 }
 
