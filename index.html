@@ -11,7 +11,7 @@
 <title>Mind Opera</title>
 <meta name="description" content="A private, DM-only square-grid tabletop board for placing tokens, building maps and tracking multiple floors.">
 <meta name="theme-color" content="#171b1e">
-<link rel="icon" href="./assets/lightbulb.png" type="image/png">
+<link rel="icon" href="./assets/mind-opera-icon.svg" type="image/svg+xml">
 <link rel="manifest" href="./site.webmanifest">
 <!-- Eczar is the shared display/body typeface across the MindOpera interface. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -148,7 +148,7 @@ body[data-view="audio"] #audioView{display:flex}
 .audio-record{width:76px;height:76px;flex:none;border-radius:50%!important;background:#151515;border:1px solid #444;position:relative;display:grid;place-items:center;box-shadow:0 2px 6px #0008}
 .audio-record:before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid #444;box-shadow:inset 0 0 0 5px #1c1c1c,inset 0 0 0 6px #383838,inset 0 0 0 12px #1c1c1c,inset 0 0 0 13px #383838}
 .audio-label{width:31px;height:31px;border-radius:50%;background:var(--sticker);border:1px solid #111;position:relative;display:grid;place-items:center;color:#171717;font-size:10px;font-weight:bold}
-.audio-label img{width:75%;height:75%;object-fit:contain;position:relative;z-index:1}.audio-label:after{content:"";width:3px;height:3px;border-radius:50%;background:#161616;position:absolute;z-index:2}
+.audio-label:after{content:"";width:3px;height:3px;border-radius:50%;background:#161616;position:absolute;z-index:2}
 .audio-vinyl.active .audio-record{box-shadow:0 0 0 2px var(--on),0 2px 8px #0009}
 .audio-vinyl-copy{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}.audio-vinyl-copy b{overflow-wrap:anywhere}.audio-vinyl-copy small{opacity:.65}
 .audio-empty{opacity:.65;text-align:center;padding:24px 12px}
@@ -1791,7 +1791,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  const DB_NAME='mindopera-audio-library', STORE='playlists';
  let db,playlists=[],selectedId=null,currentIndex=-1,paused=true,importing=false,changing=false;
  const audio=new Audio();audio.preload='auto';
- let audioUrl=null;
+ let audioUrl=null,fadeTimer=null,fadeProgress=1;
  const colors=['#e6a84b','#d66f79','#7cb5a1','#8c9bd1','#d18fbc','#b6a45e','#7ca9c8','#cf8660','#9eaf79','#b38acb'];
  const sticker=()=>colors[Math.floor(Math.random()*colors.length)];
  const fmt=n=>{if(!Number.isFinite(n)||n<0)return '0:00';const m=Math.floor(n/60),sec=Math.floor(n%60);return m+':'+String(sec).padStart(2,'0')};
@@ -1812,14 +1812,14 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   if(missing.length)p.upcomingPaths=shuffle([...p.upcomingPaths,...missing]);
  }
  function setCurrent(p,path){p.currentPath=path;currentIndex=trackIndex(p,path);selectedId=p.id}
- function stopAudio(){audio.pause();audio.removeAttribute('src');audio.load();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;paused=true;currentIndex=-1}
+ function stopAudio(){if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null}fadeProgress=1;audio.pause();audio.removeAttribute('src');audio.load();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;paused=true;currentIndex=-1}
  function renderVinyls(){
   const box=$('audioVinyls');box.innerHTML='';
   if(!playlists.length){box.innerHTML='<p class="audio-empty">Add a folder of music to create your first record.</p>';return}
   playlists.forEach(p=>{
    const row=document.createElement('div');row.className='audio-vinyl'+(p.id===selectedId?' active':'');
    const pick=document.createElement('button');pick.className='audio-record';pick.style.setProperty('--sticker',p.color);pick.title='Play '+p.name;
-   const label=document.createElement('span');label.className='audio-label';const bulb=document.createElement('img');bulb.src='./assets/lightbulb.png';bulb.alt='';label.append(bulb);pick.append(label);pick.onclick=()=>playPlaylist(p.id);
+   const label=document.createElement('span');label.className='audio-label';pick.append(label);pick.onclick=()=>playPlaylist(p.id);
    const copy=document.createElement('span');copy.className='audio-vinyl-copy';const name=document.createElement('b');name.textContent=p.name;const count=document.createElement('small');count.textContent=p.tracks.length+' tracks';copy.append(name,count);
    const del=document.createElement('button');del.textContent='×';del.title='Remove playlist';del.setAttribute('aria-label','Remove '+p.name);del.onclick=async()=>{if(!confirm('Remove playlist “'+p.name+'” from this browser?'))return;if(selectedId===p.id)stopAll();playlists=playlists.filter(x=>x.id!==p.id);await deleteRecord(p.id);if(!playlists.length)selectedId=null;renderAll()};
    row.append(pick,copy,del);box.append(row);
@@ -1864,10 +1864,21 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
     p.upcomingPaths=p.upcomingPaths.filter(x=>x!==target);
    }
    setCurrent(p,target);
+   if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null}
+   fadeProgress=mode==='fresh'?0:1;
    if(audioUrl)URL.revokeObjectURL(audioUrl);
    audioUrl=URL.createObjectURL(p.tracks[index].blob);audio.src=audioUrl;audio.currentTime=0;
-   audio.volume=Number($('audioVolume').value)/100;
+   const targetVolume=Number($('audioVolume').value)/100;
+   audio.volume=targetVolume*fadeProgress;
    await audio.play();paused=false;
+   if(mode==='fresh'){
+    const fadeStarted=performance.now();
+    fadeTimer=setInterval(()=>{
+     fadeProgress=Math.min(1,(performance.now()-fadeStarted)/3000);
+     audio.volume=(Number($('audioVolume').value)/100)*fadeProgress;
+     if(fadeProgress>=1){clearInterval(fadeTimer);fadeTimer=null}
+    },40);
+   }
    await saveRecord(p);renderNow();$('audioQueue').textContent='Shuffle is on · '+p.playedPaths.length+' played · '+p.upcomingPaths.length+' not played';
   }catch(e){paused=true;renderNow();$('audioQueue').textContent='Could not play this file: '+(e.message||'unsupported audio format')}
   finally{changing=false}
@@ -1930,7 +1941,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   else{audio.pause();paused=true}renderNow()};
  $('audioNext').onclick=nextTrack;$('audioPrev').onclick=previousTrack;
  $('audioProgress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*(+e.target.value/1000)});
- $('audioVolume').addEventListener('input',e=>{audio.volume=Number(e.target.value)/100;$('audioVolumeValue').textContent=e.target.value+'%'});
+ $('audioVolume').addEventListener('input',e=>{audio.volume=(Number(e.target.value)/100)*fadeProgress;$('audioVolumeValue').textContent=e.target.value+'%'});
  window.MindOperaAudio={open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);renderAll();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
 })();</script>
 
