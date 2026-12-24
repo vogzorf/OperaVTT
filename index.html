@@ -165,9 +165,11 @@ body[data-view="audio"] #audioView{display:flex}
 @media(max-width:700px){#audioView{flex-direction:column}.audio-library{width:100%;height:190px;min-width:0;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}.audio-vinyls{flex-direction:row;overflow-x:auto;overflow-y:hidden}.audio-vinyl{width:190px;flex:none}.audio-record{width:58px;height:58px}.audio-record:before{inset:5px}.audio-label{width:25px;height:25px}.audio-back{display:none}.audio-stage{padding:12px 14px 0}.audio-stage-head h2{font-size:20px}.audio-deck{padding-bottom:12px}}
 
 #moVersion{position:fixed;right:12px;bottom:10px;z-index:2147483001;padding:3px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bar);color:var(--ink);font:11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;opacity:.72;pointer-events:none;user-select:none}
+#mobileNotice{display:none;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;padding:28px;background:#090d1b;color:#eeeaff;text-align:center;font:clamp(24px,6vw,42px)/1.25 Georgia,serif;letter-spacing:.02em}body.mobile-block>#mobileNotice{display:flex}body.mobile-block>:not(#mobileNotice){display:none!important}
 </style>
 </head>
 <body data-view="home" data-theme="dark">
+<script>(()=>{const ua=navigator.userAgent||"";const mobile=!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)||(matchMedia("(pointer: coarse)").matches&&innerWidth<=900);if(mobile){document.body.classList.add("mobile-block");const notice=document.createElement("div");notice.id="mobileNotice";notice.textContent="come back on desktop";notice.setAttribute("role","status");document.body.appendChild(notice)}})();</script>
 
 <style>
 :root{--mo-font:14px}
@@ -231,7 +233,8 @@ body[data-theme] .mo-card,body[data-theme] .mo-settings,body[data-theme] .panel,
 /* Only interactive surfaces animate; static panels never transition. */
 body[data-theme] button,body[data-theme] select,body[data-theme] .mo-card,body[data-theme] .audio-vinyl,body[data-theme] .audio-track{transition:transform var(--mo-motion) ease,opacity var(--mo-motion) ease}
 body[data-theme] button:hover,body[data-theme] .mo-card:hover,body[data-theme] .audio-vinyl:hover,body[data-theme] .audio-track:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.16)}
-body[data-theme] button:active,body[data-theme] .mo-card:active,body[data-theme] .audio-vinyl:active,body[data-theme] .audio-track:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 2px 5px rgba(0,0,0,.16)}
+body[data-theme="aurora"] button:hover{transform:translateY(-3px)}
+ body[data-theme] button:active,body[data-theme] .mo-card:active,body[data-theme] .audio-vinyl:active,body[data-theme] .audio-track:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 2px 5px rgba(0,0,0,.16)}
 body[data-theme] button.on,body[data-theme] .audio-vinyl.active,body[data-theme] .audio-track.active{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on),0 0 0 2px color-mix(in srgb,var(--on) 18%,transparent)}
 body[data-theme] select:focus-visible,body[data-theme] input:focus-visible{outline:2px solid var(--on);outline-offset:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--on) 18%,transparent)}
 body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
@@ -299,7 +302,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.14">v3.14</div>
+<div id="moVersion" aria-label="Mind Opera version 3.15">v3.15</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
