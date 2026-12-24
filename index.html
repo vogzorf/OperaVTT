@@ -67,18 +67,18 @@ canvas{display:block;touch-action:none}
 #cv{cursor:crosshair}
 #ov{position:absolute;left:0;top:0;pointer-events:none}
 #tokens{position:absolute;inset:0;pointer-events:none}
-.tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,0 2px 5px rgba(0,0,0,.5);background-size:cover;user-select:none}
-.tok.sel{box-shadow:0 0 0 2px #ffd34d,0 0 0 3px #000}
+.tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:1px solid #fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.68);background-size:cover;user-select:none}
+.tok.sel{box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 0 2px #ffd34d}
 .selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
-.tok.hit{box-shadow:0 0 0 3px #ff3b30,0 0 0 4px #000}
+.tok.hit{box-shadow:inset 0 0 0 2px #ff3b30}
 .tok-rotate-handle{position:absolute;z-index:180;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;font:16px/1 sans-serif;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle:active{cursor:grabbing}
 #board.inert .tok,#board.tlock .tok{pointer-events:none}
 /* [C5] Layers panel, tray items, drag ghost, bottom bar */
 .ly{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:7px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
 #trayItems{flex:1;min-width:160px;min-height:50px;display:flex;gap:8px;align-items:center;overflow-x:auto;border:1px dashed var(--line);border-radius:6px;padding:4px 8px}
 
-.thumb{width:42px;height:42px;flex:none;border-radius:50%;background-size:cover;border:2px solid #fff;box-shadow:0 0 0 1px #000;cursor:grab;touch-action:none}
-.ghost{position:fixed;z-index:50;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;background-size:cover;pointer-events:none;opacity:.9}
+.thumb{width:42px;height:42px;flex:none;border-radius:50%;background-size:cover;border:1px solid #fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.68);cursor:grab;touch-action:none}
+.ghost{position:fixed;z-index:50;border-radius:50%;border:1px solid #fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.68);background-size:cover;pointer-events:none;opacity:.9}
 .plus{position:absolute;z-index:3;pointer-events:none;border-radius:50%;background:#000;color:#fff;border:1px solid #fff;display:flex;align-items:center;justify-content:center;font:bold 12px/1 sans-serif}
 #hint{padding:5px 12px;background:var(--bar);border-top:1px solid var(--line);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;align-content:flex-start;height:50px;overflow-y:auto;flex:none}#autosaveStatus{margin-left:auto;opacity:.7;white-space:nowrap}   /* fixed height: a long hint must not resize the map */
 /* [C6] Dialogs and shortcut rows */
@@ -317,7 +317,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.41">v3.41</div>
+<div id="moVersion" aria-label="Mind Opera version 3.42">v3.42</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1209,8 +1209,8 @@ function renderTokens() {
     if (idx >= 4) return;
     const d = document.createElement('div');
     d.className = 'tok' + (selectedIds.has(t.id) ? ' sel' : ''); d.dataset.id = t.id; d.style.zIndex = 40 - t.w * t.h;
-    const sw = t.w * cell - 6, sh = t.h * cell - 6, rad = radiusOf(t);
-    Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 3) + 'px', top: (t.row * cell + 3) + 'px', backgroundImage: 'url(' + t.img + ')', borderColor: t.ringColor || localTokenDefaults().color });
+    const sw = t.w * cell - 2, sh = t.h * cell - 2, rad = radiusOf(t);
+    Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 1) + 'px', top: (t.row * cell + 1) + 'px', backgroundImage: 'url(' + t.img + ')', borderColor: t.ringColor || localTokenDefaults().color });
     const nm = sheetName(t); if (nm) d.title = nm;
     d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); select(t.id); showCtx(e.clientX, e.clientY, tokenMenu(t)); });
     if (g.length > 1) d.style.clipPath = sliceClip(idx, Math.min(g.length, 4));
@@ -1229,7 +1229,7 @@ function renderTokens() {
       dr = true; moved = false; before = snap(); sx = e.clientX; sy = e.clientY;
       dragMembers = viewTokens().filter(z => selectedIds.has(z.id)).map(z => {
         const el = layer.querySelector('.tok[data-id="'+z.id+'"]'), r = el?.getBoundingClientRect();
-        return { token:z, col:z.col, row:z.row, left:r?.left ?? (cv.getBoundingClientRect().left+z.col*cell), top:r?.top ?? (cv.getBoundingClientRect().top+z.row*cell), width:z.w*cell-6, height:z.h*cell-6, radius:radiusOf(z), image:z.img };
+        return { token:z, col:z.col, row:z.row, left:r?.left ?? (cv.getBoundingClientRect().left+z.col*cell+1), top:r?.top ?? (cv.getBoundingClientRect().top+z.row*cell+1), width:z.w*cell-6, height:z.h*cell-6, radius:radiusOf(z), image:z.img };
       });
       d.setPointerCapture(e.pointerId);
     });
@@ -1295,10 +1295,10 @@ function renderTokens() {
   });
   Object.values(groups).forEach(g => {
     if (g.length < 5) return;
-    const t = g[0], sw = t.w * cell - 6, sh = t.h * cell - 6, bs = Math.max(14, Math.round(Math.min(sw, sh) * .3)), pb = document.createElement('div');
+    const t = g[0], sw = t.w * cell - 2, sh = t.h * cell - 2, bs = Math.max(14, Math.round(Math.min(sw, sh) * .3)), pb = document.createElement('div');
     pb.className = 'plus'; pb.textContent = '+'; pb.style.zIndex = 41 - t.w * t.h;
     Object.assign(pb.style, { width: bs + 'px', height: bs + 'px', fontSize: Math.round(bs * .85) + 'px',
-      left: (t.col * cell + 3 + sw * .854 - bs / 2) + 'px', top: (t.row * cell + 3 + sh * .854 - bs / 2) + 'px' });
+      left: (t.col * cell + 1 + sw * .854 - bs / 2) + 'px', top: (t.row * cell + 1 + sh * .854 - bs / 2) + 'px' });
     layer.appendChild(pb);
   });
   updateHits();
@@ -1316,7 +1316,7 @@ function renderTray() {
     d.addEventListener('pointerdown', e => {
       if (!layers.tokens.vis || layers.tokens.lock) return msg('The tokens layer is hidden or locked.');
       e.preventDefault(); d.setPointerCapture(e.pointerId);
-      const g = document.createElement('div'), sw = t.w * cell - 6, sh = t.h * cell - 6;
+      const g = document.createElement('div'), sw = t.w * cell - 2, sh = t.h * cell - 2;
       g.className = 'ghost'; Object.assign(g.style, { width: sw + 'px', height: sh + 'px', borderRadius: radiusOf(t), backgroundImage: d.style.backgroundImage });
       document.body.appendChild(g);
       const mv = ev => { g.style.left = (ev.clientX - sw / 2) + 'px'; g.style.top = (ev.clientY - sh / 2) + 'px'; };
