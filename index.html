@@ -168,6 +168,40 @@ body[data-view="audio"] #audioView{display:flex}
 #mobileNotice{display:none;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;padding:28px;background:#090d1b;color:#eeeaff;text-align:center;font:clamp(24px,6vw,42px)/1.25 Georgia,serif;letter-spacing:.02em}body.mobile-block>#mobileNotice{display:flex}body.mobile-block>:not(#mobileNotice){display:none!important}
 </style>
 <style>
+
+/* Gilded Atelier: oxblood lacquer, antique brass and deep walnut. */
+body[data-theme="atelier"]{--felt:#211b18;--bar:#30251f;--ink:#f1e5d1;--line:#806447;--btn:#453329;--on:#e0b86e;--pattern:rgba(226,190,125,.08)}
+body[data-theme="atelier"] #moShell{background-image:radial-gradient(ellipse at 18% 12%,rgba(178,112,61,.22),transparent 40%),radial-gradient(ellipse at 86% 82%,rgba(128,61,48,.24),transparent 46%),linear-gradient(135deg,rgba(224,184,110,.035),transparent 48%)}
+body[data-theme="atelier"] .mo-card,body[data-theme="atelier"] .mo-settings,body[data-theme="atelier"] .panel,body[data-theme="atelier"] .audio-library{box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px rgba(255,230,190,.12),inset 0 -1px rgba(0,0,0,.24)}
+body[data-theme="atelier"] button,body[data-theme="atelier"] select{box-shadow:inset 0 1px rgba(255,230,190,.10),0 2px 4px rgba(0,0,0,.18)}
+body[data-theme="atelier"] .mo-brand{box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px rgba(255,230,190,.2)}
+body[data-theme="atelier"] .audio-record{background:radial-gradient(circle at 32% 26%,#41403b 0,#24201c 32%,#100e0d 72%);border-color:#8c7658;box-shadow:inset 0 0 0 2px #090807,inset 0 0 0 3px #92795a,0 4px 10px #000b}
+body[data-theme="atelier"] .audio-record:before{border-color:#a78b65;box-shadow:inset 0 0 0 5px #211a15,inset 0 0 0 6px #806448,inset 0 0 0 12px #1b1511,inset 0 0 0 13px #72583e,inset 0 0 0 20px #17120f}
+body[data-theme="atelier"] .audio-label{background:linear-gradient(145deg,#f0d59a 0%,#b98748 44%,#75502d 100%);border:1px solid #f3dba9;color:#392719;box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 3px #49301c,0 1px 3px #000a}
+body[data-theme="atelier"] .audio-label:after{background:#342317;box-shadow:0 0 0 1px #f6dca7}
+body[data-theme="atelier"] .audio-vinyl.active .audio-record{box-shadow:0 0 0 2px var(--on),0 4px 12px #000b,inset 0 0 0 2px #090807}
+body[data-theme="atelier"] .mo-vinyl-mark{background:repeating-radial-gradient(circle at 48% 44%,#17120f 0 1px,#39302a 1.5px 2.5px,#100d0b 3px 4px);border:1px solid #a18a68;box-shadow:inset 0 0 0 3px #201812,inset 0 0 0 4px #806447,0 3px 8px #0009}
+body[data-theme="atelier"] .mo-vinyl-mark:after{border-top:2px solid #f4dfb4c9;border-right:1px solid #c4a578aa}
+body[data-theme="atelier"] .mo-vinyl-mark i{background:radial-gradient(circle at 30% 25%,#fff0c9,#d6a75f 55%,#78512d);border:2px solid #f3d9a4;box-shadow:0 0 0 2px #201711,0 1px 4px #000b}
+body[data-theme="atelier"] .mo-grid-mark{border:2px solid #b8945f;background-color:#34281f;background-image:linear-gradient(145deg,rgba(255,231,183,.16),transparent 45%),linear-gradient(to right,rgba(222,188,130,.58) 1px,transparent 1px),linear-gradient(to bottom,rgba(222,188,130,.58) 1px,transparent 1px);box-shadow:inset 0 0 0 2px #1b1511,inset 0 1px 4px #e9c78b44,0 3px 7px #0009}
+body[data-theme="atelier"] .mo-grid-mark:after{content:"";position:absolute;inset:3px;border:1px solid #e1bd7c66;border-radius:2px;pointer-events:none}
+body[data-theme="atelier"] .mo-grid-mark i{width:12px;height:12px;border:1px solid #fff0c8;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9db 0,#e5bd73 38%,#8a572e 78%,#3c2618);box-shadow:inset 0 -2px 3px #503018,0 0 0 2px #251a13,0 2px 5px #000b}
+body[data-theme="atelier"] .mo-gear-mark svg{filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 1px #f1d6a0)}
+body[data-theme="atelier"] .mo-gear-mark svg path{fill:#b88d54;stroke:#f0d6a2;stroke-width:.8}
+body[data-theme="atelier"] .mo-gear-mark svg circle{fill:#34251b;stroke:#f0d6a2;stroke-width:2.2}
+/* Skeuomorphic launcher hardware: enamelled grid, dimensional token and machined gear. */
+.mo-grid-mark{border-width:2px;border-color:color-mix(in srgb,var(--on) 68%,var(--ink));background-color:var(--btn);background-image:linear-gradient(145deg,rgba(255,255,255,.18),transparent 42%),linear-gradient(to right,color-mix(in srgb,var(--on) 55%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--on) 55%,transparent) 1px,transparent 1px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bar) 75%,#000),inset 0 1px 3px rgba(255,255,255,.2),0 3px 7px rgba(0,0,0,.28)}
+.mo-grid-mark:before{content:"";position:absolute;inset:2px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:2px;pointer-events:none}
+.mo-grid-mark i{width:12px;height:12px;border:1px solid rgba(255,255,255,.8);background:radial-gradient(circle at 30% 24%,#fff 0,#f5e4b4 18%,var(--on) 48%,color-mix(in srgb,var(--on) 40%,#171717) 82%);box-shadow:inset 0 -2px 3px rgba(0,0,0,.55),0 0 0 2px color-mix(in srgb,var(--bar) 85%,#000),0 2px 4px #0009}
+.mo-gear-mark svg{filter:drop-shadow(0 2px 1px rgba(0,0,0,.45)) drop-shadow(0 0 1px color-mix(in srgb,var(--on) 65%,transparent))}
+.mo-gear-mark svg path{fill:color-mix(in srgb,var(--on) 72%,var(--bar));stroke:color-mix(in srgb,var(--ink) 65%,var(--on));stroke-width:1}
+.mo-gear-mark svg circle{fill:var(--bar);stroke:color-mix(in srgb,var(--on) 82%,var(--ink));stroke-width:2.2}
+.mo-vinyl-mark i{background:radial-gradient(circle at 30% 25%,#fff 0,color-mix(in srgb,var(--on) 72%,#fff) 28%,var(--on) 65%,color-mix(in srgb,var(--on) 45%,#171717));border:1.5px solid color-mix(in srgb,var(--ink) 55%,var(--on));box-shadow:0 0 0 2px #171717,0 1px 4px #000b,inset 0 -2px 3px rgba(0,0,0,.42)}
+.audio-label{background:linear-gradient(145deg,color-mix(in srgb,var(--sticker) 68%,var(--ink)),color-mix(in srgb,var(--sticker) 76%,var(--on)) 48%,color-mix(in srgb,var(--sticker) 68%,var(--bar)));border-color:color-mix(in srgb,var(--on) 65%,var(--ink));box-shadow:inset 0 1px 2px rgba(255,255,255,.32),inset 0 -2px 3px rgba(0,0,0,.24),0 1px 3px #0008}
+.audio-label:after{background:color-mix(in srgb,var(--bar) 82%,#000);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 48%,transparent)}
+.audio-record{background:radial-gradient(circle at 30% 25%,#353535,#151515 65%,#080808);border-color:color-mix(in srgb,var(--line) 65%,#777);box-shadow:inset 0 0 0 2px #090909,inset 0 0 0 3px #5b5b5b,0 3px 8px #0009}
+.audio-record:before{border-color:#777;box-shadow:inset 0 0 0 5px #191919,inset 0 0 0 6px #414141,inset 0 0 0 12px #171717,inset 0 0 0 13px #393939,inset 0 0 0 20px #151515}
+
 /* Launcher icons: clear silhouettes with continuous hover motion. */
 .mo-card .mo-symbol{width:44px;height:44px;display:grid;place-items:center;position:relative;font-size:0;line-height:1}
 .mo-vinyl-mark{border-radius:50%;background:repeating-radial-gradient(circle at center,#171717 0 1px,#292929 1.5px 2.5px,#101010 3px 4px);border:1px solid #666;box-shadow:inset 0 0 0 3px #202020,0 2px 5px #0003;isolation:isolate}
@@ -300,7 +334,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="aurora">Wizard’s Tower</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="aurora">Wizard’s Tower</option><option value="atelier">Gilded Atelier</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -363,9 +397,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','aurora'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','aurora','atelier'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9e6df',dark:'#202224',aurora:'#090d1b'};
+  const themeColors={light:'#e9e6df',dark:'#202224',aurora:'#090d1b',atelier:'#211b18'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
