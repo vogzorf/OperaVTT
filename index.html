@@ -178,7 +178,21 @@ body[data-view="audio"] #moShell{display:none!important}
 body[data-view="square"] #moShell{display:none}
 /* Keep Map & Grid visible in square-board mode. */
 #moShell{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--felt);color:var(--ink);font:16px/1.45 "Eczar",Georgia,serif}
-.mo-word{display:inline-block;white-space:nowrap;transform:scale(.85,1.08);transform-origin:left center;margin-right:-.7em}.mo-wrap{width:min(920px,100%)}.mo-brand{display:flex;align-items:center;justify-content:flex-start;gap:18px;width:max-content;max-width:100%;margin:0 auto 24px;padding:10px 24px;background:#000;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:0;text-align:left}.mo-brand span{color:#fff}.mo-logo{width:auto;height:clamp(80px,11vw,120px);flex:none}.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-board-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0}.mo-board-card{background:var(--btn);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}.mo-board-card .two button{flex:1}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
+.mo-word{display:inline-block;white-space:nowrap;transform:scale(.85,1.08);transform-origin:left center;margin-right:-.7em}.mo-wrap{width:min(920px,100%)}.mo-brand{display:flex;align-items:center;justify-content:flex-start;gap:18px;width:max-content;max-width:100%;margin:0 auto 24px;padding:10px 24px;background:#000;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:0;text-align:left}.mo-brand span{color:#fff}.mo-logo{width:auto;height:clamp(80px,11vw,120px);flex:none}
+/* The little lamp gets a playful shake, then hovers just above its frame. */
+.mo-brand .mo-logo{position:relative;z-index:1;transform-origin:50% 85%;transition:transform 260ms cubic-bezier(.2,.8,.2,1)}
+.mo-brand:hover .mo-logo{animation:lightbulb-wiggle 560ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes lightbulb-wiggle{
+  0%{transform:translateY(0) rotate(0)}
+  14%{transform:translateY(-5px) rotate(-8deg)}
+  29%{transform:translateY(-10px) rotate(7deg)}
+  43%{transform:translateY(-13px) rotate(-5deg)}
+  58%{transform:translateY(-12px) rotate(3deg)}
+  76%{transform:translateY(-11px) rotate(-1deg)}
+  100%{transform:translateY(-10px) rotate(0)}
+}
+@media(prefers-reduced-motion:reduce){.mo-brand:hover .mo-logo{animation:none;transform:none}}
+.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-board-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0}.mo-board-card{background:var(--btn);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}.mo-board-card .two button{flex:1}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
 
 /* Mind Opera palettes: restrained materials, clear surfaces and procedural geometry. */
 body[data-theme="light"]{--felt:#e9e6df;--bar:#f7f5ef;--ink:#343431;--line:#c9c5ba;--btn:#e4e0d7;--on:#657d82;--pattern:rgba(78,76,67,.10)}
@@ -285,7 +299,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.12">v3.12</div>
+<div id="moVersion" aria-label="Mind Opera version 3.13">v3.13</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
