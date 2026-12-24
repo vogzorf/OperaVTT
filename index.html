@@ -311,6 +311,12 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <button id="boardPresetSave">＋ Save current board as a preset</button>
   </div>
  </div>
+ <div class="mo-wrap" id="moTrays" hidden>
+  <button class="mo-back" id="traysBack">← Back</button>
+  <div class="mo-settings"><h2>Your trays</h2><p>Keep reusable token collections here. Choose a tray to use it in the grid.</p>
+   <button id="trayCreate">＋ Create tray</button><div id="trayLibraryList" class="mo-board-list"></div>
+  </div>
+ </div>
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
@@ -399,6 +405,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  $('openShortcuts').onclick=()=>window.MindOperaShortcuts?.open();
  $('openAudio').onclick=()=>{show('audio');window.MindOperaAudio?.open()};
  $('openSettings').onclick=()=>show('settings');
+ $('openTrays').onclick=()=>{show('trays');window.MindOperaTrays?.render()};
+ $('traysBack').onclick=()=>show('home');
+ $('trayCreate').onclick=()=>window.MindOperaTrays?.create();
  $('settingsBack').onclick=()=>show('home');
  $('settingsBoardPresets').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
  [['settingAutosave','autosave'],['settingRecovery','recovery'],['settingAudioShuffle','audioShuffle'],['settingAudioLoop','audioLoop']].forEach(([id,key])=>$(id).onchange=e=>{prefs[key]=e.target.checked;save()});
@@ -1419,7 +1428,7 @@ function renderTray() {
         d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); g.remove();
         if (inRect(ev, cv)) {
           const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left) / cell, y = (ev.clientY - b.top) / cell;
-          pushUndo(); stored = stored.filter(z => z !== t);
+          pushUndo(); stored = stored.filter(z => z !== t);persistActiveTray();
           tokens.push({ ...t, id: nextId++, col: clamp(Math.round(x - t.w / 2), 0, cols - t.w), row: clamp(Math.round(y - t.h / 2), 0, rows - t.h) });
           select(t.id); renderTokens();
         }
@@ -2154,6 +2163,7 @@ function resumeLastSession() {
   try {
     const data = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null');
     if (data) applyMap(data);
+    loadActiveTray();
     $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square';
   } catch (e) { msg('The last session could not be recovered.'); }
 }
