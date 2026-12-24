@@ -11,7 +11,7 @@
 <title>Mind Opera</title>
 <meta name="description" content="A private, DM-only square-grid tabletop board for placing tokens, building maps and tracking multiple floors.">
 <meta name="theme-color" content="#171b1e">
-<link rel="icon" href="./assets/mind-opera-icon.svg" type="image/svg+xml">
+<link rel="icon" href="./assets/lightbulb.png" type="image/png">
 <link rel="manifest" href="./site.webmanifest">
 <!-- Eczar is the shared display/body typeface across the MindOpera interface. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -148,7 +148,7 @@ body[data-view="audio"] #audioView{display:flex}
 .audio-record{width:76px;height:76px;flex:none;border-radius:50%!important;background:#151515;border:1px solid #444;position:relative;display:grid;place-items:center;box-shadow:0 2px 6px #0008}
 .audio-record:before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid #444;box-shadow:inset 0 0 0 5px #1c1c1c,inset 0 0 0 6px #383838,inset 0 0 0 12px #1c1c1c,inset 0 0 0 13px #383838}
 .audio-label{width:31px;height:31px;border-radius:50%;background:var(--sticker);border:1px solid #111;position:relative;display:grid;place-items:center;color:#171717;font-size:10px;font-weight:bold}
-.audio-label:after{content:"";width:4px;height:4px;border-radius:50%;background:#161616;position:absolute}
+.audio-label img{width:75%;height:75%;object-fit:contain;position:relative;z-index:1}.audio-label:after{content:"";width:3px;height:3px;border-radius:50%;background:#161616;position:absolute;z-index:2}
 .audio-vinyl.active .audio-record{box-shadow:0 0 0 2px var(--on),0 2px 8px #0009}
 .audio-vinyl-copy{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}.audio-vinyl-copy b{overflow-wrap:anywhere}.audio-vinyl-copy small{opacity:.65}
 .audio-empty{opacity:.65;text-align:center;padding:24px 12px}
@@ -163,7 +163,7 @@ body[data-view="audio"] #audioView{display:flex}
 .audio-deck{border-top:1px solid var(--line);padding:14px 0 18px;display:grid;grid-template-columns:minmax(160px,1fr) auto;gap:10px 22px;align-items:center}
 .audio-now{display:flex;flex-direction:column;gap:2px;min-width:0}.audio-now b,.audio-now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.audio-now span{opacity:.7;font-size:12px}
 .audio-controls{display:flex;gap:8px;align-items:center}.audio-controls button{min-width:42px;min-height:36px}.audio-controls .audio-play{min-width:48px;min-height:42px;font-size:18px}
-.audio-progress-row{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.audio-progress-row{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}.audio-volume{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:11px;opacity:.8}.audio-volume input{width:100px;accent-color:var(--on);cursor:pointer}.audio-volume output{min-width:32px;text-align:right}
 #audioProgress{flex:1;min-width:0;accent-color:var(--on);cursor:pointer}
 .audio-queue{grid-column:1/-1;font-size:11px;opacity:.6}
 @media(max-width:700px){#audioView{flex-direction:column}.audio-library{width:100%;height:190px;min-width:0;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}.audio-vinyls{flex-direction:row;overflow-x:auto;overflow-y:hidden}.audio-vinyl{width:190px;flex:none}.audio-record{width:58px;height:58px}.audio-record:before{inset:5px}.audio-label{width:25px;height:25px}.audio-back{display:none}.audio-stage{padding:12px 14px 0}.audio-stage-head h2{font-size:20px}.audio-deck{padding-bottom:12px}}
@@ -187,7 +187,7 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
 </style>
 <div id="moShell">
  <div class="mo-wrap" id="moHome">
-  <h1 class="mo-brand"><!-- NOTE: owner's own logo. Never redraw or replace it. --><img class="mo-logo" alt="Mind Opera lightbulb logo" src="data:image/png;base64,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"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
+  <h1 class="mo-brand"><!-- NOTE: owner's own logo. Never redraw or replace it. --><img class="mo-logo" alt="Mind Opera lightbulb logo" src="./assets/lightbulb.png"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
   <div class="mo-cards">
    <button class="mo-card" id="openSquare"><span class="mo-symbol">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openAudio"><span class="mo-symbol">♫</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
@@ -219,8 +219,8 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
   <footer class="audio-deck">
    <div class="audio-now"><small>CURRENTLY PLAYING</small><b id="audioNowTitle">Nothing playing</b><span id="audioNowAlbum">Choose a vinyl record to begin.</span></div>
    <div class="audio-controls"><button id="audioPrev" title="Previous track">|◀</button><button id="audioPause" class="audio-play" title="Play">▶</button><button id="audioNext" title="Next track">▶|</button></div>
-   <div class="audio-progress-row"><span id="audioElapsed">0:00</span><input id="audioProgress" type="range" min="0" max="1000" value="0" aria-label="Track progress"><span id="audioDuration">0:00</span></div>
-   <div class="audio-queue" id="audioQueue">Playlist loops automatically · 3-second crossfades</div>
+   <div class="audio-progress-row"><span id="audioElapsed">0:00</span><input id="audioProgress" type="range" min="0" max="1000" value="0" aria-label="Track progress"><span id="audioDuration">0:00</span><label class="audio-volume"><span>VOL</span><input id="audioVolume" type="range" min="0" max="100" value="80" aria-label="Volume"><output id="audioVolumeValue">80%</output></label></div>
+   <div class="audio-queue" id="audioQueue">Playlist loops automatically · random shuffle enabled</div>
   </footer>
  </section>
 </div>
@@ -1785,38 +1785,41 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 }
 </script>
 <script>
-/* Local music library: folders persist in IndexedDB; two audio decks provide true crossfades. */
+/* Local music library: one audio deck, per-playlist shuffle cycles, IndexedDB storage. */
 (()=>{
  const $=id=>document.getElementById(id);
- const DB_NAME='mindopera-audio-library', STORE='playlists', FADE=3;
- let db, playlists=[], selectedId=null, currentIndex=-1, active=0, ctx=null, gains=[], sources=[], urls=[null,null], transitionTimer=0, transition=null, paused=true, importing=false, switching=false;
- const decks=[new Audio(),new Audio()];
- decks.forEach(a=>{a.preload='auto';a.crossOrigin='anonymous'});
+ const DB_NAME='mindopera-audio-library', STORE='playlists';
+ let db,playlists=[],selectedId=null,currentIndex=-1,paused=true,importing=false,changing=false;
+ const audio=new Audio();audio.preload='auto';
+ let audioUrl=null;
  const colors=['#e6a84b','#d66f79','#7cb5a1','#8c9bd1','#d18fbc','#b6a45e','#7ca9c8','#cf8660','#9eaf79','#b38acb'];
  const sticker=()=>colors[Math.floor(Math.random()*colors.length)];
- const fmt=n=>{if(!Number.isFinite(n)||n<0)return '0:00';const m=Math.floor(n/60),s=Math.floor(n%60);return m+':'+String(s).padStart(2,'0')};
+ const fmt=n=>{if(!Number.isFinite(n)||n<0)return '0:00';const m=Math.floor(n/60),sec=Math.floor(n%60);return m+':'+String(sec).padStart(2,'0')};
+ const shuffle=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const pathOf=t=>t.path||t.name;
  function openDB(){return new Promise((resolve,reject)=>{const q=indexedDB.open(DB_NAME,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(STORE))q.result.createObjectStore(STORE,{keyPath:'id'})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
  function allRecords(){return new Promise((resolve,reject)=>{const q=db.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)})}
  function saveRecord(p){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(p);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
  function deleteRecord(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
- function setupAudio(){
-  if(ctx)return;
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio is not supported in this browser.');
-  ctx=new AC();
-  decks.forEach((a,i)=>{sources[i]=ctx.createMediaElementSource(a);gains[i]=ctx.createGain();gains[i].gain.value=0;sources[i].connect(gains[i]).connect(ctx.destination)});
- }
- function setGain(i,value,duration=0,startAt=ctx.currentTime){const p=gains[i].gain;p.cancelScheduledValues(startAt);p.setValueAtTime(p.value,startAt);if(duration)p.linearRampToValueAtTime(value,startAt+duration);else p.setValueAtTime(value,startAt)}
- function clearTransition(){if(transitionTimer)clearTimeout(transitionTimer);transitionTimer=0;transition=null}
- function stopDeck(i){decks[i].pause();decks[i].removeAttribute('src');decks[i].load();if(urls[i])URL.revokeObjectURL(urls[i]);urls[i]=null; if(gains[i])setGain(i,0)}
- function ensureURL(i,track){if(urls[i])URL.revokeObjectURL(urls[i]);urls[i]=URL.createObjectURL(track.blob);decks[i].src=urls[i];decks[i].load()}
  function currentPlaylist(){return playlists.find(p=>p.id===selectedId)||null}
+ function trackIndex(p,path){return p.tracks.findIndex(t=>pathOf(t)===path)}
+ function ensureShuffle(p){
+  const paths=p.tracks.map(pathOf),valid=new Set(paths);
+  p.playedPaths=(Array.isArray(p.playedPaths)?p.playedPaths:[]).filter(x=>valid.has(x));
+  p.upcomingPaths=(Array.isArray(p.upcomingPaths)?p.upcomingPaths:[]).filter(x=>valid.has(x)&&!p.playedPaths.includes(x)&&x!==p.currentPath);
+  const known=new Set([...p.playedPaths,...p.upcomingPaths,p.currentPath].filter(Boolean));
+  const missing=paths.filter(x=>!known.has(x));
+  if(missing.length)p.upcomingPaths=shuffle([...p.upcomingPaths,...missing]);
+ }
+ function setCurrent(p,path){p.currentPath=path;currentIndex=trackIndex(p,path);selectedId=p.id}
+ function stopAudio(){audio.pause();audio.removeAttribute('src');audio.load();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;paused=true;currentIndex=-1}
  function renderVinyls(){
   const box=$('audioVinyls');box.innerHTML='';
   if(!playlists.length){box.innerHTML='<p class="audio-empty">Add a folder of music to create your first record.</p>';return}
   playlists.forEach(p=>{
    const row=document.createElement('div');row.className='audio-vinyl'+(p.id===selectedId?' active':'');
    const pick=document.createElement('button');pick.className='audio-record';pick.style.setProperty('--sticker',p.color);pick.title='Play '+p.name;
-   const label=document.createElement('span');label.className='audio-label';label.textContent='MO';pick.append(label);pick.onclick=()=>playPlaylist(p.id);
+   const label=document.createElement('span');label.className='audio-label';const bulb=document.createElement('img');bulb.src='./assets/lightbulb.png';bulb.alt='';label.append(bulb);pick.append(label);pick.onclick=()=>playPlaylist(p.id);
    const copy=document.createElement('span');copy.className='audio-vinyl-copy';const name=document.createElement('b');name.textContent=p.name;const count=document.createElement('small');count.textContent=p.tracks.length+' tracks';copy.append(name,count);
    const del=document.createElement('button');del.textContent='×';del.title='Remove playlist';del.setAttribute('aria-label','Remove '+p.name);del.onclick=async()=>{if(!confirm('Remove playlist “'+p.name+'” from this browser?'))return;if(selectedId===p.id)stopAll();playlists=playlists.filter(x=>x.id!==p.id);await deleteRecord(p.id);if(!playlists.length)selectedId=null;renderAll()};
    row.append(pick,copy,del);box.append(row);
@@ -1826,7 +1829,15 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   const p=currentPlaylist(),box=$('audioTrackList');box.innerHTML='';
   $('audioPlaylistTitle').textContent=p?p.name:'Choose a record';$('audioTrackCount').textContent=p?p.tracks.length+' tracks':'0 tracks';
   if(!p||!p.tracks.length){box.innerHTML='<p class="audio-empty">Choose a vinyl record to load its playlist.</p>';return}
-  p.tracks.forEach((t,i)=>{const row=document.createElement('div');row.className='audio-track'+(p.id===selectedId&&i===currentIndex?' active':'');const n=document.createElement('span');n.className='audio-track-num';n.textContent=String(i+1).padStart(2,'0');const name=document.createElement('span');name.className='audio-track-name';name.textContent=t.name;const meta=document.createElement('small');meta.textContent=t.size?((t.size/1048576).toFixed(1)+' MB'):'';row.append(n,name,meta);row.onclick=()=>playTrack(p.id,i,true);box.append(row)});
+  ensureShuffle(p);
+  p.tracks.forEach((t,i)=>{
+   const path=pathOf(t),played=p.playedPaths.includes(path),isCurrent=i===currentIndex&&p.id===selectedId;
+   const row=document.createElement('div');row.className='audio-track'+(isCurrent?' active':'');
+   const n=document.createElement('span');n.className='audio-track-num';n.textContent=String(i+1).padStart(2,'0');
+   const name=document.createElement('span');name.className='audio-track-name';name.textContent=t.name;
+   const meta=document.createElement('small');meta.textContent=isCurrent?'NOW PLAYING':played?'PLAYED':'NOT PLAYED';
+   row.append(n,name,meta);row.onclick=()=>playTrack(p.id,i,'manual');box.append(row);
+  });
  }
  function renderNow(){
   const p=currentPlaylist(),t=p&&p.tracks[currentIndex];
@@ -1835,72 +1846,91 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   renderVinyls();renderTracks();
  }
  function renderAll(){renderVinyls();renderTracks();renderNow()}
- async function playTrack(id,index,fade=true,fadeSeconds=FADE){
-  const p=playlists.find(x=>x.id===id);if(!p||!p.tracks[index]||switching)return;
-  switching=true;
+ async function playTrack(id,index,mode='manual'){
+  const p=playlists.find(x=>x.id===id);if(!p||!p.tracks[index]||changing)return;
+  changing=true;
   try{
-   setupAudio();await ctx.resume();
-   clearTransition();
-   const old=active,next=1-active,hadOld=!!decks[old].src&&!decks[old].paused;
-   decks[next].pause();ensureURL(next,p.tracks[index]);setGain(next,0);
-   selectedId=id;currentIndex=index;paused=false;active=next;transition=hadOld?{from:old,to:next}:null;
-   const incoming=decks[next];incoming.volume=1;await incoming.play();
-   const seconds=hadOld&&fade?Math.max(.15,Math.min(FADE,fadeSeconds)):0.18;
-   // Schedule both gain ramps against the exact same Web Audio clock time.
-   // The incoming track is already running silently when the two ramps begin.
-   const fadeAt=ctx.currentTime+0.025;
-   if(hadOld&&fade){
-    setGain(next,1,seconds,fadeAt);
-    setGain(old,0,seconds,fadeAt);
-    transitionTimer=setTimeout(()=>{decks[old].pause();decks[old].currentTime=0;setGain(old,0);transition=null;transitionTimer=0},seconds*1000+100)
-   }else{setGain(next,1,.12,fadeAt);decks[old].pause();setGain(old,0);transition=null}
-   renderNow();
+   ensureShuffle(p);
+   const target=pathOf(p.tracks[index]),old=p.currentPath;
+   if(mode==='fresh'){p.playedPaths=[];p.upcomingPaths=shuffle(p.tracks.map(pathOf).filter(x=>x!==target))}
+   else if(mode==='manual'){
+    if(old&&old!==target&&!p.playedPaths.includes(old))p.playedPaths.push(old);
+    p.playedPaths=p.playedPaths.filter(x=>x!==target);
+    p.upcomingPaths=p.upcomingPaths.filter(x=>x!==target);
+   }else if(mode==='advance'){
+    if(old&&!p.playedPaths.includes(old))p.playedPaths.push(old);
+    p.upcomingPaths=p.upcomingPaths.filter(x=>x!==target);
+   }
+   setCurrent(p,target);
+   if(audioUrl)URL.revokeObjectURL(audioUrl);
+   audioUrl=URL.createObjectURL(p.tracks[index].blob);audio.src=audioUrl;audio.currentTime=0;
+   audio.volume=Number($('audioVolume').value)/100;
+   await audio.play();paused=false;
+   await saveRecord(p);renderNow();$('audioQueue').textContent='Shuffle is on · '+p.playedPaths.length+' played · '+p.upcomingPaths.length+' not played';
   }catch(e){paused=true;renderNow();$('audioQueue').textContent='Could not play this file: '+(e.message||'unsupported audio format')}
-  finally{switching=false}
+  finally{changing=false}
  }
- function nextTrack(fadeSeconds=FADE){const p=currentPlaylist();if(!p||!p.tracks.length)return;playTrack(p.id,(currentIndex+1+p.tracks.length)%p.tracks.length,true,Math.max(.15,Math.min(FADE,fadeSeconds)))}
- function previousTrack(){const p=currentPlaylist();if(!p||!p.tracks.length)return;playTrack(p.id,(currentIndex-1+p.tracks.length)%p.tracks.length,true)}
- function stopAll(){clearTransition();decks.forEach((a,i)=>stopDeck(i));paused=true;currentIndex=-1;renderNow()}
- function playPlaylist(id){const p=playlists.find(x=>x.id===id);if(!p)return;selectedId=id;playTrack(id,0,true)}
+ async function nextTrack(){
+  const p=currentPlaylist();if(!p||!p.tracks.length||changing)return;
+  ensureShuffle(p);
+  if(!p.upcomingPaths.length){
+   p.playedPaths=[];p.upcomingPaths=shuffle(p.tracks.map(pathOf).filter(x=>x!==p.currentPath));
+   if(p.currentPath)p.upcomingPaths.push(p.currentPath);
+   p.currentPath=null;
+  }
+  const path=p.upcomingPaths.shift()||pathOf(p.tracks[0]);
+  const index=trackIndex(p,path);
+  if(index>=0)await playTrack(p.id,index,'advance');
+ }
+ async function previousTrack(){
+  const p=currentPlaylist();if(!p||!p.playedPaths?.length||changing)return;
+  const path=p.playedPaths.pop(),current=p.currentPath;
+  if(current)p.upcomingPaths.unshift(current);
+  const index=trackIndex(p,path);if(index>=0)await playTrack(p.id,index,'previous');
+ }
+ function stopAll(){stopAudio();renderNow()}
+ function playPlaylist(id){
+  const p=playlists.find(x=>x.id===id);if(!p||!p.tracks.length)return;
+  const order=shuffle(p.tracks.map(pathOf)),first=order.shift();
+  p.playedPaths=[];p.upcomingPaths=order;p.currentPath=null;
+  playTrack(id,trackIndex(p,first),'fresh');
+ }
  async function importFolder(files){
   if(importing)return;importing=true;$('audioQueue').textContent='Importing folder…';
   try{
-   const audio=[...files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|ogg|opus|wav|flac|webm|aiff?)$/i.test(f.name));
-   if(!audio.length)throw Error('No supported audio files were found in that folder.');
+   const audioFiles=[...files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|ogg|opus|wav|flac|webm|aiff?)$/i.test(f.name));
+   if(!audioFiles.length)throw Error('No supported audio files were found in that folder.');
    const groups=new Map();
-   audio.forEach(f=>{const rel=f.webkitRelativePath||f.name,parts=rel.split('/'),folder=parts.length>1?parts[0]:'Imported music';if(!groups.has(folder))groups.set(folder,[]);groups.get(folder).push({name:f.name,path:rel,size:f.size,type:f.type,blob:f})});
+   audioFiles.forEach(f=>{const rel=f.webkitRelativePath||f.name,parts=rel.split('/'),folder=parts.length>1?parts[0]:'Imported music';if(!groups.has(folder))groups.set(folder,[]);groups.get(folder).push({name:f.name,path:rel,size:f.size,type:f.type,blob:f})});
    for(const [name,tracks] of groups){
     tracks.sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true,sensitivity:'base'}));
     let p=playlists.find(x=>x.name===name);
-    if(p){const seen=new Set(p.tracks.map(t=>t.path));p.tracks.push(...tracks.filter(t=>!seen.has(t.path)))}
-    else{p={id:crypto.randomUUID?crypto.randomUUID():(Date.now()+'-'+Math.random()),name,color:sticker(),tracks};playlists.push(p)}
+    if(p){const seen=new Set(p.tracks.map(t=>t.path));const added=tracks.filter(t=>!seen.has(t.path));p.tracks.push(...added);p.upcomingPaths=shuffle([...(p.upcomingPaths||[]),...added.map(pathOf)])}
+    else{p={id:crypto.randomUUID?crypto.randomUUID():(Date.now()+'-'+Math.random()),name,color:sticker(),tracks,playedPaths:[],upcomingPaths:shuffle(tracks.map(pathOf)),currentPath:null};playlists.push(p)}
     await saveRecord(p);
    }
-   renderAll();$('audioQueue').textContent=audio.length+' audio files added · playlists are stored in this browser.';
+   renderAll();$('audioQueue').textContent=audioFiles.length+' audio files added · playlists are stored in this browser.';
   }catch(e){$('audioQueue').textContent=e.message||'The folder could not be imported.'}
   finally{importing=false;$('audioFolderInput').value=''}
  }
  function tick(){
-  const a=decks[active],d=a.duration||0,t=a.currentTime||0;
-  if(!paused&&a.src&&d&&Number.isFinite(d)){
-   const remaining=d-t;
-   if(remaining<=FADE&&!transition&&!switching)nextTrack(Math.max(.15,remaining));
-  }
+  const d=audio.duration||0,t=audio.currentTime||0;
   $('audioElapsed').textContent=fmt(t);$('audioDuration').textContent=fmt(d);
   $('audioProgress').value=d?Math.round(t/d*1000):0;
  }
- decks.forEach(a=>{a.addEventListener('timeupdate',()=>{if(a===decks[active])tick()});a.addEventListener('ended',()=>{if(a===decks[active]&&!transition)nextTrack()})});
+ audio.addEventListener('timeupdate',tick);
+ audio.addEventListener('ended',()=>{nextTrack()});
  $('audioAddFolder').onclick=()=>$('audioFolderInput').click();
  $('audioFolderInput').addEventListener('change',e=>importFolder(e.target.files));
  $('audioBack').onclick=()=>{stopAll();document.body.dataset.view='home';document.getElementById('moHome').hidden=false;document.getElementById('moSettings').hidden=true;$('audioView').hidden=true};
- $('audioPause').onclick=async()=>{if(!decks[active].src){const p=currentPlaylist();if(p)return playTrack(p.id,0,false);return}
-  if(paused){try{await ctx.resume();if(transition){await Promise.all([decks[transition.from].play(),decks[transition.to].play()])}else await decks[active].play();paused=false}catch(e){$('audioQueue').textContent='Playback could not resume: '+e.message}}
-  else{decks.forEach(a=>a.pause());paused=true}renderNow()};
+ $('audioPause').onclick=async()=>{if(!audio.src){const p=currentPlaylist();if(p&&p.tracks.length)return playPlaylist(p.id);return}
+  if(paused){try{await audio.play();paused=false}catch(e){$('audioQueue').textContent='Playback could not resume: '+e.message}}
+  else{audio.pause();paused=true}renderNow()};
  $('audioNext').onclick=nextTrack;$('audioPrev').onclick=previousTrack;
- $('audioProgress').addEventListener('input',e=>{const a=decks[active];if(a.duration)a.currentTime=a.duration*(+e.target.value/1000)});
- window.MindOperaAudio={open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();renderAll();$('audioQueue').textContent='Playlist loops automatically · 3-second crossfades'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
-})();
-</script>
+ $('audioProgress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*(+e.target.value/1000)});
+ $('audioVolume').addEventListener('input',e=>{audio.volume=Number(e.target.value)/100;$('audioVolumeValue').textContent=e.target.value+'%'});
+ window.MindOperaAudio={open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);renderAll();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
+})();</script>
 
 </body>
 </html>

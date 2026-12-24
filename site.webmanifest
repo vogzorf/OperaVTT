@@ -10,9 +10,9 @@
   "theme_color": "#171b1e",
   "icons": [
     {
-      "src": "./assets/mind-opera-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/lightbulb.png",
+      "sizes": "443x586",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
