@@ -2132,7 +2132,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  const observer=new MutationObserver(updateAmbient);observer.observe(body,{attributes:true,attributeFilter:['data-theme','data-view','data-music-playing']});
  document.addEventListener('visibilitychange',updateAmbient);
  window.addEventListener('pagehide',()=>{if(rainSource)rainSource.stop()},{once:true});
- window.MindOperaStormAudio={update:updateAmbient};
+ window.MindOperaStormAudio={update:updateAmbient,playThunder:playThunderIfAllowed};
 })();
 </script>
 
@@ -2160,7 +2160,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    document.body.style.setProperty('--storm-y',y+'%');
    document.body.classList.remove('storm-flash');void document.body.offsetWidth;document.body.classList.add('storm-flash');
    bolt={x:width*x/100,y:height*y/100,until:performance.now()+360};
-   playThunderIfAllowed();
+   window.MindOperaStormAudio?.playThunder?.();
    scheduleLightning();
   },rand(8500,22000));
  }
