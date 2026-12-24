@@ -320,8 +320,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <label>Recover last session on launch<input id="settingRecovery" type="checkbox"></label>
    <label>Undo history<select id="settingUndoLimit"><option value="25">25 steps</option><option value="50">50 steps</option><option value="100">100 steps</option><option value="200">200 steps</option><option value="500">500 steps</option></select></label>
    <button id="settingsBoardPresets">Manage board presets…</button>
-   <h3>Token defaults</h3>
-   <label>Default border colour<input id="moTokenColor" type="color"></label>
    <h3>Keyboard shortcuts</h3>
    <button id="openShortcuts">Configure keyboard shortcuts…</button>
    <h3>Audio player</h3>
@@ -334,7 +332,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.43">v3.43</div>
+<div id="moVersion" aria-label="Mind Opera version 3.44">v3.44</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -372,7 +370,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 /* Launcher and appearance settings. */
 (()=>{
  const $=id=>document.getElementById(id);
- let prefs={theme:'dark',text:'14px',tokenColor:'#4c91bd',autosave:true,recovery:true,undoLimit:100,audioVolume:80,audioShuffle:true,audioLoop:true,audioFade:3};
+ let prefs={theme:'dark',text:'14px',autosave:true,recovery:true,undoLimit:100,audioVolume:80,audioShuffle:true,audioLoop:true,audioFade:3};
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
@@ -384,7 +382,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   document.documentElement.style.setProperty('--mo-font',prefs.text);
   document.body.style.fontSize=prefs.text;
   $('moTheme').value=prefs.theme;$('moText').value=prefs.text;
-  $('moTokenColor').value=prefs.tokenColor;
   $('settingAutosave').checked=prefs.autosave!==false;$('settingRecovery').checked=prefs.recovery!==false;
   $('settingUndoLimit').value=String(prefs.undoLimit||100);
   $('settingAudioVolume').value=prefs.audioVolume??80;$('settingAudioVolumeValue').textContent=(prefs.audioVolume??80)+'%';
@@ -410,7 +407,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  window.MindOperaSettings={get:()=>({...prefs}),save};
  $('moTheme').onchange=e=>{prefs.theme=e.target.value;apply();save()};
  $('moText').onchange=e=>{prefs.text=e.target.value;apply();save()};
- $('moTokenColor').onchange=e=>{prefs.tokenColor=e.target.value;save()};
 })();
 </script>
 
@@ -1212,11 +1208,6 @@ function sliceClip(i, n) {
   return 'polygon(50% 50%,' + p(a0) + ',' + p(a1) + ')';
 }
 // Rebuild the token layer: this floor's tokens plus tokens on shared staircases; also handles dragging them.
-// Read launcher-level token defaults; board tokens retain their own saved ring colour.
-function localTokenDefaults() {
-  try { const p = JSON.parse(localStorage.getItem('mindopera-settings') || '{}'); return { color: /^#[0-9a-f]{6}$/i.test(p.tokenColor || '') ? p.tokenColor : '#4c91bd' }; }
-  catch (_) { return { color: '#4c91bd' }; }
-}
 function renderTokens() {
   layer.innerHTML = '';
   const vt = viewTokens(), groups = {};
@@ -1369,7 +1360,7 @@ function fitImage(file, w, h) {
 $('imgFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   const w = Math.min(+$('tw').value, cols), h = Math.min(+$('th').value, rows), img = await fitImage(f, w, h);
-  const [fc, fr] = freeSpot(w, h); pushUndo(); tokens.push({ id: nextId++, col: fc, row: fr, w, h, img, ringColor: localTokenDefaults().color });
+  const [fc, fr] = freeSpot(w, h); pushUndo(); tokens.push({ id: nextId++, col: fc, row: fr, w, h, img });
   select(tokens[tokens.length - 1].id); e.target.value = ''; renderTokens();
 };
 // First empty place for a new token of the given size.
