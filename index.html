@@ -339,7 +339,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.45">v3.45</div>
+<div id="moVersion" aria-label="Mind Opera version 3.46">v3.46</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1353,7 +1353,7 @@ function syncTraySelect() {
 }
 function switchTray(id) {
   if (!trayLibrary.some(t => t.id === id) || id === activeTrayId) return;
-  persistActiveTray(); activeTrayId = id; loadActiveTray(); saveTrayLibrary(); markDirty();
+  persistActiveTray(); activeTrayId = id; undoStack = []; redoStack = []; loadActiveTray(); saveTrayLibrary(); markDirty();
   msg('Using tray: ' + trayLibrary.find(t => t.id === id).name);
 }
 function initTrayLibrary() {
