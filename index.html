@@ -1429,8 +1429,9 @@ function renderTray() {
         if (inRect(ev, cv)) {
           const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left) / cell, y = (ev.clientY - b.top) / cell;
           pushUndo(); stored = stored.filter(z => z !== t);persistActiveTray();
-          tokens.push({ ...t, id: nextId++, col: clamp(Math.round(x - t.w / 2), 0, cols - t.w), row: clamp(Math.round(y - t.h / 2), 0, rows - t.h) });
-          select(t.id); renderTokens();
+          const placed = { ...t, id: nextId++, col: clamp(Math.round(x - t.w / 2), 0, cols - t.w), row: clamp(Math.round(y - t.h / 2), 0, rows - t.h) };
+          tokens.push(placed);
+          select(placed.id); renderTokens();
         }
         renderTray(); markDirty();
       };
