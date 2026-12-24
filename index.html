@@ -139,7 +139,7 @@ button,select,input,.panel,.sheet,dialog,.mo-card,.mo-settings,.mo-back,.mo-bran
 #audioView{position:fixed;inset:0;z-index:1200;background:var(--felt);color:var(--ink);display:none;min-height:0}
 body[data-view="audio"] #audioView{display:flex}
 .audio-library{width:280px;min-width:220px;background:var(--bar);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px;gap:14px;min-height:0}
-.audio-library-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.audio-library-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.audio-preset-tools{display:flex;flex-direction:column;gap:6px}.audio-preset-tools>div{display:flex;gap:6px}.audio-preset-tools>div button{flex:1}.audio-preset-tools select{width:100%;min-width:0}
 .audio-library-head>div{display:flex;flex-direction:column;gap:2px}.audio-library-head small,.audio-stage-head small,.audio-now small{opacity:.65;font-size:11px;letter-spacing:.12em}
 #audioFolderInput{display:none}
 .audio-vinyls{display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;flex:1;padding:4px}
@@ -223,6 +223,10 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
 <div id="audioView" hidden>
  <aside class="audio-library">
   <div class="audio-library-head"><div><b>Record shelf</b><small>Your playlists</small></div><button id="audioAddFolder" title="Add a music folder">＋ Add folder</button></div>
+  <div class="audio-preset-tools">
+   <select id="audioPresetSelect" aria-label="Saved audio presets"><option value="">Saved audio setups</option></select>
+   <div><button id="audioPresetSave">Save setup</button><button id="audioPresetLoad">Load</button><button id="audioPresetDelete">Delete</button></div>
+  </div>
   <input id="audioFolderInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.webm" webkitdirectory directory multiple>
   <div id="audioVinyls" class="audio-vinyls"><p class="audio-empty">Add a folder of music to create your first record.</p></div>
   <button id="audioBack" class="audio-back">← Back to Mind Opera</button>
@@ -1918,6 +1922,33 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   renderVinyls();renderTracks();
  }
  function renderAll(){renderVinyls();renderTracks();renderNow()}
+ function audioPresetRecords(){try{return JSON.parse(localStorage.getItem('mindopera-audio-presets-v1')||'[]')}catch(_){return[]}}
+ function renderAudioPresets(){
+  const select=$('audioPresetSelect'),records=audioPresetRecords(),current=select.value;
+  select.innerHTML='<option value="">Saved audio setups</option>';
+  records.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;select.append(o)});
+  if(records.some(p=>p.id===current))select.value=current;
+ }
+ function saveAudioPreset(){
+  const p=playlists.find(x=>x.id===selectedId);if(!p)return $('audioQueue').textContent='Choose a playlist before saving an audio setup.';
+  const name=prompt('Name this audio setup',p.name);if(!name||!name.trim())return;
+  try{
+   const records=audioPresetRecords();records.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),name:name.trim().slice(0,60),playlistId:p.id,volume:Number($('audioVolume').value)});
+   localStorage.setItem('mindopera-audio-presets-v1',JSON.stringify(records));renderAudioPresets();$('audioPresetSelect').value=records[records.length-1].id;
+   $('audioQueue').textContent='Audio setup saved.';
+  }catch(e){$('audioQueue').textContent='Could not save this audio setup. Browser storage may be full.'}
+ }
+ function loadAudioPreset(){
+  const preset=audioPresetRecords().find(x=>x.id===$('audioPresetSelect').value);if(!preset)return $('audioQueue').textContent='Choose a saved audio setup first.';
+  const p=playlists.find(x=>x.id===preset.playlistId);if(!p)return $('audioQueue').textContent='That setup refers to a playlist that is no longer in your record shelf.';
+  $('audioVolume').value=preset.volume;$('audioVolumeValue').textContent=preset.volume+'%';audio.volume=preset.volume/100;
+  playPlaylist(p.id);
+ }
+ function deleteAudioPreset(){
+  const id=$('audioPresetSelect').value;if(!id)return;
+  const records=audioPresetRecords().filter(x=>x.id!==id);localStorage.setItem('mindopera-audio-presets-v1',JSON.stringify(records));renderAudioPresets();
+  $('audioQueue').textContent='Audio setup deleted.';
+ }
  async function playTrack(id,index,mode='manual'){
   const p=playlists.find(x=>x.id===id);if(!p||!p.tracks[index]||changing)return;
   changing=true;
@@ -2004,6 +2035,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  audio.addEventListener('timeupdate',tick);
  audio.addEventListener('ended',()=>{nextTrack()});
  $('audioAddFolder').onclick=()=>$('audioFolderInput').click();
+  $('audioPresetSave').onclick=saveAudioPreset;$('audioPresetLoad').onclick=loadAudioPreset;$('audioPresetDelete').onclick=deleteAudioPreset;
  $('audioFolderInput').addEventListener('change',e=>importFolder(e.target.files));
  $('audioBack').onclick=()=>{stopAll();document.body.dataset.view='home';document.getElementById('moHome').hidden=false;document.getElementById('moSettings').hidden=true;$('audioView').hidden=true};
  $('audioPause').onclick=async()=>{if(!audio.src){const p=currentPlaylist();if(p&&p.tracks.length)return playPlaylist(p.id);return}
@@ -2012,7 +2044,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  $('audioNext').onclick=nextTrack;$('audioPrev').onclick=previousTrack;
  $('audioProgress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*(+e.target.value/1000)});
  $('audioVolume').addEventListener('input',e=>{audio.volume=(Number(e.target.value)/100)*fadeProgress;$('audioVolumeValue').textContent=e.target.value+'%'});
- window.MindOperaAudio={open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);renderAll();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
+ window.MindOperaAudio={open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);renderAll();renderAudioPresets();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
 })();</script>
 
 </body>
