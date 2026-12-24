@@ -314,7 +314,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.38">v3.38</div>
+<div id="moVersion" aria-label="Mind Opera version 3.39">v3.39</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1470,7 +1470,7 @@ const SHEET_TEMPLATE = `# Character name
 ## Notes
 `;
 // Hover name of a token: the first "# heading" of its sheet.
-function sheetName(t) { const m = t.sheet && /^#\s+(.+)$/m.exec(t.sheet); return m ? m[1].trim() : ''; }
+function sheetName(t) { if(t.name)return t.name; const m = t.sheet && /^#\s+(.+)$/m.exec(t.sheet); return m ? m[1].trim() : ''; }
 let sheetId = null;
 // The token whose sheet is open.
 const sheetTok = () => allTokens().concat(stored).find(t => t.id === sheetId);
