@@ -1789,7 +1789,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 (()=>{
  const $=id=>document.getElementById(id);
  const DB_NAME='mindopera-audio-library', STORE='playlists', FADE=3;
- let db, playlists=[], selectedId=null, currentIndex=-1, active=0, ctx=null, gains=[], sources=[], urls=[null,null], transitionTimer=0, transition=null, paused=true, importing=false;
+ let db, playlists=[], selectedId=null, currentIndex=-1, active=0, ctx=null, gains=[], sources=[], urls=[null,null], transitionTimer=0, transition=null, paused=true, importing=false, switching=false;
  const decks=[new Audio(),new Audio()];
  decks.forEach(a=>{a.preload='auto';a.crossOrigin='anonymous'});
  const colors=['#e6a84b','#d66f79','#7cb5a1','#8c9bd1','#d18fbc','#b6a45e','#7ca9c8','#cf8660','#9eaf79','#b38acb'];
@@ -1836,7 +1836,8 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  }
  function renderAll(){renderVinyls();renderTracks();renderNow()}
  async function playTrack(id,index,fade=true,fadeSeconds=FADE){
-  const p=playlists.find(x=>x.id===id);if(!p||!p.tracks[index])return;
+  const p=playlists.find(x=>x.id===id);if(!p||!p.tracks[index]||switching)return;
+  switching=true;
   try{
    setupAudio();await ctx.resume();
    clearTransition();
@@ -1850,6 +1851,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    else{decks[old].pause();setGain(old,0);transition=null}
    renderNow();
   }catch(e){paused=true;renderNow();$('audioQueue').textContent='Could not play this file: '+(e.message||'unsupported audio format')}
+  finally{switching=false}
  }
  function nextTrack(){const p=currentPlaylist();if(!p||!p.tracks.length)return;const d=decks[active].duration||FADE;playTrack(p.id,(currentIndex+1+p.tracks.length)%p.tracks.length,true,Math.min(FADE,Math.max(.25,d*.5)))}
  function previousTrack(){const p=currentPlaylist();if(!p||!p.tracks.length)return;playTrack(p.id,(currentIndex-1+p.tracks.length)%p.tracks.length,true)}
