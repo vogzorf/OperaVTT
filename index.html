@@ -172,24 +172,13 @@ body[data-view="audio"] #audioView{display:flex}
 
 
 
-/* Simple, flat launcher icons with a restrained palette per theme. */
-:root{--ico-disc:#292d31;--ico-line:#777d82;--ico-label:#c6a36c;--ico-grid:#d8d2c5;--ico-token:#b87950;--ico-gear:#aaa99e}
-body[data-theme="light"]{--ico-disc:#3b4248;--ico-line:#8a9295;--ico-label:#b76f4f;--ico-grid:#eee9de;--ico-token:#527f76;--ico-gear:#857764}
-body[data-theme="dark"]{--ico-disc:#171b1e;--ico-line:#626b70;--ico-label:#c1a36c;--ico-grid:#30383a;--ico-token:#d2a66e;--ico-gear:#aab4b0}
-body[data-theme="aurora"]{--ico-disc:#17213a;--ico-line:#667da8;--ico-label:#9d8cdd;--ico-grid:#202e4a;--ico-token:#75c5c5;--ico-gear:#a7b8df}
-.mo-card .mo-symbol{width:44px;height:44px;display:grid;place-items:center;position:relative;flex:none}
-.mo-vinyl-mark{border-radius:50%;background:repeating-radial-gradient(circle,var(--ico-line) 0 1px,var(--ico-disc) 1.5px 3px);border:1px solid var(--ico-line);box-shadow:0 2px 4px #0003}
-.mo-vinyl-mark:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--ico-line) 55%,transparent);border-radius:50%}
-.mo-vinyl-mark:after{content:none}
-.mo-vinyl-mark i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ico-label);border:2px solid color-mix(in srgb,var(--ico-label) 55%,white);box-shadow:0 0 0 1px var(--ico-disc)}
-.mo-grid-mark{border:2px solid var(--ico-line);border-radius:3px;background-color:var(--ico-grid);background-image:linear-gradient(to right,var(--ico-line) 1px,transparent 1px),linear-gradient(to bottom,var(--ico-line) 1px,transparent 1px);background-size:33.333% 33.333%;box-shadow:0 2px 4px #0002}
-.mo-grid-mark:before{content:none}
-.mo-grid-mark i{position:absolute;left:6px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--ico-token);border:1px solid white;box-shadow:0 1px 2px #0008}
-.mo-gear-mark svg{width:42px;height:42px;overflow:visible}
-.mo-gear-mark svg path{fill:var(--ico-gear);stroke:var(--ico-line);stroke-width:1.1}
-.mo-gear-mark svg circle{fill:var(--felt);stroke:var(--ico-line);stroke-width:2}
+/* Simple emoji launcher icons. */
+.mo-card .mo-symbol{width:44px;height:44px;display:grid;place-items:center;position:relative;flex:none;font-size:38px;line-height:1}
+.mo-grid-mark,.mo-vinyl-mark,.mo-gear-mark{background:none;border:0;box-shadow:none;border-radius:0}
+.mo-grid-mark:before,.mo-grid-mark:after,.mo-vinyl-mark:before,.mo-vinyl-mark:after{content:none}
+.mo-grid-mark i,.mo-vinyl-mark i{display:none}
+.mo-gear-mark svg{display:none}
 
-</style>
 </head>
 <body data-view="home" data-theme="dark">
 <script>(()=>{const ua=navigator.userAgent||"";const mobile=!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)||(matchMedia("(pointer: coarse)").matches&&innerWidth<=900);if(mobile){document.body.classList.add("mobile-block");const notice=document.createElement("div");notice.id="mobileNotice";notice.textContent="come back on desktop";notice.setAttribute("role","status");document.body.appendChild(notice)}})();</script>
@@ -285,9 +274,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moHome">
   <h1 class="mo-brand"><img class="mo-logo" alt="Mind Opera lightbulb logo" src="./assets/lightbulb.png"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
   <div class="mo-cards">
-   <button class="mo-card" id="openSquare"><span class="mo-symbol mo-grid-mark" aria-hidden="true"><i></i></span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
-   <button class="mo-card" id="openAudio"><span class="mo-symbol mo-vinyl-mark" aria-hidden="true"><i></i></span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
-   <button class="mo-card" id="openSettings"><span class="mo-symbol mo-gear-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.1 1.8.8 2-.9 2.8 2.8-.9 2 .8 1.8L23 11v4l-2.1.7-.8 1.8.9 2-2.8 2.8-2-.9-1.8.8L14 24h-4l-.7-2.1-1.8-.8-2 .9-2.8-2.8.9-2-.8-1.8L1 15v-4l2.1-.7.8-1.8-.9-2 2.8-2.8 2 .9 1.8-.8L10 2z"/><circle cx="12" cy="13" r="4"/></svg></span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
+   <button class="mo-card" id="openSquare"><span class="mo-symbol" aria-hidden="true">🗺️</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
+   <button class="mo-card" id="openAudio"><span class="mo-symbol" aria-hidden="true">🎵</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
+   <button class="mo-card" id="openSettings"><span class="mo-symbol" aria-hidden="true">⚙️</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
   </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
  <div class="mo-wrap" id="moBoards" hidden>
@@ -325,7 +314,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.30">v3.30</div>
+<div id="moVersion" aria-label="Mind Opera version 3.31">v3.31</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
