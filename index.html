@@ -1830,10 +1830,12 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   $('audioPlaylistTitle').textContent=p?p.name:'Choose a record';$('audioTrackCount').textContent=p?p.tracks.length+' tracks':'0 tracks';
   if(!p||!p.tracks.length){box.innerHTML='<p class="audio-empty">Choose a vinyl record to load its playlist.</p>';return}
   ensureShuffle(p);
-  p.tracks.forEach((t,i)=>{
-   const path=pathOf(t),played=p.playedPaths.includes(path),isCurrent=i===currentIndex&&p.id===selectedId;
+  const queuePaths=[...p.playedPaths,...(p.currentPath?[p.currentPath]:[]),...p.upcomingPaths];
+  queuePaths.forEach((path,position)=>{
+   const i=trackIndex(p,path);if(i<0)return;
+   const t=p.tracks[i],played=p.playedPaths.includes(path),isCurrent=path===p.currentPath&&p.id===selectedId;
    const row=document.createElement('div');row.className='audio-track'+(isCurrent?' active':'');
-   const n=document.createElement('span');n.className='audio-track-num';n.textContent=String(i+1).padStart(2,'0');
+   const n=document.createElement('span');n.className='audio-track-num';n.textContent=String(position+1).padStart(2,'0');
    const name=document.createElement('span');name.className='audio-track-name';name.textContent=t.name;
    const meta=document.createElement('small');meta.textContent=isCurrent?'NOW PLAYING':played?'PLAYED':'NOT PLAYED';
    row.append(n,name,meta);row.onclick=()=>playTrack(p.id,i,'manual');box.append(row);
