@@ -302,7 +302,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.19">v3.19</div>
+<div id="moVersion" aria-label="Mind Opera version 3.20">v3.20</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2201,8 +2201,40 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   if(active)scheduleLightning();
   else body.classList.remove('storm-flash');
  }
+ // A dry, mechanical lamp-switch snap. Kept local so it works offline
+ // and never depends on a third-party audio host being available.
+ let switchContext=null;
+ function playSwitchClick(){
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   if(!switchContext||switchContext.state==='closed')switchContext=new AC();
+   const ctx=switchContext;
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const now=ctx.currentTime;
+   const makeClick=(at,level,duration)=>{
+    const length=Math.max(1,Math.floor(ctx.sampleRate*duration));
+    const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++){const t=i/length;data[i]=(Math.random()*2-1)*Math.pow(1-t,5)}
+    const src=ctx.createBufferSource();src.buffer=buffer;
+    const band=ctx.createBiquadFilter();band.type='bandpass';band.frequency.value=780;band.Q.value=.62;
+    const gain=ctx.createGain();gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level,at+.002);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+    src.connect(band);band.connect(gain);gain.connect(ctx.destination);src.start(at);src.stop(at+duration);
+   };
+   // Two short, slightly different contacts give it a tactile toggle feel,
+   // with the energy kept in the body of the click rather than a bright tick.
+   makeClick(now,.30,.045);
+   makeClick(now+.055,.22,.065);
+   const osc=ctx.createOscillator(),tone=ctx.createBiquadFilter(),env=ctx.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime(310,now);osc.frequency.exponentialRampToValueAtTime(175,now+.055);
+   tone.type='lowpass';tone.frequency.value=950;
+   env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(.10,now+.003);env.gain.exponentialRampToValueAtTime(.0001,now+.075);
+   osc.connect(tone);tone.connect(env);env.connect(ctx.destination);osc.start(now);osc.stop(now+.08);
+  }catch(_){}
+ }
  const logo=document.querySelector('.mo-brand');
  if(logo)logo.addEventListener('click',()=>{
+  playSwitchClick();
   if(body.dataset.theme==='aurora'){
    body.style.setProperty('--storm-x',rand(8,92)+'%');
    body.style.setProperty('--storm-y',rand(4,48)+'%');
