@@ -172,22 +172,21 @@ body[data-view="audio"] #audioView{display:flex}
 
 
 
-/* Simple, flat launcher icons with a restrained palette per theme. */
-:root{--ico-disc:#292d31;--ico-line:#777d82;--ico-label:#c6a36c;--ico-grid:#d8d2c5;--ico-token:#b87950;--ico-gear:#aaa99e}
-body[data-theme="light"]{--ico-disc:#3b4248;--ico-line:#8a9295;--ico-label:#b76f4f;--ico-grid:#eee9de;--ico-token:#527f76;--ico-gear:#857764}
-body[data-theme="dark"]{--ico-disc:#171b1e;--ico-line:#626b70;--ico-label:#c1a36c;--ico-grid:#30383a;--ico-token:#d2a66e;--ico-gear:#aab4b0}
-body[data-theme="aurora"]{--ico-disc:#17213a;--ico-line:#667da8;--ico-label:#9d8cdd;--ico-grid:#202e4a;--ico-token:#75c5c5;--ico-gear:#a7b8df}
+/* Minimal launcher marks: no borders, outlines, or decorative rings. */
+:root{--ico-disc:#292d31;--ico-label:#c6a36c;--ico-grid:#d8d2c5;--ico-gear:#aaa99e}
+body[data-theme="light"]{--ico-disc:#527f76;--ico-label:#b76f4f;--ico-grid:#527f76;--ico-gear:#857764}
+body[data-theme="dark"]{--ico-disc:#171b1e;--ico-label:#c1a36c;--ico-grid:#aab4b0;--ico-gear:#aab4b0}
+body[data-theme="aurora"]{--ico-disc:#17213a;--ico-label:#75c5c5;--ico-grid:#9d8cdd;--ico-gear:#a7b8df}
 .mo-card .mo-symbol{width:44px;height:44px;display:grid;place-items:center;position:relative;flex:none}
-.mo-vinyl-mark{border-radius:50%;background:repeating-radial-gradient(circle,var(--ico-line) 0 1px,var(--ico-disc) 1.5px 3px);border:1px solid var(--ico-line);box-shadow:0 2px 4px #0003}
-.mo-vinyl-mark:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--ico-line) 55%,transparent);border-radius:50%}
-.mo-vinyl-mark:after{content:none}
-.mo-vinyl-mark i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ico-label);border:2px solid color-mix(in srgb,var(--ico-label) 55%,white);box-shadow:0 0 0 1px var(--ico-disc)}
-.mo-grid-mark{border:2px solid var(--ico-line);border-radius:3px;background-color:var(--ico-grid);background-image:linear-gradient(to right,var(--ico-line) 1px,transparent 1px),linear-gradient(to bottom,var(--ico-line) 1px,transparent 1px);background-size:33.333% 33.333%;box-shadow:0 2px 4px #0002}
+.mo-vinyl-mark{width:42px;height:42px;border-radius:50%;background:var(--ico-disc);display:grid;place-items:center}
+.mo-vinyl-mark:before,.mo-vinyl-mark:after{content:none}
+.mo-vinyl-mark i{display:block;width:15px;height:15px;border-radius:50%;background:var(--ico-label);border:0;box-shadow:none}
+.mo-grid-mark{width:42px;height:42px;border:0;border-radius:0;background-color:transparent;background-image:linear-gradient(to right,var(--ico-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--ico-grid) 1px,transparent 1px);background-size:33.333% 33.333%;box-shadow:none}
 .mo-grid-mark:before{content:none}
-.mo-grid-mark i{position:absolute;left:6px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--ico-token);border:1px solid white;box-shadow:0 1px 2px #0008}
+.mo-grid-mark i{display:none}
 .mo-gear-mark svg{width:42px;height:42px;overflow:visible}
-.mo-gear-mark svg path{fill:var(--ico-gear);stroke:var(--ico-line);stroke-width:1.1}
-.mo-gear-mark svg circle{fill:var(--felt);stroke:var(--ico-line);stroke-width:2}
+.mo-gear-mark svg path{fill:var(--ico-gear);stroke:none}
+.mo-gear-mark svg circle{fill:var(--felt);stroke:none}
 
 </style>
 </head>
@@ -325,7 +324,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.28">v3.28</div>
+<div id="moVersion" aria-label="Mind Opera version 3.29">v3.28</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
