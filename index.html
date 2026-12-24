@@ -465,7 +465,7 @@ const ACTIONS = [
   ['tool:sphere', 'Sphere'], ['tool:square', 'Square'], ['tool:rect', 'Rectangle overlay'], ['tool:stairs', 'Draw staircase'],
   ['rotateToken', 'Rotate the selected long token 90°'], ['floorUp', 'Go up a floor'], ['floorDown', 'Go down a floor'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['zoomFit', 'Reset zoom'],
   ['addToken', 'Add token'], ['removeToken', 'Remove selected token (Backspace also works)'], ['tokenSize', 'Cycle new token size (square 1 to 4)'],
-  ['undo', 'Undo'], ['clearOverlays', 'Clear overlays'], ['keep', 'Keep earlier overlays on or off'],
+  ['undo', 'Undo'], ['redo', 'Redo'], ['clearOverlays', 'Clear overlays'], ['keep', 'Keep earlier overlays on or off'],
   ['clearMap', 'Clear paint'], ['save', 'Save setup (download as HTML)'], ['shortcuts', 'Open this shortcuts list'],
   ['grid:cols+', 'Add a column'], ['grid:cols-', 'Remove a column'], ['grid:rows+', 'Add a row'], ['grid:rows-', 'Remove a row'],
   ['vis:background', 'Show or hide background layer'], ['vis:paint', 'Show or hide paint layer'],
@@ -476,7 +476,7 @@ const ACTIONS = [
 const DEFAULT_KEYS = {
   'tool:select': 'V', 'tool:paint': 'B', presetNext: ']', presetPrev: '[', newPreset: 'N', editPreset: 'Shift+E',
   'tool:erase': 'E', 'tool:ruler': 'R', 'tool:walk': 'M', 'tool:cone': 'C', 'tool:line': 'L', 'tool:sphere': 'O', 'tool:square': 'Q', 'tool:rect': 'X', 'tool:stairs': 'T', rotateToken: 'Shift+R', floorUp: 'PageUp', floorDown: 'PageDown', zoomIn: '=', zoomOut: '-', zoomFit: '0',
-  addToken: 'A', removeToken: 'Delete', tokenSize: 'S', undo: 'Ctrl+Z', clearOverlays: 'Escape', keep: 'K', clearMap: 'Ctrl+Shift+X',
+  addToken: 'A', removeToken: 'Delete', tokenSize: 'S', undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z', clearOverlays: 'Escape', keep: 'K', clearMap: 'Ctrl+Shift+X',
   save: 'Ctrl+S', shortcuts: 'Shift+?',
   'grid:cols+': 'Shift+ArrowRight', 'grid:cols-': 'Shift+ArrowLeft', 'grid:rows+': 'Shift+ArrowDown', 'grid:rows-': 'Shift+ArrowUp',
   'vis:background': 'Alt+1', 'vis:paint': 'Alt+2', 'vis:tokens': 'Alt+3', 'vis:overlays': 'Alt+4',
@@ -498,7 +498,7 @@ let stairA = null, stairB = null, stairTex = '', zoom = 1, pan = null, defTex = 
 let flash = null, flashT = 0;           // staircase outlines shown for a moment when a placement is blocked
 let dirty = false, fileHandle = null;   // unsaved changes? / the file the last save went to
 let layers = { background: { vis: true }, paint: { vis: true, lock: false }, stairs: { vis: true, lock: false }, tokens: { vis: true, lock: false }, overlays: { vis: true, lock: false } };
-let down = false, cur = null, drag = null, undoStack = [];
+let down = false, cur = null, drag = null, undoStack = [], redoStack = [];
 let bindings = {}, capturing = null, editing = null, mt;
 
 // Look up a paint preset by id.
@@ -528,40 +528,33 @@ document.querySelectorAll('[data-fold]').forEach(b => {
 });
 
 /* ===== [S05] undo: paint, presets, tokens, stairs, tray and overlays ===== */
-const snap = () => ({
-  fid: curFloor,
-  terrain: terrain.map(r => r.slice()),
-  presets: presets.map(p => ({ ...p })), tokens: tokens.map(t => ({ ...t })),
-  stored: stored.map(t => ({ ...t })), overlays: overlays.map(o => ({ ...o })),
-  stairs: stairs.map(z => ({ ...z })),
-  ft: floors.filter(f => f.id !== curFloor).map(f => [f.id, f.tokens.map(t => ({ ...t }))]) // tokens of the other floors
-});
-// Remember a state for Ctrl+Z (a snapshot, or a floor add/delete entry). Keeps the last 80.
-function pushUndo(s) { undoStack.push(s || snap()); if (undoStack.length > 80) undoStack.shift(); markDirty(); }
-// Ctrl+Z: restore the last snapshot, or undo adding/deleting a floor.
+// Full-board snapshots make every edit, including floor changes, reversible in both directions.
+const snap = () => JSON.parse(JSON.stringify(mapData()));
+function pushUndo() {
+  undoStack.push(snap());
+  if (undoStack.length > 100) undoStack.shift();
+  redoStack = [];
+  markDirty();
+}
+function restoreHistorySnapshot(data) {
+  const undo = undoStack, redo = redoStack;
+  applyMap(JSON.parse(JSON.stringify(data)));
+  undoStack = undo; redoStack = redo;
+  markDirty();
+}
 function doUndo() {
-  let d = undoStack.pop();
-  while (d && !d.kind && !floorObj(d.fid)) d = undoStack.pop();   // a snapshot of a floor that no longer exists
-  if (!d) return msg('Nothing to undo');
-  const nStairs = stairs.length, wasOn = curFloor;
-  if (d.kind === 'addFloor') return undoAddFloor(d);
-  if (d.kind === 'delFloor') return undoDeleteFloor(d);
-  saveFloor();
-  const sheets = {};
-  floors.forEach(f => f.tokens.forEach(t => { if (t.sheet != null) sheets[t.id] = t.sheet; }));
-  stored.forEach(t => { if (t.sheet != null) sheets[t.id] = t.sheet; });
-  const fix = t => { if (sheets[t.id] != null) t.sheet = sheets[t.id]; };
-  d.tokens.forEach(fix); d.stored.forEach(fix); d.ft.forEach(([, l]) => l.forEach(fix));
-  if (d.fid !== curFloor && floorObj(d.fid)) loadFloor(d.fid);   // undo happens on the floor where the change was made
-  d.ft.forEach(([id, l]) => { const f = floorObj(id); if (f && f.id !== curFloor) f.tokens = l; });
-  terrain = d.terrain; presets = d.presets; tokens = d.tokens; stored = d.stored; overlays = d.overlays; stairs = d.stairs;
-  selected = null;
-  if (!pre(curPreset)) curPreset = presets[0] ? presets[0].id : null;
-  renderPresets(); renderTray(); renderFloors(); drawBase(); renderTokens(); drawOver();
-  const what = [];                                       // say what the undo did, so it is never a surprise
-  if (stairs.length < nStairs) what.push('a staircase was removed'); else if (stairs.length > nStairs) what.push('a staircase came back');
-  if (curFloor !== wasOn) what.push('switched to ' + floorObj(curFloor).name);
-  msg('Undone' + (what.length ? ': ' + what.join(', ') : '') + '.');
+  if (!undoStack.length) return msg('Nothing to undo.');
+  redoStack.push(snap());
+  const previous = undoStack.pop();
+  restoreHistorySnapshot(previous);
+  msg('Undo.');
+}
+function doRedo() {
+  if (!redoStack.length) return msg('Nothing to redo.');
+  undoStack.push(snap());
+  const next = redoStack.pop();
+  restoreHistorySnapshot(next);
+  msg('Redo.');
 }
 
 /* ===== [S06] tools, tabs and paint presets ===== */
@@ -1340,12 +1333,11 @@ function switchFloor(id) {
   if (id === curFloor || !floorObj(id)) return;
   saveFloor(); loadFloor(id); markDirty();
 }
-function addFloor() {   // empty floor of the same size, on top; Ctrl+Z removes it again
-  saveFloor();
+function addFloor() {   // empty floor of the same size, on top
+  pushUndo(); saveFloor();
   const prev = curFloor, id = nextFloorId++;
   let n = floors.length + 1; while (floors.some(f => f.name === 'Floor ' + n)) n++;
   floors.push({ id, name: 'Floor ' + n, terrain: mkTerrain([], false), tokens: [], bg, bgImg: '', bgFit: 'cover', gridOn, gridColor, gridWidth, gridAlpha });   // starts with this floor's colours, no image
-  pushUndo({ kind: 'addFloor', id, prev });
   stairA = prev; stairB = id;
   loadFloor(id); markDirty(); msg('Added ' + floorObj(id).name + '.');
 }
@@ -1353,11 +1345,10 @@ function deleteFloor() {   // asks first; Ctrl+Z brings the floor back with its 
   if (floors.length < 2) return;
   const f = floorObj(curFloor);
   if (!confirm('Delete "' + f.name + '" with all its paint and tokens? Staircases that touch it are removed too. You can undo this.')) return;
-  saveFloor();
+  pushUndo(); saveFloor();
   const i = floors.indexOf(f), removed = stairs.filter(z => z.f1 === f.id || z.f2 === f.id);
   floors.splice(i, 1);
   stairs = stairs.filter(z => !removed.includes(z));
-  pushUndo({ kind: 'delFloor', floor: f, index: i, stairs: removed });
   stairA = stairB = null;
   loadFloor(floors[Math.max(0, i - 1)].id); markDirty();
 }
@@ -1685,8 +1676,8 @@ function saveBindings() { try { localStorage.setItem('gridTableKeys', JSON.strin
 function keyName(e) {
   if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return null;
   let k = e.key;
-  if (/^Key[A-Z]$/.test(e.code)) k = e.code.slice(3);
-  else if (/^Digit\d$/.test(e.code)) k = e.code.slice(5);
+  // Use the character produced by the active keyboard layout, not the physical QWERTY key position.
+  if (k.length === 1 && /[a-z]/i.test(k)) k = k.toUpperCase();
   else if (k === ' ') k = 'Space';
   return (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + k;
 }
@@ -1729,7 +1720,7 @@ document.addEventListener('keydown', e => {
     capturing = null; renderShortcuts(); refreshKeys(); return;
   }
   if (document.body.dataset.view !== 'square' || document.querySelector('dialog[open]')) return;
-  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !/^Ctrl/.test(k) && k !== 'Escape') return;
+  if (e.target.isContentEditable || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const act = Object.keys(bindings).find(a => bindings[a] === k) || (k === 'Shift++' && bindings.zoomIn === '=' ? 'zoomIn' : null);
   if (act) { e.preventDefault(); runAction(act); }
   else if (k === 'Backspace') { e.preventDefault(); removeSelected(); }
@@ -1765,7 +1756,8 @@ function runAction(a) {
     case 'zoomIn': return zoomTo(zoom * 1.25);
     case 'zoomOut': return zoomTo(zoom / 1.25);
     case 'zoomFit': return zoomReset();
-    case 'undo': doUndo(); return markDirty();
+    case 'undo': return doUndo();
+    case 'redo': return doRedo();
     case 'clearOverlays': if (overlays.length) { pushUndo(); overlays = []; drawOver(); updateHits(); } return;
     case 'keep': $('keep').checked = !$('keep').checked; return msg('Keep earlier overlays: ' + ($('keep').checked ? 'on' : 'off'));
     case 'clearMap': pushUndo(); grids(false); drawBase(); return;
