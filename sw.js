@@ -1,5 +1,5 @@
 /* Mind Opera offline cache. Bump VERSION when changing the cache contract. */
-const VERSION='2026-12-25-38';
+const VERSION='2026-12-25-39';
 const SHELL_CACHE='mind-opera-shell-'+VERSION;
 const ASSET_CACHE='mind-opera-assets-'+VERSION;
 const APP_URL=new URL('./index.html',self.registration.scope).href;
