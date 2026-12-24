@@ -128,8 +128,7 @@ dialog.sheet h3{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowr
 /* [C9] Save dialog */
 #savedlg{width:min(520px,94vw)}
 #savedlg .row{display:flex;gap:8px;flex-wrap:wrap}
-/* Square-edged interface; token silhouettes retain their own shapes. */
-button,select,input,.panel,.sheet,dialog,.mo-card,.mo-settings,.mo-back,.mo-brand,.ph,.content{border-radius:0!important}
+/* Interface corners are set by each theme; token silhouettes keep their own shapes. */
 
 /* Audio player */
 #audioView{position:fixed;inset:0;z-index:1200;background:var(--felt);color:var(--ink);display:none;min-height:0}
@@ -185,7 +184,7 @@ body[data-theme="moss"]{--felt:#18251d;--bar:#26382b;--ink:#e7e5d3;--line:#59694
 body[data-theme="briarwood"]{--felt:#241d19;--bar:#382c25;--ink:#eee2ce;--line:#75604b;--btn:#49382d;--on:#c69b62;--pattern:rgba(198,155,98,.10)}
 body[data-theme="aurora"]{--felt:#090d1b;--bar:#171b31;--ink:#eeeaff;--line:#65618f;--btn:#252541;--on:#d8b5ff;--pattern:rgba(190,174,238,.09)}
 body[data-theme="glass"]{--felt:#383936;--bar:rgba(235,232,224,.075);--ink:#f6f4ee;--line:rgba(255,255,255,.42);--btn:rgba(235,232,224,.16);--on:#f2eee3;--pattern:rgba(255,255,255,.16)}
-body[data-theme="tessellated"]{--felt:#20232b;--bar:#2b303b;--ink:#f0edf2;--line:#687080;--btn:#39414e;--on:#d7b6e8;--pattern:rgba(215,182,232,.16)}
+body[data-theme="pomegranate"]{--felt:#321b25;--bar:#492832;--ink:#f0e3d8;--line:#80515a;--btn:#5a3540;--on:#d5ad79;--pattern:rgba(213,173,121,.08)}
 /* Fine monochrome grain, limited to Porcelain and Charcoal. */
 body[data-theme="light"]::after,body[data-theme="dark"]::after{content:"";position:fixed;inset:0;z-index:20000;pointer-events:none;opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 180 180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.82%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27 opacity=%27.28%27/%3E%3C/svg%3E");background-size:180px 180px}
 /* Smooth, uninterrupted material surfaces; individual themes add deliberate non-dot finishes. */
@@ -216,22 +215,9 @@ body[data-theme="glass"] .mo-settings,body[data-theme="glass"] .panel,body[data-
 body[data-theme="glass"] button,body[data-theme="glass"] .filebtn{background-color:rgba(245,243,235,.19)!important;background-image:none!important;border:1px solid rgba(255,255,255,.48);box-shadow:inset 1px 1px 0 rgba(255,255,255,.42),0 2px 7px rgba(0,0,0,.14)}
 body[data-theme="glass"] button:hover{background-color:rgba(255,255,255,.28)!important}
 body[data-theme="glass"] select,body[data-theme="glass"] select option{background:#e7e4dc!important;color:#292a28!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important}
-/* Tessellated: each selection chooses a fresh geometric weave. */
-body[data-theme="tessellated"][data-tessellation="0"] #moShell{background-image:repeating-linear-gradient(45deg,transparent 0 13px,var(--pattern) 14px 15px,transparent 16px 28px),repeating-linear-gradient(-45deg,transparent 0 13px,var(--pattern) 14px 15px,transparent 16px 28px);background-size:28px 28px}
-body[data-theme="tessellated"][data-tessellation="1"] #moShell{background-image:repeating-linear-gradient(0deg,transparent 0 19px,var(--pattern) 20px 21px,transparent 22px 40px),repeating-linear-gradient(60deg,transparent 0 19px,var(--pattern) 20px 21px,transparent 22px 40px),repeating-linear-gradient(120deg,transparent 0 19px,var(--pattern) 20px 21px,transparent 22px 40px);background-size:40px 40px}
-body[data-theme="tessellated"][data-tessellation="2"] #moShell{background-image:repeating-linear-gradient(30deg,transparent 0 24px,var(--pattern) 25px 26px,transparent 27px 50px),repeating-linear-gradient(150deg,transparent 0 24px,var(--pattern) 25px 26px,transparent 27px 50px);background-size:50px 50px}
-body[data-theme="tessellated"][data-tessellation="3"] #moShell{background-image:repeating-linear-gradient(90deg,transparent 0 22px,var(--pattern) 23px 24px,transparent 25px 46px),repeating-linear-gradient(0deg,transparent 0 22px,var(--pattern) 23px 24px,transparent 25px 46px),repeating-linear-gradient(45deg,transparent 0 32px,var(--pattern) 33px 34px,transparent 35px 66px);background-size:46px 46px,46px 46px,66px 66px}
-body[data-theme="tessellated"][data-tessellation="4"] #moShell{background-image:repeating-linear-gradient(22.5deg,transparent 0 16px,var(--pattern) 17px 18px,transparent 19px 34px),repeating-linear-gradient(112.5deg,transparent 0 16px,var(--pattern) 17px 18px,transparent 19px 34px);background-size:34px 34px}
-body[data-theme="tessellated"] .mo-settings,body[data-theme="tessellated"] .panel,body[data-theme="tessellated"] .mo-card{box-shadow:inset 0 0 0 1px rgba(215,182,232,.10),0 7px 18px rgba(0,0,0,.20)}
-/* Oxide: dark iron, weathered copper and restrained ember highlights. */
-body[data-theme="oxide"]{--felt:#292321;--bar:#3a302c;--ink:#f0e5df;--line:#80665b;--btn:#4a3932;--on:#d49a78;--pattern:rgba(212,154,120,.12)}
-body[data-theme="oxide"] #moShell{background-image:radial-gradient(ellipse at 76% 16%,rgba(181,102,69,.13),transparent 42%),linear-gradient(145deg,transparent 0 48%,rgba(235,191,160,.025) 48.2% 48.7%,transparent 49%)}
-body[data-theme="oxide"] .mo-settings,body[data-theme="oxide"] .panel,body[data-theme="oxide"] .mo-card{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04)}
-/* Verdigris: deep patinated bronze, mineral teal and old-gold detailing. */
-body[data-theme="verdigris"]{--felt:#172b2a;--bar:#243b38;--ink:#e7e8d8;--line:#66847b;--btn:#304c47;--on:#c3ae72;--pattern:rgba(195,174,114,.12)}
-body[data-theme="verdigris"] #moShell{background-image:radial-gradient(ellipse at 18% 18%,rgba(89,151,133,.16),transparent 38%),radial-gradient(ellipse at 86% 82%,rgba(185,153,91,.09),transparent 40%),repeating-linear-gradient(118deg,transparent 0 72px,rgba(194,218,196,.025) 73px 74px,transparent 75px 146px)}
-body[data-theme="verdigris"] .mo-settings,body[data-theme="verdigris"] .panel,body[data-theme="verdigris"] .mo-card{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(205,226,207,.055)}
-
+/* Pomegranate Study: oxblood lacquer, muted rosewood and aged brass. */
+body[data-theme="pomegranate"] #moShell{background-image:radial-gradient(ellipse at 18% 20%,rgba(166,83,93,.15),transparent 42%),radial-gradient(ellipse at 84% 78%,rgba(194,151,93,.10),transparent 40%)}
+body[data-theme="pomegranate"] .mo-settings,body[data-theme="pomegranate"] .panel,body[data-theme="pomegranate"] .mo-card{box-shadow:0 9px 24px rgba(0,0,0,.24),inset 0 1px rgba(255,231,211,.06)}
 /* Theme-owned shape language and restrained ambient motion. */
 body[data-theme="light"]{--mo-radius:5px;--mo-radius-small:3px;--mo-motion:220ms}
 body[data-theme="dark"]{--mo-radius:3px;--mo-radius-small:2px;--mo-motion:180ms}
@@ -239,9 +225,7 @@ body[data-theme="moss"]{--mo-radius:11px;--mo-radius-small:7px;--mo-motion:520ms
 body[data-theme="briarwood"]{--mo-radius:2px;--mo-radius-small:1px;--mo-motion:300ms}
 body[data-theme="aurora"]{--mo-radius:15px;--mo-radius-small:9px;--mo-motion:700ms}
 body[data-theme="glass"]{--mo-radius:18px;--mo-radius-small:12px;--mo-motion:420ms}
-body[data-theme="tessellated"]{--mo-radius:0px;--mo-radius-small:0px;--mo-motion:260ms}
-body[data-theme="oxide"]{--mo-radius:6px;--mo-radius-small:2px;--mo-motion:360ms}
-body[data-theme="verdigris"]{--mo-radius:9px;--mo-radius-small:5px;--mo-motion:640ms}
+body[data-theme="pomegranate"]{--mo-radius:8px;--mo-radius-small:4px;--mo-motion:560ms}
 body[data-theme] button,body[data-theme] select,body[data-theme] input,body[data-theme] .filebtn{border-radius:var(--mo-radius-small)}
 body[data-theme] .mo-card,body[data-theme] .mo-settings,body[data-theme] .panel,body[data-theme] .audio-library,body[data-theme] .audio-deck,body[data-theme] .audio-stage,body[data-theme] dialog,body[data-theme] .mo-board-card{border-radius:var(--mo-radius)}
 body[data-theme] .mo-card,body[data-theme] button,body[data-theme] .panel,body[data-theme] .mo-settings{transition:background-color var(--mo-motion) ease,border-color var(--mo-motion) ease,box-shadow var(--mo-motion) ease,border-radius var(--mo-motion) ease,transform var(--mo-motion) ease}
@@ -255,13 +239,25 @@ body[data-theme="briarwood"] .mo-brand{animation:briar-glint 8s ease-in-out infi
 body[data-theme="aurora"] #moShell{background-size:120% 120%,120% 120%;animation:aurora-drift 18s ease-in-out infinite}
 @keyframes glass-sheen{0%,100%{box-shadow:inset 1px 1px 0 rgba(255,255,255,.34),0 5px 16px rgba(0,0,0,.12)}50%{box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),0 7px 20px rgba(0,0,0,.16)}}
 body[data-theme="glass"] .mo-card{animation:glass-sheen 9s ease-in-out infinite}
-@keyframes tess-turn{0%,100%{background-position:0 0}50%{background-position:18px 18px}}
-body[data-theme="tessellated"] #moShell{animation:tess-turn 24s linear infinite}
-@keyframes oxide-glow{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04)}50%{box-shadow:0 10px 25px rgba(0,0,0,.28),inset 0 1px rgba(212,154,120,.12)}}
-body[data-theme="oxide"] .mo-card{animation:oxide-glow 8s ease-in-out infinite}
-@keyframes verdigris-patina{0%,100%{background-position:0% 0%,100% 100%,0 0}50%{background-position:5% 3%,95% 97%,24px 0}}
-body[data-theme="verdigris"] #moShell{background-size:120% 120%,120% 120%,auto;animation:verdigris-patina 22s ease-in-out infinite}
-
+/* Hover, focus, press and selection feedback. */
+body[data-theme] button,body[data-theme] select,body[data-theme] .mo-card,body[data-theme] .audio-vinyl,body[data-theme] .audio-track{transition:transform var(--mo-motion) ease,background-color var(--mo-motion) ease,border-color var(--mo-motion) ease,box-shadow var(--mo-motion) ease}
+body[data-theme] button:hover,body[data-theme] .mo-card:hover,body[data-theme] .audio-vinyl:hover,body[data-theme] .audio-track:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.16)}
+body[data-theme] button:active,body[data-theme] .mo-card:active,body[data-theme] .audio-vinyl:active,body[data-theme] .audio-track:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 2px 5px rgba(0,0,0,.16)}
+body[data-theme] button.on,body[data-theme] .audio-vinyl.active,body[data-theme] .audio-track.active{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on),0 0 0 2px color-mix(in srgb,var(--on) 18%,transparent)}
+body[data-theme] select:focus-visible,body[data-theme] input:focus-visible{outline:2px solid var(--on);outline-offset:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--on) 18%,transparent)}
+body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
+@keyframes token-select{0%{transform:scale(.92)}65%{transform:scale(1.07)}100%{transform:scale(1)}}
+/* Wizard's Tower: slow liquid colour pools, falling rain and occasional lightning. */
+body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:aurora-lava 68s ease-in-out infinite alternate}
+body[data-theme="aurora"] #moShell::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.22;background-image:repeating-linear-gradient(102deg,transparent 0 17px,rgba(205,218,255,.20) 18px,transparent 19px 33px);background-size:100% 42px;animation:arcane-rain 1.7s linear infinite}
+body[data-theme="aurora"] #moShell::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 68% 12%,rgba(218,228,255,.42),transparent 48%),linear-gradient(105deg,transparent 30%,rgba(210,222,255,.15) 48%,transparent 65%);animation:arcane-lightning 23s steps(1,end) infinite}
+body[data-theme="aurora"] #moShell>.mo-wrap{position:relative;z-index:1}
+@keyframes aurora-lava{0%{background-position:0% 10%,100% 80%,45% 0%}50%{background-position:70% 65%,20% 25%,80% 75%}100%{background-position:100% 90%,0% 10%,15% 100%}}
+@keyframes arcane-rain{from{background-position:0 0}to{background-position:-18px 42px}}
+@keyframes arcane-lightning{0%,91%,100%{opacity:0}92%{opacity:.8}93%{opacity:.12}94%{opacity:.55}95%{opacity:0}97%{opacity:.35}98%{opacity:0}}
+/* Pomegranate Study's ambient colour pools drift very slowly. */
+body[data-theme="pomegranate"] #moShell{background-size:160% 160%,160% 160%;animation:pomegranate-drift 54s ease-in-out infinite alternate}
+@keyframes pomegranate-drift{from{background-position:0% 10%,100% 90%}to{background-position:100% 90%,0% 10%}}
 @media(prefers-reduced-motion:reduce){body[data-theme] *,body[data-theme] *::before,body[data-theme] *::after{animation:none!important;transition:none!important}}
 body[data-view="settings"] #moShell{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain}
 body[data-view="settings"] #moSettings{max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 12px 28px}
@@ -292,7 +288,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="glass">Glass</option><option value="tessellated">Tessellated</option><option value="oxide">Oxide</option><option value="verdigris">Verdigris</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="glass">Glass</option><option value="pomegranate">Pomegranate Study</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -353,9 +349,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','moss','briarwood','aurora','glass','tessellated','oxide','verdigris'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss','briarwood','aurora','glass','pomegranate'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',glass:'#383936',tessellated:'#20232b',oxide:'#292321',verdigris:'#172b2a'};
+  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',glass:'#383936',pomegranate:'#321b25'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
@@ -369,7 +365,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   $('settingAudioFade').value=String(prefs.audioFade??3);
  }
  function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
- if(prefs.theme==='tessellated')document.body.dataset.tessellation=String(Math.floor(Math.random()*5));apply();show('home');
+ apply();show('home');
  $('openSquare').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
  $('boardsBack').onclick=()=>show('home');
  $('boardResume').onclick=()=>window.MindOperaBoards?.resume();
@@ -385,7 +381,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  $('settingAudioVolume').oninput=e=>{prefs.audioVolume=Number(e.target.value);$('settingAudioVolumeValue').textContent=e.target.value+'%';save();window.MindOperaAudio?.setVolume(prefs.audioVolume)};
  $('settingAudioFade').onchange=e=>{prefs.audioFade=Number(e.target.value);save()};
  window.MindOperaSettings={get:()=>({...prefs}),save};
- $('moTheme').onchange=e=>{prefs.theme=e.target.value;if(prefs.theme==='tessellated'){let next=Math.floor(Math.random()*5);const current=Number(document.body.dataset.tessellation||'-1');if(next===current)next=(next+1+Math.floor(Math.random()*4))%5;document.body.dataset.tessellation=String(next)}apply();save()};
+ $('moTheme').onchange=e=>{prefs.theme=e.target.value;apply();save()};
  $('moText').onchange=e=>{prefs.text=e.target.value;apply();save()};
  $('moTokenColor').onchange=e=>{prefs.tokenColor=e.target.value;save()};
 })();
