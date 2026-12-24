@@ -81,7 +81,7 @@ canvas{display:block;touch-action:none}
 .thumb{width:42px;height:42px;flex:none;border-radius:50%;background-size:cover;border:2px solid #fff;box-shadow:0 0 0 1px #000;cursor:grab;touch-action:none}
 .ghost{position:fixed;z-index:50;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;background-size:cover;pointer-events:none;opacity:.9}
 .plus{position:absolute;z-index:3;pointer-events:none;border-radius:50%;background:#000;color:#fff;border:1px solid #fff;display:flex;align-items:center;justify-content:center;font:bold 12px/1 sans-serif}
-#hint{padding:5px 12px;background:var(--bar);border-top:1px solid var(--line);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;align-content:flex-start;height:50px;overflow-y:auto;flex:none}   /* fixed height: a long hint must not resize the map */
+#hint{padding:5px 12px;background:var(--bar);border-top:1px solid var(--line);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;align-content:flex-start;height:50px;overflow-y:auto;flex:none}#autosaveStatus{margin-left:auto;opacity:.7;white-space:nowrap}   /* fixed height: a long hint must not resize the map */
 /* [C6] Dialogs and shortcut rows */
 dialog{background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:16px;width:min(440px,92vw)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -180,7 +180,7 @@ body[data-view="audio"] #moShell{display:none!important}
 body[data-view="square"] #moShell{display:none}
 /* Keep Map & Grid visible in square-board mode. */
 #moShell{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--felt);color:var(--ink);font:16px/1.45 "Eczar",Georgia,serif}
-.mo-word{display:inline-block;white-space:nowrap;transform:scale(.85,1.08);transform-origin:left center;margin-right:-.7em}.mo-wrap{width:min(920px,100%)}.mo-brand{display:flex;align-items:center;justify-content:flex-start;gap:18px;width:max-content;max-width:100%;margin:0 auto 24px;padding:10px 24px;background:#000;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:0;text-align:left}.mo-brand span{color:#fff}.mo-logo{width:auto;height:clamp(80px,11vw,120px);flex:none}.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
+.mo-word{display:inline-block;white-space:nowrap;transform:scale(.85,1.08);transform-origin:left center;margin-right:-.7em}.mo-wrap{width:min(920px,100%)}.mo-brand{display:flex;align-items:center;justify-content:flex-start;gap:18px;width:max-content;max-width:100%;margin:0 auto 24px;padding:10px 24px;background:#000;color:#fff;font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:0;text-align:left}.mo-brand span{color:#fff}.mo-logo{width:auto;height:clamp(80px,11vw,120px);flex:none}.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-board-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0}.mo-board-card{background:var(--btn);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}.mo-board-card .two button{flex:1}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
 @media(max-width:850px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
@@ -194,6 +194,17 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
    <button class="mo-card" id="openSettings"><span class="mo-symbol">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
   </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
+ <div class="mo-wrap" id="moBoards" hidden>
+  <button class="mo-back" id="boardsBack">← Back</button>
+  <div class="mo-settings">
+   <h2>Choose a board</h2>
+   <p>Resume your last session, load a saved board preset, or start with a blank board.</p>
+   <div class="two"><button id="boardResume">Resume last session</button><button id="boardNew">New blank board</button></div>
+   <h3>Saved board presets</h3>
+   <div id="boardPresetList" class="mo-board-list"><p class="mo-foot">No saved board presets yet.</p></div>
+   <button id="boardPresetSave">＋ Save current board as a preset</button>
+  </div>
+ </div>
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
@@ -201,6 +212,9 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Token defaults</h3>
    <label>Default border colour<input id="moTokenColor" type="color"></label>
+   <h3>Keyboard shortcuts</h3>
+   <p class="mo-foot">Shortcuts use the characters produced by your active keyboard layout, including Swiss QWERTZ.</p>
+   <button id="openShortcuts">Configure keyboard shortcuts…</button>
    <p class="mo-foot">Choose a surface or colour palette for the interface. Floor backgrounds and grid appearance can be changed independently in the Map &amp; Grid panel while editing a board.</p>
   </div>
  </div>
@@ -256,9 +270,14 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
   $('moTheme').value=prefs.theme;$('moText').value=prefs.text;
   $('moTokenColor').value=prefs.tokenColor;
  }
- function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
+ function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
  apply();show('home');
- $('openSquare').onclick=()=>show('square');
+ $('openSquare').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
+ $('boardsBack').onclick=()=>show('home');
+ $('boardResume').onclick=()=>window.MindOperaBoards?.resume();
+ $('boardNew').onclick=()=>window.MindOperaBoards?.startNew();
+ $('boardPresetSave').onclick=()=>window.MindOperaBoards?.savePreset();
+ $('openShortcuts').onclick=()=>window.MindOperaShortcuts?.open();
  $('openAudio').onclick=()=>{show('audio');window.MindOperaAudio?.open()};
  $('openSettings').onclick=()=>show('settings');
  $('settingsBack').onclick=()=>show('home');
@@ -358,7 +377,7 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
   </div>
 </section>
 <!-- [H4] BOTTOM BAR: tool hint, overlay summary (#status), short messages (#msg) -->
-<div id="hint"><span id="hintText"></span><b id="status"></b><b id="msg"></b></div>
+<div id="hint"><span id="hintText"></span><b id="status"></b><b id="msg"></b><span id="autosaveStatus" aria-live="polite">Autosave ready</span></div>
 
 <!-- [H5] DIALOGS: paint preset, save, character sheet, keyboard shortcuts -->
 <dialog id="pdlg">
@@ -1604,11 +1623,24 @@ const mapData = () => {   // everything that makes up a setup
   saveFloor();
   return { cols, rows, ftSq, presets, nextPid, showBare, floors, curFloor, stairs, texLib, stored };
 };
-// NOTE: pushUndo() calls markDirty() BEFORE the caller changes anything, so the write must be deferred. Don't make it synchronous.
+// Autosave locally; the same snapshot recovers the last session after a reload or crash.
 let saveTimer = 0;
-function autosave() { saveTimer = 0; try { localStorage.setItem('mindopera-square-v1', JSON.stringify(mapData())); } catch (e) {} }
-function markDirty() { dirty = true; if (!saveTimer) saveTimer = setTimeout(autosave, 0); }
+function autosave() {
+  saveTimer = 0;
+  try {
+    localStorage.setItem('mindopera-square-v1', JSON.stringify(mapData()));
+    dirty = false; $('autosaveStatus').textContent = 'Saved locally';
+  } catch (e) {
+    dirty = true; $('autosaveStatus').textContent = 'Autosave failed · browser storage may be full';
+  }
+}
+function markDirty() {
+  dirty = true; $('autosaveStatus').textContent = 'Saving…';
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(autosave, 250);
+}
 addEventListener('pagehide', () => { if (saveTimer) autosave(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) autosave(); });
 function buildFile() {                    // this page's HTML with the current setup embedded
   const data = JSON.stringify(mapData()).replace(/</g, '\\u003c'), i = PAGE_SRC.indexOf('<script>');   // must come BEFORE the main script so it can read it
   return PAGE_SRC.slice(0, i) + '<scr' + 'ipt type="application/json" id="savedSetup">' + data + '<\/scr' + 'ipt>\n' + PAGE_SRC.slice(i);
@@ -1636,11 +1668,7 @@ async function saveSetup(asNew) {         // asNew: pick a new file; otherwise r
   dirty = false; $('savedlg').close(); msg('Downloaded ' + name + '.');
 }
 $('saveReplace').onclick = () => saveSetup(false); $('saveNew').onclick = () => saveSetup(true); $('saveClose').onclick = () => $('savedlg').close();
-addEventListener('beforeunload', e => {   // closing the tab with unsaved changes: the browser asks, and our dialog is waiting if you stay
-  if (!dirty) return;
-  e.preventDefault(); e.returnValue = '';
-  openSaveDialog();
-});
+// The board is autosaved locally; closing the tab does not require an extra HTML export.
 
 function applyMap(d) {    // put a saved setup (from mapData) on the table
   cols = d.cols; rows = d.rows; ftSq = d.ftSq || 5; stored = d.stored || [];
@@ -1766,10 +1794,60 @@ function runAction(a) {
   }
 }
 document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => runAction(b.dataset.act));
+window.MindOperaShortcuts = { open: () => { renderShortcuts(); $('kdlg').showModal(); } };
+
+// Board presets are complete snapshots of the map, floors, tokens and paint.
+function boardPresetRecords() {
+  try { return JSON.parse(localStorage.getItem('mindopera-board-presets-v1') || '[]'); } catch (_) { return []; }
+}
+function renderBoardPresetCards() {
+  const box = $('boardPresetList'), records = boardPresetRecords(); box.innerHTML = '';
+  if (!records.length) { box.innerHTML = '<p class="mo-foot">No saved board presets yet.</p>'; return; }
+  records.forEach(record => {
+    const card = document.createElement('div'); card.className = 'mo-board-card';
+    const name = document.createElement('b'); name.textContent = record.name;
+    const info = document.createElement('small'); info.textContent = record.data.cols + ' × ' + record.data.rows + ' squares · ' + record.data.floors.length + ' floor(s)';
+    const actions = document.createElement('div'); actions.className = 'two';
+    const load = document.createElement('button'); load.textContent = 'Load'; load.onclick = () => {
+      try { applyMap(record.data); markDirty(); document.body.dataset.view = 'square'; $('moShell').style.display = 'none'; }
+      catch (e) { msg('That board preset could not be loaded.'); }
+    };
+    const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.onclick = () => {
+      if (!confirm('Delete board preset “' + record.name + '”?')) return;
+      localStorage.setItem('mindopera-board-presets-v1', JSON.stringify(boardPresetRecords().filter(x => x.id !== record.id)));
+      renderBoardPresetCards();
+    };
+    actions.append(load, remove); card.append(name, info, actions); box.append(card);
+  });
+}
+function saveBoardPreset() {
+  const name = prompt('Name this board preset', 'My board'); if (!name || !name.trim()) return;
+  try {
+    const records = boardPresetRecords();
+    records.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2), name: name.trim().slice(0, 60), data: snap() });
+    localStorage.setItem('mindopera-board-presets-v1', JSON.stringify(records));
+    renderBoardPresetCards(); msg('Board preset saved.');
+  } catch (e) { alert('Could not save this preset. Browser storage may be full.'); }
+}
+function resumeLastSession() {
+  try {
+    const data = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null');
+    if (data) applyMap(data);
+    document.body.dataset.view = 'square'; $('moShell').style.display = 'none';
+  } catch (e) { msg('The last session could not be recovered.'); }
+}
+function startBlankBoard() {
+  const w = 20, h = 14;
+  applyMap({ cols:w, rows:h, ftSq:5, presets:[{id:'p1',name:'Grass',color:'#6aa84f'}], nextPid:2, showBare:true,
+    floors:[{id:1,name:'Floor 1',terrain:Array.from({length:h},()=>Array(w).fill(null)),tokens:[],bg:'#e8e0cc',bgImg:'',bgFit:'cover',gridOn:true,gridColor:'',gridWidth:1,gridAlpha:.28}],
+    curFloor:1, stairs:[], texLib:[], stored:[] });
+  markDirty(); document.body.dataset.view = 'square'; $('moShell').style.display = 'none';
+}
+window.MindOperaBoards = { openPresets: renderBoardPresetCards, savePreset: saveBoardPreset, resume: resumeLastSession, startNew: startBlankBoard };
 
 /* ===== [S19] start-up ===== */
 loadBindings(); grids(false); initFloors(); renderLayers(); renderFloors(); renderTray(); refreshKeys(); setTool('select'); fit();
-if (SAVED) { try { applyMap(SAVED); } catch (e) { msg('The setup saved in this file could not be read.'); } } else { try { const local = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null'); if (local) applyMap(local); } catch (e) {} }
+if (SAVED) { try { applyMap(SAVED); $('autosaveStatus').textContent = 'Loaded saved setup'; } catch (e) { msg('The setup saved in this file could not be read.'); } } else { try { const local = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null'); if (local) { applyMap(local); $('autosaveStatus').textContent = 'Last session recovered'; } } catch (e) { $('autosaveStatus').textContent = 'Could not recover last session'; } }
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){
