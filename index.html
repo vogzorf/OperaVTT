@@ -230,7 +230,7 @@ body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
 body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:none!important}
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:none!important}
 #moRain{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;isolation:isolate!important}
-#moRain::before{content:"";position:absolute;inset:0 0 auto;height:200%;background-image:url("./assets/wizard-rain.svg");background-size:100% 50%;background-repeat:repeat-y;opacity:.46;transform:translate3d(0,-50%,0);will-change:transform;animation:wizard-rain-fall .55s linear infinite}
+#moRain::before{content:"";position:absolute;inset:0 0 auto;height:200%;background-image:url("./assets/wizard-rain-v308.svg");background-size:100% 50%;background-repeat:repeat-y;opacity:.32;transform:translate3d(0,-50%,0);will-change:transform;animation:wizard-rain-fall .55s linear infinite}
 body[data-theme="aurora"] #moRain{display:block!important}
 @keyframes wizard-rain-fall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
 body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
@@ -289,7 +289,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.06">v3.07</div>
+<div id="moVersion" aria-label="Mind Opera version 3.06">v3.08</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
