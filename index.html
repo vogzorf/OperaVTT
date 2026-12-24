@@ -225,7 +225,7 @@ body[data-view="square"] #moShell{display:none}
   100%{transform:translateY(-10px) rotate(0)}
 }
 @media(prefers-reduced-motion:reduce){.mo-brand:hover .mo-logo{animation:none;transform:none}}
-.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-board-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0}.mo-board-card{background:var(--btn);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}.mo-board-card .two button{flex:1}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
+.mo-brand .mo-light{font-weight:400}.mo-sub{text-align:center;color:var(--ink);opacity:.78;margin:0 0 30px}.mo-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1100px;margin:0 auto}.mo-card{min-height:190px;text-align:left;padding:22px;border:1px solid var(--line);background:var(--bar);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}.mo-card:hover{border-color:var(--on)}.mo-card b{font-size:21px}.mo-card small{color:var(--ink);opacity:.72}.mo-symbol{font-size:38px;line-height:1}.mo-settings{max-width:540px;margin:auto;padding:24px;background:var(--bar);color:var(--ink);border:1px solid var(--line)}.mo-settings h2{margin-top:0}.mo-settings label{display:flex;justify-content:space-between;align-items:center;margin:18px 0;gap:16px}.mo-settings select,.mo-settings input{min-width:160px;padding:8px;border-radius:0;border:1px solid var(--line);background:var(--btn);color:var(--ink)}.mo-settings input[type=checkbox]{min-width:0;width:20px;height:20px}.mo-settings input[type=range]{min-width:160px;padding:0}.mo-settings input[type=color]{min-width:54px;width:54px;padding:2px}.mo-board-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0}.mo-board-card{background:var(--btn);border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}.mo-board-card .two button{flex:1}.mo-back{display:block;margin:0 0 20px;padding:9px 15px}.mo-foot{text-align:center;color:var(--ink);opacity:.72;font-size:12px;margin-top:22px}
 
 /* Mind Opera palettes: restrained materials, clear surfaces and procedural geometry. */
 body[data-theme="light"]{--felt:#e9e6df;--bar:#f7f5ef;--ink:#343431;--line:#c9c5ba;--btn:#e4e0d7;--on:#657d82;--pattern:rgba(78,76,67,.10)}
@@ -297,6 +297,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <button class="mo-card" id="openSquare"><span class="mo-symbol" aria-hidden="true">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openAudio"><span class="mo-symbol" aria-hidden="true">♫</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
    <button class="mo-card" id="openSettings"><span class="mo-symbol" aria-hidden="true">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
+   <button class="mo-card" id="openTrays"><span class="mo-symbol" aria-hidden="true">▤</span><b>Trays</b><small>Organise reusable collections of tokens for your grids.</small></button>
   </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
  <div class="mo-wrap" id="moBoards" hidden>
@@ -332,7 +333,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.44">v3.44</div>
+<div id="moVersion" aria-label="Mind Opera version 3.45">v3.45</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -388,7 +389,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   $('settingAudioShuffle').checked=prefs.audioShuffle!==false;$('settingAudioLoop').checked=prefs.audioLoop!==false;
   $('settingAudioFade').value=String(prefs.audioFade??3);
  }
- function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
+ function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moTrays').hidden=view!=='trays';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
  apply();show('home');
  $('openSquare').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
  $('boardsBack').onclick=()=>show('home');
@@ -494,7 +495,8 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 <section class="panel hbar" id="tray">
   <button class="fold" data-fold="bottom"></button><span class="pt" id="trayTitle">Token tray</span>
   <div class="content">
-    <label>New token size
+    <label>Active tray <select id="traySelect" title="Choose the token tray for this grid"></select></label>
+   <label>New token size
       <select id="tw" title="Width in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select>
       ×
       <select id="th" title="Height in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select>
@@ -632,6 +634,7 @@ const DEFAULT_KEYS = {
 /* ===== [S02] state ===== */
 let cols = 20, rows = 14, cell = 40, ftSq = 5;
 let terrain = [], tokens = [], stored = [], overlays = [];
+let trayLibrary = [], activeTrayId = null;
 let presets = [{ id: 'p1', name: 'Grass', color: '#6aa84f' }], nextPid = 2, curPreset = 'p1';
 let tool = 'select', selected = null, nextId = 1, marquee = null;
 let bg = '#e8e0cc', gridOn = true;
@@ -684,6 +687,7 @@ function pushUndo(before) {
 function restoreHistorySnapshot(data) {
   const undo = undoStack, redo = redoStack;
   applyMap(JSON.parse(JSON.stringify(data)));
+  persistActiveTray();
   undoStack = undo; redoStack = redo;
   markDirty();
 }
@@ -1263,7 +1267,7 @@ function renderTokens() {
       if (!wasMoved) return;
       if (dragMembers.length===1&&inRect(e,$('tray'))) {
         const t=dragMembers[0].token;pushUndo(before);
-        const st={...t};delete st.col;delete st.row;stored.push(st);removeTok(t.id);
+        const st={...t};delete st.col;delete st.row;stored.push(st);persistActiveTray();removeTok(t.id);
         selectedIds.delete(t.id);selected=selectedIds.size?[...selectedIds].at(-1):null;
         renderTokens();renderTray();return;
       }
@@ -1312,9 +1316,91 @@ function renderTokens() {
   updateHits();
 }
 // Draw the token tray at the bottom and handle dragging tokens out of it.
+function saveTrayLibrary() {
+  try { localStorage.setItem('mindopera-trays-v1', JSON.stringify({ activeId: activeTrayId, trays: trayLibrary })); }
+  catch (_) { msg('Tray library could not be saved. Browser storage may be full.'); }
+}
+function persistActiveTray() {
+  const active = trayLibrary.find(t => t.id === activeTrayId);
+  if (!active) return;
+  active.tokens = JSON.parse(JSON.stringify(stored));
+  saveTrayLibrary();
+}
+function loadActiveTray() {
+  const active = trayLibrary.find(t => t.id === activeTrayId);
+  if (!active) return;
+  stored = JSON.parse(JSON.stringify(active.tokens || []));
+  renderTray();
+}
+function syncTraySelect() {
+  const select = $('traySelect'); if (!select) return;
+  const signature = trayLibrary.map(t => t.id + ':' + t.name).join('|');
+  if (select.dataset.signature !== signature) {
+    select.innerHTML = '';
+    trayLibrary.forEach(t => { const option = document.createElement('option'); option.value = t.id; option.textContent = t.name; select.appendChild(option); });
+    select.dataset.signature = signature;
+  }
+  select.value = activeTrayId || '';
+}
+function switchTray(id) {
+  if (!trayLibrary.some(t => t.id === id) || id === activeTrayId) return;
+  persistActiveTray(); activeTrayId = id; loadActiveTray(); saveTrayLibrary(); markDirty();
+  msg('Using tray: ' + trayLibrary.find(t => t.id === id).name);
+}
+function initTrayLibrary() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('mindopera-trays-v1') || 'null'); } catch (_) {}
+  if (saved && Array.isArray(saved.trays) && saved.trays.length) {
+    trayLibrary = saved.trays.filter(t => t && typeof t.id === 'string' && typeof t.name === 'string').map(t => ({...t, tokens:Array.isArray(t.tokens)?t.tokens:[]}));
+    activeTrayId = trayLibrary.some(t => t.id === saved.activeId) ? saved.activeId : trayLibrary[0]?.id;
+  } else {
+    const id = 'tray-' + Date.now();
+    trayLibrary = [{id, name:'Main tray', tokens:JSON.parse(JSON.stringify(stored))}]; activeTrayId = id; saveTrayLibrary();
+  }
+  loadActiveTray(); syncTraySelect();
+  const select = $('traySelect'); if (select) select.onchange = () => switchTray(select.value);
+}
+function renderTrayLibraryCards() {
+  const box = $('trayLibraryList'); if (!box) return;
+  box.innerHTML = '';
+  trayLibrary.forEach(tray => {
+    const card = document.createElement('div'); card.className = 'mo-board-card';
+    const name = document.createElement('b'); name.textContent = tray.name + (tray.id === activeTrayId ? ' · Active' : '');
+    const info = document.createElement('small'); info.textContent = (tray.tokens || []).length + ' stored token(s)';
+    const actions = document.createElement('div'); actions.className = 'two';
+    const use = document.createElement('button'); use.textContent = 'Use in grid'; use.onclick = () => {
+      switchTray(tray.id); document.body.dataset.view='boards';
+      $('moHome').hidden=true; $('moBoards').hidden=false; $('moTrays').hidden=true; $('moSettings').hidden=true;
+      window.MindOperaBoards?.openPresets();
+    };
+    const rename = document.createElement('button'); rename.textContent = 'Rename'; rename.onclick = () => {
+      const value = prompt('Rename this tray', tray.name); if (!value || !value.trim()) return;
+      tray.name = value.trim().slice(0,60); saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
+    };
+    const duplicate = document.createElement('button'); duplicate.textContent = 'Duplicate'; duplicate.onclick = () => {
+      const copy = JSON.parse(JSON.stringify(tray)); copy.id = 'tray-' + Date.now() + '-' + Math.random().toString(36).slice(2); copy.name = tray.name + ' copy';
+      trayLibrary.push(copy); saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
+    };
+    const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.disabled = trayLibrary.length <= 1; remove.title = trayLibrary.length <= 1 ? 'Keep at least one tray' : 'Delete this tray'; remove.onclick = () => {
+      if (trayLibrary.length <= 1 || !confirm('Delete tray "' + tray.name + '"?')) return;
+      trayLibrary = trayLibrary.filter(t => t.id !== tray.id);
+      if (activeTrayId === tray.id) { activeTrayId = trayLibrary[0].id; loadActiveTray(); }
+      saveTrayLibrary(); renderTrayLibraryCards(); renderTray(); markDirty();
+    };
+    actions.append(use, rename, duplicate, remove); card.append(name, info, actions); box.appendChild(card);
+  });
+}
+function createTray() {
+  const name = prompt('Name this tray', 'New tray'); if (!name || !name.trim()) return;
+  trayLibrary.push({id:'tray-' + Date.now() + '-' + Math.random().toString(36).slice(2), name:name.trim().slice(0,60), tokens:[]});
+  saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
+}
+window.MindOperaTrays = {render:renderTrayLibraryCards, create:createTray};
 function renderTray() {
   const box = $('trayItems'); box.innerHTML = '';
-  $('trayTitle').textContent = 'Token tray' + (stored.length ? ' (' + stored.length + ')' : '');
+  syncTraySelect();
+  const activeTray = trayLibrary.find(t => t.id === activeTrayId);
+  $('trayTitle').textContent = (activeTray?.name || 'Token tray') + (stored.length ? ' (' + stored.length + ')' : '');
   stored.forEach(t => {
     const d = document.createElement('div'); d.className = 'thumb';
     const tk = 42 / Math.max(t.w, t.h);
@@ -1334,7 +1420,7 @@ function renderTray() {
         if (inRect(ev, cv)) {
           const b = cv.getBoundingClientRect(), x = (ev.clientX - b.left) / cell, y = (ev.clientY - b.top) / cell;
           pushUndo(); stored = stored.filter(z => z !== t);
-          tokens.push({ ...t, col: clamp(Math.round(x - t.w / 2), 0, cols - t.w), row: clamp(Math.round(y - t.h / 2), 0, rows - t.h) });
+          tokens.push({ ...t, id: nextId++, col: clamp(Math.round(x - t.w / 2), 0, cols - t.w), row: clamp(Math.round(y - t.h / 2), 0, rows - t.h) });
           select(t.id); renderTokens();
         }
         renderTray(); markDirty();
@@ -2044,7 +2130,7 @@ function renderBoardPresetCards() {
     const info = document.createElement('small'); info.textContent = record.data.cols + ' × ' + record.data.rows + ' squares · ' + record.data.floors.length + ' floor(s)';
     const actions = document.createElement('div'); actions.className = 'two';
     const load = document.createElement('button'); load.textContent = 'Load'; load.onclick = () => {
-      try { applyMap(record.data); markDirty(); $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square'; }
+      try { applyMap(record.data); loadActiveTray(); markDirty(); $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square'; }
       catch (e) { msg('That board preset could not be loaded.'); }
     };
     const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.onclick = () => {
@@ -2083,6 +2169,7 @@ window.MindOperaBoards = { openPresets: renderBoardPresetCards, savePreset: save
 /* ===== [S19] start-up ===== */
 loadBindings(); grids(false); initFloors(); renderLayers(); renderFloors(); renderTray(); refreshKeys(); setTool('select'); fit();
 if (SAVED) { try { applyMap(SAVED); $('autosaveStatus').textContent = 'Loaded saved setup'; } catch (e) { msg('The setup saved in this file could not be read.'); } } else if (window.MindOperaSettings?.get().recovery!==false) { try { const local = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null'); if (local) { applyMap(local); $('autosaveStatus').textContent = 'Last session recovered'; } } catch (e) { $('autosaveStatus').textContent = 'Could not recover last session'; } }
+initTrayLibrary();
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol==='https:'){
