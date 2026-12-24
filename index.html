@@ -411,7 +411,7 @@ body[data-theme="moss"] #moShell{background:radial-gradient(ellipse at center,#3
 
 <div id="ctx" role="menu" hidden></div>
 
-<!-- Save dialog: opens from "Save setup", Ctrl+S, or when you try to close the tab with unsaved changes -->
+<!-- Save dialog -->
 <dialog id="savedlg">
   <h3>Save your setup</h3>
   <p>This saves the whole table (all floors, tokens, sheets and staircases) as one HTML file. Open that file later to carry on where you stopped.</p>
@@ -1177,8 +1177,7 @@ function freeSpot(w, h) {
 }
 const radiusOf = t => t.w === t.h ? '50%' : '9999px';   // round tokens, pill-shaped long tokens
 
-/* A token standing on a staircase belongs to both floors the staircase joins. On either floor it is shown and can be
-   picked up; dropping it anywhere makes it part of the floor you are viewing. */
+/* Staircase-linked tokens are shared across both connected floors. */
 function sharedTokens() {
   const out = [], seen = new Set(tokens.map(t => t.id));
   stairs.forEach(z => {
