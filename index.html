@@ -190,12 +190,15 @@ body[data-theme="celestial"]{--felt:#101d1b;--bar:#20352e;--ink:#f0e8cf;--line:#
 body[data-theme="astral"]{--felt:#101b1b;--bar:#1d3432;--ink:#e6f3ed;--line:#5d8980;--btn:#294b45;--on:#b9e2c4;--pattern:rgba(185,226,196,.09)}
 body[data-theme="glass"]{--felt:#383936;--bar:rgba(235,232,224,.075);--ink:#f6f4ee;--line:rgba(255,255,255,.42);--btn:rgba(235,232,224,.16);--on:#f2eee3;--pattern:rgba(255,255,255,.16)}
 body[data-theme="tessellated"]{--felt:#20232b;--bar:#2b303b;--ink:#f0edf2;--line:#687080;--btn:#39414e;--on:#d7b6e8;--pattern:rgba(215,182,232,.16)}
+/* Fine monochrome grain, limited to Porcelain and Charcoal. */
+body[data-theme="light"]::after,body[data-theme="dark"]::after{content:"";position:fixed;inset:0;z-index:20000;pointer-events:none;opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 180 180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.82%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27 opacity=%27.28%27/%3E%3C/svg%3E");background-size:180px 180px}
 /* Smooth, uninterrupted material surfaces; individual themes add deliberate non-dot finishes. */
 body[data-theme] #moShell{background-color:var(--felt);background-image:none}
 body[data-theme] .panel,body[data-theme] .mo-settings,body[data-theme] .audio-library,body[data-theme] dialog,body[data-theme] .mo-card,body[data-theme] .mo-board-card{background-color:var(--bar);background-image:none;border-color:var(--line);color:var(--ink)}
 body[data-theme] button,body[data-theme] select{background-color:var(--btn);background-image:none;color:var(--ink);border-color:var(--line)}
 body[data-theme] button:hover{background-color:var(--bar);background-image:none;border-color:var(--on)}
-body[data-theme] .mo-brand{background-color:var(--bar);background-image:none;border:1px solid var(--line);box-shadow:0 5px 16px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.12)}
+body[data-theme] .mo-brand{background-color:#171b1e!important;background-image:none!important;color:#fff!important;border:1px solid #55595b;box-shadow:0 5px 16px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.12)}
+body[data-theme] .mo-brand span,body[data-theme] .mo-brand .mo-word,body[data-theme] .mo-brand .mo-word span{color:#fff!important}
 body[data-theme] #hint,body[data-theme] .audio-deck{background-color:var(--bar);background-image:none;border-color:var(--line)}
 body[data-theme] .audio-stage{background-color:var(--felt);background-image:none}
 body[data-theme] .filebtn{background-color:var(--btn);background-image:none;border-color:var(--line)}
@@ -205,7 +208,7 @@ body[data-theme="light"] #moShell{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4
 body[data-theme="light"] .mo-settings,body[data-theme="light"] .panel{box-shadow:0 5px 16px rgba(66,59,45,.08),inset 0 1px rgba(255,255,255,.8)}
 body[data-theme="light"] .mo-card{box-shadow:0 2px 5px rgba(66,59,45,.07),inset 0 1px rgba(255,255,255,.85)}
 /* Charcoal: matte carbon, subtle graphite striation and crisp edges. */
-body[data-theme="dark"] #moShell{background-image:repeating-linear-gradient(0deg,transparent 0 7px,rgba(255,255,255,.018) 7px 8px)}
+body[data-theme="dark"] #moShell{background-image:none}
 body[data-theme="dark"] .mo-settings,body[data-theme="dark"] .panel{box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)}
 /* Wizard's Tower: one deliberate pool of arcane light, with fine lightning-like etched lines. */
 body[data-theme="aurora"] #moShell{background-image:radial-gradient(ellipse at 78% 12%,rgba(151,119,205,.20),transparent 34%),radial-gradient(ellipse at 12% 88%,rgba(67,145,166,.13),transparent 38%)}
@@ -224,6 +227,10 @@ body[data-theme="tessellated"] .mo-settings,body[data-theme="tessellated"] .pane
 body[data-theme="slate"]{--felt:#252d35;--bar:#323d47;--ink:#e8edf0;--line:#64727d;--btn:#414e59;--on:#b7cbd8;--pattern:rgba(183,203,216,.12)}
 body[data-theme="slate"] #moShell{background-image:linear-gradient(132deg,transparent 0 38%,rgba(183,203,216,.035) 38.2% 38.8%,transparent 39% 66%,rgba(0,0,0,.045) 66.2% 66.8%,transparent 67%)}
 body[data-theme="slate"] .mo-settings,body[data-theme="slate"] .panel,body[data-theme="slate"] .mo-card{box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.045)}
+/* Oxide: dark iron, weathered copper and restrained ember highlights. */
+body[data-theme="oxide"]{--felt:#292321;--bar:#3a302c;--ink:#f0e5df;--line:#80665b;--btn:#4a3932;--on:#d49a78;--pattern:rgba(212,154,120,.12)}
+body[data-theme="oxide"] #moShell{background-image:radial-gradient(ellipse at 76% 16%,rgba(181,102,69,.13),transparent 42%),linear-gradient(145deg,transparent 0 48%,rgba(235,191,160,.025) 48.2% 48.7%,transparent 49%)}
+body[data-theme="oxide"] .mo-settings,body[data-theme="oxide"] .panel,body[data-theme="oxide"] .mo-card{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04)}
 body[data-view="settings"] #moShell{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain}
 body[data-view="settings"] #moSettings{max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 12px 28px}
 body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
@@ -253,7 +260,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="white">White</option><option value="black">Black</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="celestial">Celestial Archive</option><option value="astral">Astral Greenhouse</option><option value="glass">Glass</option><option value="tessellated">Tessellated</option><option value="slate">Slate</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="white">White</option><option value="black">Black</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="celestial">Celestial Archive</option><option value="astral">Astral Greenhouse</option><option value="glass">Glass</option><option value="tessellated">Tessellated</option><option value="slate">Slate</option><option value="oxide">Oxide</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -314,9 +321,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','white','black','moss','briarwood','aurora','celestial','astral','glass','tessellated','slate'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','white','black','moss','briarwood','aurora','celestial','astral','glass','tessellated','slate','oxide'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9e6df',dark:'#202224',white:'#ffffff',black:'#000000',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',celestial:'#101d1b',astral:'#101b1b',glass:'#383936',tessellated:'#20232b',slate:'#252d35'};
+  const themeColors={light:'#e9e6df',dark:'#202224',white:'#ffffff',black:'#000000',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',celestial:'#101d1b',astral:'#101b1b',glass:'#383936',tessellated:'#20232b',slate:'#252d35',oxide:'#292321'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
