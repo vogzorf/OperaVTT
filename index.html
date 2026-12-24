@@ -209,19 +209,19 @@ body[data-theme="aurora"] #moShell{background-image:radial-gradient(ellipse at 7
 body[data-theme="aurora"] #table{background-image:radial-gradient(ellipse at 50% 50%,rgba(142,117,204,.13),transparent 65%)}
 body[data-theme="aurora"] .mo-settings,body[data-theme="aurora"] .panel{box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px rgba(218,205,255,.08)}
 /* Fast, compositor-friendly interaction feedback across all themes. */
-body[data-theme="light"]{--mo-radius:5px;--mo-radius-small:3px;--mo-motion:110ms}
-body[data-theme="dark"]{--mo-radius:3px;--mo-radius-small:2px;--mo-motion:110ms}
-body[data-theme="aurora"]{--mo-radius:15px;--mo-radius-small:9px;--mo-motion:110ms}
+body[data-theme="light"]{--mo-radius:5px;--mo-radius-small:3px;--mo-motion:220ms}
+body[data-theme="dark"]{--mo-radius:3px;--mo-radius-small:2px;--mo-motion:180ms}
+body[data-theme="aurora"]{--mo-radius:15px;--mo-radius-small:9px;--mo-motion:700ms}
 body[data-theme] button,body[data-theme] select,body[data-theme] input,body[data-theme] .filebtn{border-radius:var(--mo-radius-small)}
 body[data-theme] .mo-card,body[data-theme] .mo-settings,body[data-theme] .panel,body[data-theme] .audio-library,body[data-theme] .audio-deck,body[data-theme] .audio-stage,body[data-theme] dialog,body[data-theme] .mo-board-card{border-radius:var(--mo-radius)}
 /* Only interactive surfaces animate; static panels never transition. */
 body[data-theme] button,body[data-theme] select,body[data-theme] .mo-card,body[data-theme] .audio-vinyl,body[data-theme] .audio-track{transition:transform var(--mo-motion) ease,opacity var(--mo-motion) ease}
-body[data-theme] button:hover,body[data-theme] .mo-card:hover,body[data-theme] .audio-vinyl:hover,body[data-theme] .audio-track:hover{transform:translateY(-1px)}
-body[data-theme] button:active,body[data-theme] .mo-card:active,body[data-theme] .audio-vinyl:active,body[data-theme] .audio-track:active{transform:translateY(1px) scale(.995)}
-body[data-theme] button.on,body[data-theme] .audio-vinyl.active,body[data-theme] .audio-track.active{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on)}
-body[data-theme] select:focus-visible,body[data-theme] input:focus-visible{outline:2px solid var(--on);outline-offset:2px}
-body[data-theme] .tok.sel{animation:token-select 180ms ease-out}
-@keyframes token-select{0%{transform:scale(.97)}70%{transform:scale(1.025)}100%{transform:scale(1)}}
+body[data-theme] button:hover,body[data-theme] .mo-card:hover,body[data-theme] .audio-vinyl:hover,body[data-theme] .audio-track:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.16)}
+body[data-theme] button:active,body[data-theme] .mo-card:active,body[data-theme] .audio-vinyl:active,body[data-theme] .audio-track:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 2px 5px rgba(0,0,0,.16)}
+body[data-theme] button.on,body[data-theme] .audio-vinyl.active,body[data-theme] .audio-track.active{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on),0 0 0 2px color-mix(in srgb,var(--on) 18%,transparent)}
+body[data-theme] select:focus-visible,body[data-theme] input:focus-visible{outline:2px solid var(--on);outline-offset:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--on) 18%,transparent)}
+body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
+@keyframes token-select{0%{transform:scale(.92)}65%{transform:scale(1.07)}100%{transform:scale(1)}}
 /* Wizard's Tower: static storm atmosphere, fine parallel rain and distant lightning. */
 body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:none!important}
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:none!important}
@@ -285,7 +285,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.11">v3.11</div>
+<div id="moVersion" aria-label="Mind Opera version 3.12">v3.12</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
