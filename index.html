@@ -229,7 +229,7 @@ body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
 /* Wizard's Tower: drifting stormlight, natural wind-driven rain and distant lightning. */
 body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:aurora-lava 68s ease-in-out infinite alternate}
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:aurora-lava 68s ease-in-out infinite alternate}
-#moRain{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important}
+#moRain{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important;background-image:repeating-linear-gradient(108deg,transparent 0 17px,rgba(235,245,255,.88) 18px,rgba(235,245,255,.88) 19px,transparent 20px 34px),repeating-linear-gradient(103deg,transparent 0 41px,rgba(195,220,255,.62) 42px,rgba(195,220,255,.62) 44px,transparent 45px 67px)!important;background-size:100% 260px,100% 340px!important;background-position:0 0,0 0!important;mix-blend-mode:screen!important}
 body[data-theme="aurora"] #moRain{display:block!important}
 body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
 body[data-theme="aurora"].storm-flash::after{animation:storm-flash 1.15s ease-out both}
@@ -2149,7 +2149,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  const canvas=document.getElementById('moRain'),ctx=canvas?.getContext('2d');
  if(!canvas||!ctx)return;
  const reduced={matches:false,addEventListener:()=>{}};
- let width=0,height=0,dpr=1,drops=[],raf=0,last=0,wind=0,targetWind=0,gustAt=0,active=false,bolt=null,lightningTimer=0;
+ let width=0,height=0,dpr=1,drops=[],raf=0,last=0,wind=0,targetWind=0,gustAt=0,active=false,bolt=null,lightningTimer=0,rainOffset=0;
  const rand=(a,b)=>a+Math.random()*(b-a);
  function resize(){
   dpr=Math.min(devicePixelRatio||1,1.6);width=innerWidth;height=innerHeight;
@@ -2186,6 +2186,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   const dt=Math.min(.04,(now-last)/1000||.016);last=now;
   if(now>gustAt){targetWind=rand(-1.05,1.05);gustAt=now+rand(2600,6800)}
   wind+=(targetWind-wind)*Math.min(1,dt*.42);
+  rainOffset=(rainOffset+dt*920)%340;canvas.style.backgroundPosition=`0 ${rainOffset}px,0 ${rainOffset*1.28}px`;
   ctx.clearRect(0,0,width,height);ctx.lineCap='round';
   for(const d of drops){
    d.y+=d.speed*dt;d.x+=(wind+d.drift)*d.speed*.52*dt;
@@ -2199,8 +2200,8 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   drawBolt(now);
   raf=requestAnimationFrame(frame);
  }
- function start(){if(active)return;active=true;last=performance.now();gustAt=last+rand(900,2400);scheduleLightning();raf=requestAnimationFrame(frame)}
- function stop(){active=false;cancelAnimationFrame(raf);clearTimeout(lightningTimer);bolt=null;document.body.classList.remove('storm-flash');ctx.clearRect(0,0,width,height)}
+ function start(){if(active)return;active=true;canvas.style.display='block';last=performance.now();gustAt=last+rand(900,2400);scheduleLightning();raf=requestAnimationFrame(frame)}
+ function stop(){active=false;cancelAnimationFrame(raf);clearTimeout(lightningTimer);bolt=null;document.body.classList.remove('storm-flash');ctx.clearRect(0,0,width,height);canvas.style.backgroundPosition='0 0,0 0'}
  const observer=new MutationObserver(()=>{if(document.body.dataset.theme==='aurora')start();else stop()});
  observer.observe(document.body,{attributes:true,attributeFilter:['data-theme']});
  // Rain remains enabled even when the operating system requests reduced motion.
