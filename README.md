@@ -1,33 +1,31 @@
-# MindOpera — DM-only campaign console
+# Mind Opera
 
-A no-build, single-DM campaign tracker for theatre-of-the-mind play. It is not a player-facing VTT: there are no player accounts, shared maps, token movement, or multiplayer features.
+Mind Opera is a private, DM-only tabletop board built around a **square grid**. It is a static web app hosted on GitHub Pages; there are no player accounts, shared/player-facing maps, multiplayer features or hex mode.
 
-## Publish to GitHub Pages
+## What it does
 
-1. Download and unzip the release ZIP.
-2. Open the unzipped `OperaVTT-release` folder. Upload the files **inside that folder** to the root of `vogzorf/OperaVTT` on the `main` branch. Include `index.html`, `CNAME`, and `.nojekyll` (and `README.md` if you want the instructions in the repo).
-3. Commit the changes to `main`.
-4. In GitHub, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Set the branch to **main** and the folder to **/(root)**, then click **Save**.
-6. Wait a few minutes, then visit `https://opera.slungus.net`.
-7. If GitHub Pages offers it, enable **Enforce HTTPS** in Settings → Pages.
+- Build and paint square-grid maps, with a background image and adjustable grid.
+- Add, move, resize and rotate image tokens; keep unused tokens in the tray.
+- Work across multiple floors and connect them with staircases.
+- Draw rulers, movement rulers, cones, lines, spheres, squares and rectangles.
+- Choose Light, Dark, Moss or Harbour appearance themes.
+- Use the in-app tutorial and keyboard shortcuts.
 
-If GitHub rejects the upload or the repository is not visible, check that you are signed into the GitHub account that owns `vogzorf/OperaVTT` and that you have permission to push to it.
+## Saving and privacy
 
-## First use
+The current board is saved in the browser's local storage on the device and browser being used. It is not uploaded to GitHub and does not sync to another device. **Save setup** downloads a self-contained HTML copy containing the current board data. Keep that file as your portable backup.
 
-1. Open the site and step through **Tutorial**.
-2. On **Dashboard**, rename the campaign and add each player character.
-3. Add the current scene, encounter status, player-known facts, DM reminders, and secrets.
-4. During a fight, open **Encounter**, add NPCs/enemies, and fill in HP, AC, initiative, conditions, and abstract range.
-5. During a naval scene, open **Ships**, add vessels, and track hull HP, crew, AP, wind, range, and your action log.
-6. Use **Campaign notes** for session logs, NPC/faction motives, clues, and resources.
-7. Click **Export backup** after each session and keep the downloaded JSON somewhere safe.
+The site does not need an account or a backend. After the first successful online visit, its service worker caches the app shell and assets as they are used, so the board can also open offline in the same browser.
 
-## Important storage note
+## Theme assets
 
-Campaign data is stored in the browser's local storage on the device you use. GitHub Pages hosts the app files; it does not store or sync your campaign data. Export a JSON backup regularly, especially before clearing browser data or changing devices. Import backup restores a previous export.
+- The Harbour folder contains the supplied wood textures. Harbour uses the lightweight staggered-oak texture as its backdrop; the larger source textures remain in the folder and are not downloaded at startup.
+- The Moss folder is reserved for the Mossy Cave tileset. The current repository does not yet contain that pack, so the Moss theme's animation layers are intentionally not configured.
 
-## Scope and rules note
+## Publish
 
-This version is deliberately DM-only and theatre-of-the-mind. It tracks information; it does not display a battle map to players. Ship AP values and action resolution are manually controlled by the DM. Use your Limithron rules reference for exact action costs, checks, movement, damage, and special effects. The tool does not reproduce or replace the rules book.
+GitHub Pages should publish the main branch from the repository root (/(root)). The custom domain is configured by CNAME; the site is:
+
+https://opera.slungus.net
+
+The app is deliberately a DM-only square-grid/token workspace, not a player-facing virtual tabletop.
