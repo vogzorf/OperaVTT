@@ -153,7 +153,11 @@ body[data-view="square"] #moShell{display:none}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
 body[data-theme="moss"]{--felt:#d0d9ca;--bar:#e9efe5;--ink:#243326;--line:#a5b39d;--btn:#f5f8f2;--on:#55704f;background-color:#d0d9ca}
-body[data-theme="harbour"]{--felt:#c2d0d4;--bar:#e5edef;--ink:#20343b;--line:#9aafb5;--btn:#f3f8f9;--on:#3d7482;background-color:#c2d0d4}
+body[data-theme="harbour"]{--felt:#4b3325;--bar:rgba(48,29,18,.78);--ink:#f2e3ca;--line:rgba(222,181,135,.48);--btn:rgba(91,58,35,.76);--on:#e0b879;background-color:#4b3325;color:#f2e3ca}
+body[data-theme="harbour"] #moShell{background:transparent}
+body[data-theme="harbour"] .panel,body[data-theme="harbour"] dialog,body[data-theme="harbour"] .ly,body[data-theme="harbour"] .mo-card,body[data-theme="harbour"] .mo-settings,body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] #hint,body[data-theme="harbour"] .filebtn,body[data-theme="harbour"] #ctx{background-color:rgba(48,29,18,.78);color:#f2e3ca}
+body[data-theme="harbour"] button,body[data-theme="harbour"] select,body[data-theme="harbour"] input,body[data-theme="harbour"] textarea{background-color:rgba(91,58,35,.82);color:#f2e3ca;border-color:rgba(222,181,135,.48)}
+body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,body[data-theme="harbour"] .mo-sub,body[data-theme="harbour"] .mo-foot,body[data-theme="harbour"] .mo-card small{color:#f2e3ca}
 @media(max-width:700px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
 </style>
 <div id="moShell">
@@ -209,7 +213,12 @@ body[data-theme="harbour"]{--felt:#c2d0d4;--bar:#e5edef;--ink:#20343b;--line:#9a
  const manifest={
   moss:{layers:[]},
   harbour:{layers:[
-   {type:'image',src:'./assets/harbour/weathered_planks_diff_4k.jpg',x:0,y:0,width:1,height:1,fit:'cover',opacity:1}
+   {type:'image',src:'./assets/harbour/1K-wood_plank_14_Dif.jpg',opacity:.88,tileScale:.30},
+   {type:'image',src:'./assets/harbour/weathered_planks_diff_4k.jpg',opacity:.42,tileScale:.18},
+   {type:'image',src:'./assets/harbour/Planks001_2K-JPG_Color.jpg',opacity:.22,tileScale:.24},
+   {type:'image',src:'./assets/harbour/staggered%20oak%20architextures.jpg',opacity:.16,tileScale:.55},
+   {type:'image',src:'./assets/harbour/moss_wood_diff_4k.jpg',opacity:.44,tileScale:.16,wet:true},
+   {type:'image',src:'./assets/harbour/Wood064_2K-PNG_Color.png',opacity:.26,tileScale:.20,wet:true}
   ]}
  };
  const host=document.createElement('div');
@@ -236,41 +245,37 @@ body[data-theme="harbour"]{--felt:#c2d0d4;--bar:#e5edef;--ink:#20343b;--line:#9a
  function mediaHeight(img){return img&&(img.videoHeight||img.naturalHeight||img.height)||0;}
  function layerIsAnimated(layer){return layer.type==='video'||layer.type==='sheet'||layer.type==='sequence'||layer.animated===true;}
  function layerFps(layer){return Math.max(1,Math.min(60,Number(layer.fps)||(layer.type==='video'?24:12)));}
+ function paintWood(target,w,h,scaleFactor=1){
+   const ready=active.filter(layer=>layer.media&&layer.type==='image');
+   target.save();target.fillStyle='#4b3325';target.fillRect(0,0,w,h);
+   function paintTile(context,layer,alpha){
+    const pattern=context.createPattern(layer.media,'repeat');if(!pattern)return;
+    const scale=(Number(layer.tileScale)||.25)*scaleFactor;
+    if(pattern.setTransform&&typeof DOMMatrix!=='undefined')pattern.setTransform(new DOMMatrix([scale,0,0,scale,0,0]));
+    context.save();context.globalAlpha=alpha??Number(layer.opacity??1);context.fillStyle=pattern;context.fillRect(0,0,w,h);context.restore();
+   }
+   ready.filter(layer=>!layer.wet).forEach(layer=>paintTile(target,layer));
+   const wet=ready.filter(layer=>layer.wet);
+   if(wet.length){
+    const temp=document.createElement('canvas');temp.width=Math.max(1,Math.ceil(w));temp.height=Math.max(1,Math.ceil(h));
+    const wetCtx=temp.getContext('2d');
+    if(wetCtx){
+     wet.forEach(layer=>paintTile(wetCtx,layer));
+     wetCtx.globalCompositeOperation='destination-in';
+     const fade=wetCtx.createLinearGradient(0,h*.38,0,h);
+     fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(.24,'rgba(0,0,0,.10)');fade.addColorStop(.58,'rgba(0,0,0,.76)');fade.addColorStop(1,'rgba(0,0,0,1)');
+     wetCtx.fillStyle=fade;wetCtx.fillRect(0,0,w,h);target.drawImage(temp,0,0,w,h);
+    }
+   }
+   const patina=target.createLinearGradient(0,h*.34,0,h);
+   patina.addColorStop(0,'rgba(28,15,8,0)');patina.addColorStop(.55,'rgba(22,11,5,.10)');patina.addColorStop(1,'rgba(14,7,3,.34)');
+   target.fillStyle=patina;target.fillRect(0,0,w,h);target.restore();
+  }
  function draw(now){
   if(!ctx)return;
   ctx.clearRect(0,0,canvas.width,canvas.height);
   const elapsed=Math.max(0,now-startedAt),w=canvas.width,h=canvas.height;
-  if(document.body.dataset.theme==='harbour'&&active[0]?.media){
-   const img=active[0].media;
-   const waterY=Math.round(h*.62),postW=Math.min(w*.72,900*dpr),postX=(w-postW)/2;
-   ctx.fillStyle='#263f43';ctx.fillRect(0,0,w,h);
-   ctx.save();
-   ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=34*dpr;ctx.shadowOffsetX=12*dpr;
-   ctx.fillStyle='#49372a';ctx.fillRect(postX,0,postW,h);
-   ctx.restore();
-   ctx.save();ctx.beginPath();ctx.rect(postX,0,postW,h);ctx.clip();
-   drawFit(img,{fit:'cover'},postX,0,postW,h,0,0,mediaWidth(img),mediaHeight(img));
-   ctx.fillStyle='rgba(30,20,13,.30)';ctx.fillRect(postX,0,postW,h);
-   const bevel=Math.max(12*dpr,postW*.025);
-   ctx.fillStyle='rgba(12,9,7,.38)';ctx.fillRect(postX,0,bevel,h);ctx.fillRect(postX+postW-bevel,0,bevel,h);
-   ctx.fillStyle='rgba(255,224,177,.10)';ctx.fillRect(postX+bevel,0,3*dpr,h);
-   ctx.restore();
-   ctx.fillStyle='rgba(17,48,53,.86)';ctx.fillRect(0,waterY,w,h-waterY);
-   ctx.fillStyle='rgba(7,25,29,.28)';ctx.fillRect(postX,waterY,postW,h-waterY);
-   ctx.strokeStyle='rgba(177,211,202,.28)';ctx.lineWidth=1.4*dpr;
-   for(let i=0;i<9;i++){
-    const y=waterY+(i*19+8)*dpr;
-    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
-   }
-   ctx.strokeStyle='rgba(205,226,216,.18)';ctx.lineWidth=2*dpr;
-   for(let i=0;i<7;i++){
-    const y=waterY+(i*27+3)*dpr,span=(w*.08)+(i%3)*w*.04;
-    const x=(i*173*dpr)%(Math.max(1,w-span));
-    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+span*.5,y-3*dpr,x+span,y);ctx.stroke();
-   }
-   ctx.fillStyle='rgba(5,18,21,.22)';ctx.fillRect(0,waterY-5*dpr,w,10*dpr);
-   return;
-  }
+  if(document.body.dataset.theme==='harbour'&&active.length){paintWood(ctx,w,h,dpr);return;}
   for(const layer of active){
    let img=layer.media,sx=0,sy=0,sw=mediaWidth(img),sh=mediaHeight(img);
    if(layer.type==='sequence'){
@@ -385,7 +390,7 @@ body[data-theme="harbour"]{--felt:#c2d0d4;--bar:#e5edef;--ink:#20343b;--line:#9a
  function refreshMotion(){if(!active.length)return;if(reduced.matches)pauseVideos(active);else resumeVideos(active);startedAt=performance.now();resize();}
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();pauseVideos(active);}else refreshMotion();});
  if(reduced.addEventListener)reduced.addEventListener('change',refreshMotion);
- window.MindOperaThemePlayer={setTheme};
+ window.MindOperaThemePlayer={setTheme,paintBoard:(target,w,h)=>paintWood(target,w,h,1)};
 })();
 </script>
 <script>
@@ -957,7 +962,7 @@ function drawBase() {
   sizeBoardCanvas(cv,ctx,W,H);
   ctx.clearRect(0,0,W,H);
   if (layers.background.vis) {
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    if(document.body.dataset.theme==='harbour'&&!bgEl&&window.MindOperaThemePlayer?.paintBoard) window.MindOperaThemePlayer.paintBoard(ctx,W,H); else {ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);}
     if (bgEl) {
       const iw = bgEl.naturalWidth, ih = bgEl.naturalHeight;
       if (bgFit === 'stretch') ctx.drawImage(bgEl, 0, 0, W, H);
