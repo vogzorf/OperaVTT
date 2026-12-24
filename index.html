@@ -242,8 +242,8 @@ body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
 /* Wizard's Tower: static storm atmosphere, fine parallel rain and distant lightning. */
 body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:none!important}
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:none!important}
-#moRain{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;isolation:isolate!important}
-#moRain::before{content:"";position:absolute;inset:0 -28px auto;height:200%;background-image:url("./assets/wizard-rain-v310.svg");background-size:100% 50%;background-repeat:repeat-y;opacity:.48;transform:translate3d(0,-50%,0);backface-visibility:hidden;will-change:transform;animation:wizard-rain-fall .55s linear infinite}
+#moRain{display:none;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;isolation:isolate!important}
+#moRain::before{content:"";position:absolute;inset:0;height:200%;background-image:url("./assets/wizard-rain-v310.svg");background-size:100% 50%;background-repeat:repeat-y;opacity:.48;transform:translate3d(0,-50%,0);backface-visibility:hidden;will-change:transform;animation:wizard-rain-fall .55s linear infinite}
 body[data-theme="aurora"] #moRain{display:block!important} body[data-view="audio"] #moRain,body[data-view="square"] #moRain{display:none!important}
 @keyframes wizard-rain-fall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
 body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
@@ -302,7 +302,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.17">v3.17</div>
+<div id="moVersion" aria-label="Mind Opera version 3.18">v3.18</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2153,14 +2153,16 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   const echoFeedback=ac.createGain();echoFeedback.gain.value=.40;
   echoSend.connect(echoDelay);echoDelay.connect(echoTone);echoTone.connect(echoLevel);echoLevel.connect(ac.destination);
   echoDelay.connect(echoFeedback);echoFeedback.connect(echoDelay);
-  const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(4.8,true);
-  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(340,now);low.frequency.exponentialRampToValueAtTime(48,now+4.5);
-  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(1.15,now+.18);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+4.6);
-  rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(ac.destination);rumbleGain.connect(echoSend);rumble.start(now);rumble.stop(now+4.7);
-  const crack=ac.createBufferSource();crack.buffer=noiseBuffer(.28,false);
-  const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=1100;
-  const crackGain=ac.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.48,now+.014);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.26);
-  crack.connect(high);high.connect(crackGain);crackGain.connect(ac.destination);crackGain.connect(echoSend);crack.start(now);crack.stop(now+.28);
+  // A broad, low thunder body replaces the old high-passed noise transient
+  // that sounded like a stick striking a hi-hat.
+  const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(5.2,true);
+  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(260,now);low.frequency.exponentialRampToValueAtTime(42,now+5);
+  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(2.25,now+.42);rumbleGain.gain.setValueAtTime(1.8,now+1.05);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+5.05);
+  rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(ac.destination);rumbleGain.connect(echoSend);rumble.start(now);rumble.stop(now+5.2);
+  const bodyNoise=ac.createBufferSource();bodyNoise.buffer=noiseBuffer(3.4,true);
+  const bodyTone=ac.createBiquadFilter();bodyTone.type='bandpass';bodyTone.frequency.setValueAtTime(185,now+.08);bodyTone.frequency.exponentialRampToValueAtTime(75,now+3.2);bodyTone.Q.value=.72;
+  const bodyGain=ac.createGain();bodyGain.gain.setValueAtTime(.0001,now);bodyGain.gain.exponentialRampToValueAtTime(1.15,now+.34);bodyGain.gain.setValueAtTime(.78,now+1.0);bodyGain.gain.exponentialRampToValueAtTime(.0001,now+3.3);
+  bodyNoise.connect(bodyTone);bodyTone.connect(bodyGain);bodyGain.connect(ac.destination);bodyGain.connect(echoSend);bodyNoise.start(now+.04);bodyNoise.stop(now+3.45);
  }
  window.addEventListener('pointerdown',syncAmbient,{capture:true});
  window.addEventListener('keydown',syncAmbient,{capture:true});
