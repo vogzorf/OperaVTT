@@ -317,7 +317,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.23">v3.23</div>
+<div id="moVersion" aria-label="Mind Opera version 3.24">v3.24</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -2228,25 +2228,41 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    if(!switchContext||switchContext.state==='closed')switchContext=new AC();
    const ctx=switchContext;
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-   const now=ctx.currentTime;
-   const makeClick=(at,level,duration)=>{
+   const now=ctx.currentTime,random=(a,b)=>a+Math.random()*(b-a);
+   // A physical toggle has a firm contact, a little housing resonance,
+   // then a lighter spring/contact settling sound. Vary each strike subtly.
+   const makeNoise=(at,level,duration,frequency,q,lowpass)=>{
     const length=Math.max(1,Math.floor(ctx.sampleRate*duration));
     const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
-    for(let i=0;i<length;i++){const t=i/length;data[i]=(Math.random()*2-1)*Math.pow(1-t,5)}
+    for(let i=0;i<length;i++){
+     const t=i/length;
+     data[i]=(Math.random()*2-1)*Math.pow(1-t,random(3.8,5.8));
+    }
     const src=ctx.createBufferSource();src.buffer=buffer;
-    const band=ctx.createBiquadFilter();band.type='bandpass';band.frequency.value=780;band.Q.value=.62;
-    const gain=ctx.createGain();gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level,at+.002);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-    src.connect(band);band.connect(gain);gain.connect(ctx.destination);src.start(at);src.stop(at+duration);
+    const band=ctx.createBiquadFilter();band.type='bandpass';band.frequency.value=frequency;band.Q.value=q;
+    const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=lowpass;
+    const env=ctx.createGain();
+    env.gain.setValueAtTime(.0001,at);
+    env.gain.exponentialRampToValueAtTime(level,at+random(.0015,.0035));
+    env.gain.exponentialRampToValueAtTime(.0001,at+duration);
+    src.connect(band);band.connect(low);low.connect(env);env.connect(ctx.destination);
+    src.start(at);src.stop(at+duration);
    };
-   // Two short, slightly different contacts give it a tactile toggle feel,
-   // with the energy kept in the body of the click rather than a bright tick.
-   makeClick(now,.68,.045);
-   makeClick(now+.055,.48,.065);
+   const first=now+random(0,.009),settle=first+random(.038,.068);
+   makeNoise(first,random(.38,.53),random(.032,.048),random(620,940),random(.65,1.05),random(2200,3100));
+   makeNoise(first+random(.009,.018),random(.16,.24),random(.045,.067),random(260,410),random(.55,.9),random(900,1350));
+   makeNoise(settle,random(.20,.32),random(.035,.055),random(760,1180),random(.7,1.2),random(2600,3600));
+   // Short, low housing thunk; pitch and decay shift slightly each time.
    const osc=ctx.createOscillator(),tone=ctx.createBiquadFilter(),env=ctx.createGain();
-   osc.type='triangle';osc.frequency.setValueAtTime(310,now);osc.frequency.exponentialRampToValueAtTime(175,now+.055);
-   tone.type='lowpass';tone.frequency.value=950;
-   env.gain.setValueAtTime(.0001,now);env.gain.exponentialRampToValueAtTime(.22,now+.003);env.gain.exponentialRampToValueAtTime(.0001,now+.075);
-   osc.connect(tone);tone.connect(env);env.connect(ctx.destination);osc.start(now);osc.stop(now+.08);
+   const base=random(118,158),thunkAt=first+random(.004,.012),thunkLength=random(.075,.105);
+   osc.type='triangle';osc.frequency.setValueAtTime(base,thunkAt);
+   osc.frequency.exponentialRampToValueAtTime(base*random(.55,.72),thunkAt+thunkLength);
+   tone.type='lowpass';tone.frequency.value=random(380,560);
+   env.gain.setValueAtTime(.0001,thunkAt);
+   env.gain.exponentialRampToValueAtTime(random(.12,.19),thunkAt+.004);
+   env.gain.exponentialRampToValueAtTime(.0001,thunkAt+thunkLength);
+   osc.connect(tone);tone.connect(env);env.connect(ctx.destination);
+   osc.start(thunkAt);osc.stop(thunkAt+thunkLength+.005);
   }catch(_){}
  }
  const logo=document.querySelector('.mo-brand');
@@ -2256,7 +2272,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
    body.style.setProperty('--storm-x',rand(8,92)+'%');
    body.style.setProperty('--storm-y',rand(4,48)+'%');
    body.classList.remove('storm-flash');void body.offsetWidth;body.classList.add('storm-flash');
-   window.MindOperaStormAudio?.playThunder?.();
+   window.setTimeout(()=>window.MindOperaStormAudio?.playThunder?.(),rand(720,1280));
   }else{
    const theme=document.getElementById('moTheme');
    const next=body.dataset.theme==='light'?'dark':'light';
