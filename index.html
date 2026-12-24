@@ -314,7 +314,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.36">v3.36</div>
+<div id="moVersion" aria-label="Mind Opera version 3.37">v3.37</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -450,6 +450,12 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
         <button class="wide" data-act="tool:sphere">Sphere</button>
         <button class="wide" data-act="tool:square">Square</button>
         <button class="wide" data-act="tool:rect">Rectangle</button>
+        <label>Measurement snap
+          <select id="measureSnap" title="Where ruler endpoints snap"><option value="center">Grid centre</option><option value="corner">Grid corner</option><option value="free">Free position</option></select>
+        </label>
+        <label>Distance calculation
+          <select id="measureMode" title="How diagonal distance is counted"><option value="chebyshev">5e diagonal (1 per square)</option><option value="alternating">Alternating diagonal</option><option value="euclidean">Euclidean (exact)</option><option value="manhattan">Manhattan (orthogonal)</option></select>
+        </label>
         <label>Line width (ft) <input id="lineFt" type="number" min="1" value="5"></label>
         <label>Overlay colour <input id="ocol" type="color" value="#e0562b"></label>
         <label><input id="keep" type="checkbox"> Keep earlier overlays</label>
@@ -572,8 +578,8 @@ const PANELS = { top: ['top', '▲', '▼'], left: ['left', '◀', '▶'], right
 const HINTS = {
   select: 'Scroll the wheel to zoom. Drag empty map to pan when zoomed in. Click a token to select it and drag to move it. Press Delete or Backspace to remove it. Drag a token onto the tray at the bottom to store it. Right-click a token for more options.',
   erase: 'Drag a rectangle to erase the paint inside it. Tokens are not touched.',
-  ruler: 'Drag between grid corners to measure the exact straight-line distance.',
-  walk: 'Drag from one square to another. Shows the movement needed, where a diagonal step costs the same as a straight one.',
+  ruler: 'Drag between snapped grid centres, corners or any point. Choose how diagonal distance is calculated.',
+  walk: 'Drag from one square to another. Uses the selected diagonal distance rule and snap setting.',
   cone: 'Drag outward from the middle of a square. The cone ends as wide as it is long. Red-ringed tokens are inside it.',
   line: 'Drag outward from the middle of a square. Set the width in feet in the Overlays tab. Red-ringed tokens are inside it.',
   sphere: 'Drag outward from a grid corner to set the radius. A 10 ft radius is a 20 ft by 20 ft square. Red-ringed tokens are inside it.',
@@ -830,18 +836,36 @@ function applyLayers() {
 /* ===== [S08] overlay geometry ===== */
 const isRuler = o => o.type === 'ruler' || o.type === 'walk';
 // Begin a new overlay at the pointer.
+function measurementPoint(x,y,mode) {
+  if(mode==='center')return [Math.floor(x)+.5,Math.floor(y)+.5];
+  if(mode==='corner')return [Math.round(x),Math.round(y)];
+  return [x,y];
+}
+function distanceInSquares(dx,dy,mode) {
+  const x=Math.abs(dx),y=Math.abs(dy),diagonal=Math.min(x,y),straight=Math.max(x,y)-diagonal;
+  if(mode==='alternating')return straight+Math.ceil(diagonal/2)+2*Math.floor(diagonal/2);
+  if(mode==='manhattan')return x+y;
+  if(mode==='euclidean')return Math.hypot(x,y);
+  return Math.max(x,y);
+}
 function startOverlay(x, y) {
   const o = { type: tool, w: Math.max(1, +$('lineFt').value || 5) / ftSq, len: 1, ang: 0, half: 1.5 };
   const corner = ['ruler', 'sphere', 'rect'].includes(tool);
-  o.ox = corner ? Math.round(x) : Math.floor(x) + .5; o.oy = corner ? Math.round(y) : Math.floor(y) + .5;
+  if(tool==='ruler'||tool==='walk'){
+    o.measureSnap=$('measureSnap').value;o.measureMode=$('measureMode').value;
+    [o.ox,o.oy]=measurementPoint(x,y,o.measureSnap);
+  }else{
+    o.ox = corner ? Math.round(x) : Math.floor(x) + .5;
+    o.oy = corner ? Math.round(y) : Math.floor(y) + .5;
+  }
   o.ex = o.ox; o.ey = o.oy;
   if (tool === 'square') { o.ex = o.ox + o.half; o.ey = o.oy + o.half; }
   return o;
 }
 // Resize the overlay that is being dragged.
 function updateOverlay(o, x, y) {
-  if (o.type === 'ruler' || o.type === 'rect') { o.ex = Math.round(x); o.ey = Math.round(y); return; }
-  if (o.type === 'walk') { o.ex = Math.floor(x) + .5; o.ey = Math.floor(y) + .5; return; }
+  if (o.type === 'ruler' || o.type === 'walk') { [o.ex,o.ey]=measurementPoint(x,y,o.measureSnap||'center'); return; }
+  if (o.type === 'rect') { o.ex = Math.round(x); o.ey = Math.round(y); return; }
   const dx = x - o.ox, dy = y - o.oy, d = Math.hypot(dx, dy);
   if (o.type === 'square') {
     o.len = Math.max(1, Math.round(Math.max(Math.abs(dx), Math.abs(dy)))); o.half = o.len + .5;
@@ -879,8 +903,11 @@ function pathOf(o) {
 // Text label of an overlay (distance, size, ...).
 function labelOf(o) {
   const f = n => Math.round(n * ftSq * 10) / 10;
-  if (o.type === 'ruler') return Number((Math.hypot(o.ex - o.ox, o.ey - o.oy) * ftSq).toFixed(2)) + ' ft';
-  if (o.type === 'walk') { const n = Math.round(Math.max(Math.abs(o.ex - o.ox), Math.abs(o.ey - o.oy))); return n * ftSq + ' ft of movement (' + n + ' squares)'; }
+  if (o.type === 'ruler' || o.type === 'walk') {
+    const n=distanceInSquares(o.ex-o.ox,o.ey-o.oy,o.measureMode||'chebyshev');
+    const value=Number((n*ftSq).toFixed(2));
+    return o.type==='walk'?value+' ft of movement ('+Number(n.toFixed(2))+' squares)':value+' ft';
+  }
   if (o.type === 'cone') return f(o.len) + ' ft cone';
   if (o.type === 'line') return f(o.len) + ' × ' + f(o.w) + ' ft line';
   if (o.type === 'sphere') return f(o.len) + ' ft radius sphere (' + f(2 * o.len) + ' ft across)';
