@@ -169,6 +169,13 @@ body[data-view="audio"] #audioView{display:flex}
 </style>
 <style>
 
+
+/* Emberglass: smoked plum, molten amber and rose-bronze. */
+body[data-theme="emberglass"]{--felt:#30201d;--bar:#422c27;--ink:#f2e3d5;--line:#8a5e4b;--btn:#57382e;--on:#e9a66d;--pattern:rgba(255,204,155,.07)}
+body[data-theme="emberglass"] #moShell{background-image:radial-gradient(ellipse at 18% 18%,rgba(220,119,79,.2),transparent 42%),radial-gradient(ellipse at 84% 78%,rgba(158,86,119,.19),transparent 45%),linear-gradient(140deg,rgba(255,209,161,.035),transparent 55%)}
+body[data-theme="emberglass"] .mo-settings,body[data-theme="emberglass"] .panel,body[data-theme="emberglass"] .audio-library{box-shadow:0 10px 26px rgba(0,0,0,.3),inset 0 1px rgba(255,225,196,.1)}
+body[data-theme="emberglass"] .audio-label{background:linear-gradient(145deg,#f6c58e,#d17e59 50%,#824c56);border-color:#ffdab0;color:#3b211d}
+
 /* Gilded Atelier: oxblood lacquer, antique brass and deep walnut. */
 body[data-theme="atelier"]{--felt:#211b18;--bar:#30251f;--ink:#f1e5d1;--line:#806447;--btn:#453329;--on:#e0b86e;--pattern:rgba(226,190,125,.08)}
 body[data-theme="atelier"] #moShell{background-image:radial-gradient(ellipse at 18% 12%,rgba(178,112,61,.22),transparent 40%),radial-gradient(ellipse at 86% 82%,rgba(128,61,48,.24),transparent 46%),linear-gradient(135deg,rgba(224,184,110,.035),transparent 48%)}
@@ -189,6 +196,17 @@ body[data-theme="atelier"] .mo-grid-mark i{width:12px;height:12px;border:1px sol
 body[data-theme="atelier"] .mo-gear-mark svg{filter:drop-shadow(0 2px 2px #000b) drop-shadow(0 0 1px #f1d6a0)}
 body[data-theme="atelier"] .mo-gear-mark svg path{fill:#b88d54;stroke:#f0d6a2;stroke-width:.8}
 body[data-theme="atelier"] .mo-gear-mark svg circle{fill:#34251b;stroke:#f0d6a2;stroke-width:2.2}
+
+
+/* Wizard's Tower vinyl identity: moonlit violet enamel with arcane teal and silver. */
+body[data-theme="aurora"] .mo-vinyl-mark i{background:radial-gradient(circle at 30% 24%,#f4f0ff 0,#c7b4f4 24%,#7967c6 53%,#344d72 82%,#17283d);border:2px solid #d9d1ff;box-shadow:0 0 0 2px #101729,0 0 7px rgba(153,137,255,.55),inset 0 -2px 3px rgba(12,18,43,.7)}
+body[data-theme="aurora"] .mo-vinyl-mark{border-color:#7383a9;box-shadow:inset 0 0 0 3px #18213a,inset 0 0 0 4px #56618e,0 2px 7px #0008}
+body[data-theme="aurora"] .mo-vinyl-mark:after{border-top-color:#c9d7f5aa;border-right-color:#8ed9e288}
+body[data-theme="aurora"] .audio-label{background:linear-gradient(145deg,#d9d0ff 0%,#9586d9 42%,#416e83 100%);border:1px solid #e4ddff;color:#182139;box-shadow:inset 0 1px 2px #fff9,inset 0 -2px 3px #1c254c55,0 1px 4px #0009}
+body[data-theme="aurora"] .audio-label:after{background:#202746;box-shadow:0 0 0 1px #c9c2ff}
+body[data-theme="aurora"] .audio-record{border-color:#657ca3}
+body[data-theme="aurora"] .audio-record:before{border-color:#8496c0;box-shadow:inset 0 0 0 5px #171d35,inset 0 0 0 6px #6272a2,inset 0 0 0 12px #131a30,inset 0 0 0 13px #455d7d}
+body[data-theme="aurora"] .audio-vinyl.active .audio-record{box-shadow:0 0 0 2px #9f91ec,0 0 13px rgba(124,177,220,.28),inset 0 0 0 2px #101729}
 
 /* Stillwater: blue-grey slate, fogged glass and restrained copper. */
 body[data-theme="stillwater"]{--felt:#18272a;--bar:#26383a;--ink:#e5ece8;--line:#607477;--btn:#34494a;--on:#c49a70;--pattern:rgba(220,235,230,.07);--mo-radius:8px;--mo-radius-small:5px;--mo-motion:180ms}
@@ -339,7 +357,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="aurora">Wizard’s Tower</option><option value="atelier">Gilded Atelier</option><option value="stillwater">Stillwater</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="aurora">Wizard’s Tower</option><option value="atelier">Gilded Atelier</option><option value="stillwater">Stillwater</option><option value="emberglass">Emberglass</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -402,9 +420,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','aurora','atelier','stillwater'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','aurora','atelier','stillwater','emberglass'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9e6df',dark:'#202224',aurora:'#090d1b',atelier:'#211b18',stillwater:'#18272a'};
+  const themeColors={light:'#e9e6df',dark:'#202224',aurora:'#090d1b',atelier:'#211b18',stillwater:'#18272a',emberglass:'#30201d'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
