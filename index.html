@@ -416,7 +416,7 @@ body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#46515
 
 <!-- NOTE: every script must be ABOVE the main script. PAGE_SRC (S00) only captures what is parsed by then. -->
 <script>
-document.getElementById('moSquareBack').addEventListener('click',()=>{document.body.dataset.view='home';document.getElementById('moHome').hidden=false});
+document.getElementById('moSquareBack').addEventListener('click',()=>{document.body.dataset.view='home';document.getElementById('moHome').hidden=false;document.getElementById('moBoards').hidden=true;document.getElementById('moSettings').hidden=true;document.getElementById('moShell').style.display=''});
 </script>
 <script>
 // Tutorial launchers are bound after all three views exist in the document.
@@ -1809,7 +1809,7 @@ function renderBoardPresetCards() {
     const info = document.createElement('small'); info.textContent = record.data.cols + ' × ' + record.data.rows + ' squares · ' + record.data.floors.length + ' floor(s)';
     const actions = document.createElement('div'); actions.className = 'two';
     const load = document.createElement('button'); load.textContent = 'Load'; load.onclick = () => {
-      try { applyMap(record.data); markDirty(); document.body.dataset.view = 'square'; $('moShell').style.display = 'none'; }
+      try { applyMap(record.data); markDirty(); $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square'; }
       catch (e) { msg('That board preset could not be loaded.'); }
     };
     const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.onclick = () => {
@@ -1833,7 +1833,7 @@ function resumeLastSession() {
   try {
     const data = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null');
     if (data) applyMap(data);
-    document.body.dataset.view = 'square'; $('moShell').style.display = 'none';
+    $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square';
   } catch (e) { msg('The last session could not be recovered.'); }
 }
 function startBlankBoard() {
@@ -1841,7 +1841,7 @@ function startBlankBoard() {
   applyMap({ cols:w, rows:h, ftSq:5, presets:[{id:'p1',name:'Grass',color:'#6aa84f'}], nextPid:2, showBare:true,
     floors:[{id:1,name:'Floor 1',terrain:Array.from({length:h},()=>Array(w).fill(null)),tokens:[],bg:'#e8e0cc',bgImg:'',bgFit:'cover',gridOn:true,gridColor:'',gridWidth:1,gridAlpha:.28}],
     curFloor:1, stairs:[], texLib:[], stored:[] });
-  markDirty(); document.body.dataset.view = 'square'; $('moShell').style.display = 'none';
+  markDirty(); $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square';
 }
 window.MindOperaBoards = { openPresets: renderBoardPresetCards, savePreset: saveBoardPreset, resume: resumeLastSession, startNew: startBlankBoard };
 
