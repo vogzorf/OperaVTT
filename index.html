@@ -229,8 +229,8 @@ body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
 /* Wizard's Tower: drifting stormlight, natural wind-driven rain and distant lightning. */
 body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:aurora-lava 68s ease-in-out infinite alternate}
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:aurora-lava 68s ease-in-out infinite alternate}
-#moRain{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:20001;pointer-events:none}
-body[data-theme="aurora"] #moRain{display:block}
+#moRain{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important}
+body[data-theme="aurora"] #moRain{display:block!important}
 body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
 body[data-theme="aurora"].storm-flash::after{animation:storm-flash 1.15s ease-out both}
 @keyframes aurora-lava{0%{background-position:0% 10%,100% 80%,45% 0%}50%{background-position:70% 65%,20% 25%,80% 75%}100%{background-position:100% 90%,0% 10%,15% 100%}}
@@ -2141,15 +2141,15 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
 (()=>{
  const canvas=document.getElementById('moRain'),ctx=canvas?.getContext('2d');
  if(!canvas||!ctx)return;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced={matches:false,addEventListener:()=>{}};
  let width=0,height=0,dpr=1,drops=[],raf=0,last=0,wind=0,targetWind=0,gustAt=0,active=false,bolt=null,lightningTimer=0;
  const rand=(a,b)=>a+Math.random()*(b-a);
  function resize(){
   dpr=Math.min(devicePixelRatio||1,1.6);width=innerWidth;height=innerHeight;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.round(Math.min(3000,Math.max(1000,width*height/850)));
-  drops=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,len:rand(28,58),speed:rand(1350,2250),thick:rand(1.25,2.35),alpha:rand(.66,.96),drift:rand(-.16,.16)}));
+  const count=Math.round(Math.min(4200,Math.max(1800,width*height/600)));
+  drops=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,len:rand(36,72),speed:rand(1500,2450),thick:rand(1.8,3.0),alpha:rand(.88,1),drift:rand(-.16,.16)}));
  }
  function scheduleLightning(){
   clearTimeout(lightningTimer);
@@ -2183,20 +2183,20 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   for(const d of drops){
    d.y+=d.speed*dt;d.x+=(wind+d.drift)*d.speed*.52*dt;
    if(d.y>height+42||d.x<-70||d.x>width+70){
-    d.x=rand(-25,width+25);d.y=rand(-height*.3,-18);d.len=rand(28,60);d.speed=rand(1350,2300);d.thick=rand(1.2,2.4);d.alpha=rand(.64,.98);d.drift=rand(-.17,.17);
+    d.x=rand(-25,width+25);d.y=rand(-height*.3,-18);d.len=rand(36,74);d.speed=rand(1500,2450);d.thick=rand(1.8,3.1);d.alpha=rand(.86,1);d.drift=rand(-.17,.17);
    }
    const dx=(wind+d.drift)*d.len*.52;
-   ctx.strokeStyle='rgba(232,241,255,'+d.alpha+')';ctx.lineWidth=d.thick;ctx.shadowColor='rgba(190,218,255,.55)';ctx.shadowBlur=3;
+   ctx.strokeStyle='rgba(244,249,255,'+d.alpha+')';ctx.lineWidth=d.thick;ctx.shadowColor='rgba(205,226,255,.9)';ctx.shadowBlur=5;
    ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+dx,d.y+d.len);ctx.stroke();ctx.shadowBlur=0;
   }
   drawBolt(now);
   raf=requestAnimationFrame(frame);
  }
- function start(){if(active||reduced.matches)return;active=true;last=performance.now();gustAt=last+rand(900,2400);scheduleLightning();raf=requestAnimationFrame(frame)}
+ function start(){if(active)return;active=true;last=performance.now();gustAt=last+rand(900,2400);scheduleLightning();raf=requestAnimationFrame(frame)}
  function stop(){active=false;cancelAnimationFrame(raf);clearTimeout(lightningTimer);bolt=null;document.body.classList.remove('storm-flash');ctx.clearRect(0,0,width,height)}
  const observer=new MutationObserver(()=>{if(document.body.dataset.theme==='aurora')start();else stop()});
  observer.observe(document.body,{attributes:true,attributeFilter:['data-theme']});
- reduced.addEventListener?.('change',()=>{if(reduced.matches)stop();else if(document.body.dataset.theme==='aurora')start()});
+ // Rain remains enabled even when the operating system requests reduced motion.
  addEventListener('resize',resize,{passive:true});resize();
  if(document.body.dataset.theme==='aurora')start();
 })();
