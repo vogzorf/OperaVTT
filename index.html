@@ -69,7 +69,7 @@ canvas{display:block;touch-action:none}
 #tokens{position:absolute;inset:0;pointer-events:none}
 .tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,0 2px 5px rgba(0,0,0,.5);background-size:cover;user-select:none}
 .tok.sel{box-shadow:0 0 0 2px #ffd34d,0 0 0 3px #000}\n.selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
-.tok.hit{box-shadow:0 0 0 3px #ff3b30,0 0 0 4px #000}
+.tok.hit{box-shadow:0 0 0 3px #ff3b30,0 0 0 4px #000}\n.tok-rotate-handle{position:absolute;z-index:180;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;font:16px/1 sans-serif;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle:active{cursor:grabbing}
 #board.inert .tok,#board.tlock .tok{pointer-events:none}
 /* [C5] Layers panel, tray items, drag ghost, bottom bar */
 .ly{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:7px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
@@ -314,7 +314,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.37">v3.37</div>
+<div id="moVersion" aria-label="Mind Opera version 3.38">v3.38</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1268,6 +1268,27 @@ function renderTokens() {
     });
     d.addEventListener('pointercancel', () => { finish(); renderTokens(); });
     layer.appendChild(d);
+    if(t.id===selected){
+      const handle=document.createElement('button');handle.type='button';handle.className='tok-rotate-handle';handle.textContent='⟳';handle.title='Drag to rotate in 90° steps';
+      Object.assign(handle.style,{left:(t.col*cell+t.w*cell/2-11)+'px',top:(t.row*cell-24)+'px'});
+      let startAngle=0,turns=0,centerX=0,centerY=0;
+      handle.addEventListener('pointerdown',e=>{
+        if(e.button!==0)return;e.preventDefault();e.stopPropagation();
+        const r=board.getBoundingClientRect();centerX=r.left+(t.col+t.w/2)*cell;centerY=r.top+(t.row+t.h/2)*cell;
+        startAngle=Math.atan2(e.clientY-centerY,e.clientX-centerX);turns=0;handle.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener('pointermove',e=>{
+        if(!handle.hasPointerCapture(e.pointerId))return;
+        const a=Math.atan2(e.clientY-centerY,e.clientX-centerX),delta=Math.atan2(Math.sin(a-startAngle),Math.cos(a-startAngle));
+        turns=Math.round(delta/(Math.PI/2));d.style.transform='rotate('+(turns*90)+'deg)';
+      });
+      const finishRotation=e=>{
+        if(!handle.hasPointerCapture(e.pointerId))return;handle.releasePointerCapture(e.pointerId);d.style.transform='';
+        if(turns)rotateToken(t.id,turns);
+      };
+      handle.addEventListener('pointerup',finishRotation);handle.addEventListener('pointercancel',finishRotation);
+      layer.appendChild(handle);
+    }
   });
   Object.values(groups).forEach(g => {
     if (g.length < 5) return;
@@ -1360,29 +1381,43 @@ function adoptTok(t) {                                                   // make
   tokens.push(t);
 }
 
-/* Long tokens (not square) can be turned 90 degrees clockwise: the size swaps and the picture turns with it. */
-function turnImage(src) {
-  return new Promise(res => {
-    const im = new Image();
-    im.onload = () => {
-      const c = document.createElement('canvas'); c.width = im.height; c.height = im.width;
-      const g = c.getContext('2d'); g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(im, 0, 0);
-      res(c.toDataURL('image/png'));
+/* Rotate token artwork in quarter-turns; rectangular tokens swap their grid footprint. */
+function turnImage(src,turns=1) {
+  return new Promise((resolve,reject) => {
+    const im=new Image();im.onerror=reject;
+    im.onload=()=>{
+      const q=((turns%4)+4)%4,swap=q%2===1,c=document.createElement('canvas');
+      c.width=swap?im.height:im.width;c.height=swap?im.width:im.height;
+      const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(q*Math.PI/2);
+      g.drawImage(im,-im.width/2,-im.height/2);resolve(c.toDataURL('image/png'));
     };
-    im.src = src;
+    im.src=src;
   });
 }
-// Turn a long token 90 degrees clockwise around its centre (picture included).
-async function rotateToken(id) {
-  const t = viewTokens().find(z => z.id === id); if (!t) return;
-  if (t.w === t.h) return msg('Only long tokens can be rotated.');
-  const nw = t.h, nh = t.w;
-  if (nw > cols || nh > rows) return msg('The map is too small to turn this token.');
-  pushUndo(); adoptTok(t);
-  t.img = await turnImage(t.img);
-  t.col = clamp(Math.round(t.col + (t.w - nw) / 2), 0, cols - nw);      // turn around its centre
-  t.row = clamp(Math.round(t.row + (t.h - nh) / 2), 0, rows - nh);
-  t.w = nw; t.h = nh; select(t.id); renderTokens(); markDirty();
+async function rotateToken(id,turns=1) {
+  const t=viewTokens().find(z=>z.id===id);if(!t)return;
+  const q=((turns%4)+4)%4;if(!q)return;
+  const nw=q%2?t.h:t.w,nh=q%2?t.w:t.h;
+  if(nw>cols||nh>rows)return msg('The map is too small to turn this token.');
+  const before=snap();pushUndo(before);adoptTok(t);
+  try{t.img=await turnImage(t.img,q);}catch(_){return msg('This token image could not be rotated.');}
+  t.col=clamp(Math.round(t.col+(t.w-nw)/2),0,cols-nw);
+  t.row=clamp(Math.round(t.row+(t.h-nh)/2),0,rows-nh);
+  t.w=nw;t.h=nh;select(t.id);renderTokens();markDirty();
+}
+function duplicateToken(id) {
+  const t=viewTokens().find(z=>z.id===id);if(!t)return;
+  const [freeCol,freeRow]=freeSpot(t.w,t.h);
+  let col=clamp(t.col+1,0,cols-t.w),row=clamp(t.row+1,0,rows-t.h);
+  if(viewTokens().some(z=>col<z.col+z.w&&z.col<col+t.w&&row<z.row+z.h&&z.row<row+t.h)){col=freeCol;row=freeRow;}
+  if(viewTokens().some(z=>col<z.col+z.w&&z.col<col+t.w&&row<z.row+z.h&&z.row<row+t.h))return msg('There is no free space for a duplicate here.');
+  pushUndo();const copy={...t,id:nextId++,col,row};tokens.push(copy);select(copy.id);renderTokens();markDirty();
+}
+function renameToken(id) {
+  const t=viewTokens().find(z=>z.id===id);if(!t)return;
+  const name=prompt('Token name',sheetName(t));
+  if(name===null)return;
+  t.name=name.trim().slice(0,60);renderTokens();markDirty();
 }
 
 /* ===== [S13] right-click menu ===== */
@@ -1779,8 +1814,12 @@ $('stairNone').onclick = () => { stairTex = 'none'; renderFloors(); msg('Stairca
 
 /* right-click menu of a token (also used for tokens standing on a shared staircase) */
 function tokenMenu(t) {
-  const items = [{ label: 'Open character sheet', fn: () => openSheet(t.id) }];
-  if (t.w !== t.h) items.push({ label: 'Rotate 90°', fn: () => rotateToken(t.id) });
+  const items = [
+    { label: 'Open character sheet', fn: () => openSheet(t.id) },
+    { label: 'Rename token', fn: () => renameToken(t.id) },
+    { label: 'Duplicate token', fn: () => duplicateToken(t.id) },
+    { label: 'Rotate 90°', fn: () => rotateToken(t.id) }
+  ];
   items.push({ label: 'Delete token', danger: true, fn: () => { select(t.id); removeSelected(); } });
   return items;
 }
