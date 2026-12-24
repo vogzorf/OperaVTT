@@ -163,6 +163,8 @@ body[data-view="audio"] #audioView{display:flex}
 #audioProgress{flex:1;min-width:0;accent-color:var(--on);cursor:pointer}
 .audio-queue{grid-column:1/-1;font-size:11px;opacity:.6}
 @media(max-width:700px){#audioView{flex-direction:column}.audio-library{width:100%;height:190px;min-width:0;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}.audio-vinyls{flex-direction:row;overflow-x:auto;overflow-y:hidden}.audio-vinyl{width:190px;flex:none}.audio-record{width:58px;height:58px}.audio-record:before{inset:5px}.audio-label{width:25px;height:25px}.audio-back{display:none}.audio-stage{padding:12px 14px 0}.audio-stage-head h2{font-size:20px}.audio-deck{padding-bottom:12px}}
+
+#moVersion{position:fixed;right:12px;bottom:10px;z-index:2147483001;padding:3px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bar);color:var(--ink);font:11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;opacity:.72;pointer-events:none;user-select:none}
 </style>
 </head>
 <body data-view="home" data-theme="dark">
@@ -170,8 +172,8 @@ body[data-view="audio"] #audioView{display:flex}
 <style>
 :root{--mo-font:14px}
 body{font-size:var(--mo-font)}
-body[data-view="home"]> :not(#moShell):not(#moTutorial):not(#audioView),body[data-view="settings"]> :not(#moShell):not(#moTutorial):not(#audioView){display:none!important}
-body[data-view="audio"]> :not(#audioView):not(#moTutorial){display:none!important}
+body[data-view="home"]> :not(#moShell):not(#moTutorial):not(#audioView):not(#moVersion),body[data-view="settings"]> :not(#moShell):not(#moTutorial):not(#audioView):not(#moVersion){display:none!important}
+body[data-view="audio"]> :not(#audioView):not(#moTutorial):not(#moVersion){display:none!important}
 body[data-view="audio"] #moShell{display:none!important}
 body[data-view="square"] #moShell{display:none}
 /* Keep Map & Grid visible in square-board mode. */
@@ -230,9 +232,9 @@ body[data-theme] .tok.sel{animation:token-select 420ms ease-out}
 body[data-theme="aurora"] #moShell{position:fixed;background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.26),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.20),transparent 46%),radial-gradient(ellipse at 50% 8%,rgba(120,92,174,.12),transparent 48%);background-size:190% 190%,190% 190%,180% 180%;animation:none!important}
 body[data-theme="aurora"]{background-image:radial-gradient(ellipse at 18% 28%,rgba(103,89,173,.18),transparent 44%),radial-gradient(ellipse at 82% 72%,rgba(45,125,151,.14),transparent 46%);background-size:190% 190%,190% 190%;animation:none!important}
 #moRain{display:none;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483000!important;pointer-events:none!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;isolation:isolate!important}
-#moRain::before{content:"";position:absolute;inset:0 0 auto;height:200%;background-image:url("./assets/wizard-rain.svg");background-size:100% 50%;background-repeat:repeat-y;mix-blend-mode:screen;opacity:.68;transform:translate3d(0,-50%,0);will-change:transform;animation:wizard-rain-fall .82s linear infinite}
+#moRain::before{content:"";position:absolute;inset:0 0 auto;height:200%;background-image:url("./assets/wizard-rain.svg");background-size:100% 50%;background-repeat:repeat-y;mix-blend-mode:screen;opacity:.68;transform:translate3d(0,-50%,0);will-change:transform;animation:wizard-rain-fall .55s linear infinite}
 body[data-theme="aurora"] #moRain{display:block!important}
-@keyframes wizard-rain-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes wizard-rain-fall{from{transform:translate3d(0,-50%,0)}to{transform:translate3d(0,0,0)}}
 body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002;pointer-events:none;opacity:0;background:radial-gradient(ellipse at var(--storm-x,68%) var(--storm-y,12%),rgba(225,237,255,.68),transparent 46%),linear-gradient(105deg,transparent 24%,rgba(220,233,255,.20) 49%,transparent 72%)}
 body[data-theme="aurora"].storm-flash::after{animation:storm-flash 1.15s ease-out both}
 @keyframes aurora-lava{0%{background-position:0% 10%,100% 80%,45% 0%}50%{background-position:70% 65%,20% 25%,80% 75%}100%{background-position:100% 90%,0% 10%,15% 100%}}
@@ -289,6 +291,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
+<div id="moVersion" aria-label="Mind Opera version 3.06">v3.06</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
