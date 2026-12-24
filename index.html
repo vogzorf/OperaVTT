@@ -146,7 +146,7 @@ body[data-view="audio"] #audioView{display:flex}
 .audio-label{width:31px;height:31px;border-radius:50%;background:var(--sticker);border:1px solid #111;position:relative;display:grid;place-items:center;color:#171717;font-size:10px;font-weight:bold}
 .audio-label:after{content:"";width:3px;height:3px;border-radius:50%;background:#161616;position:absolute;z-index:2}
 .audio-vinyl.active .audio-record{box-shadow:0 0 0 2px var(--on),0 2px 8px #0009}
-.audio-vinyl-copy{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}.audio-vinyl-copy b{overflow-wrap:anywhere}.audio-vinyl-copy small{opacity:.65}
+.audio-vinyl-copy{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}.audio-vinyl-copy b{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}.audio-vinyl-copy small{opacity:.65}
 .audio-empty{opacity:.65;text-align:center;padding:24px 12px}
 .audio-back{margin-top:auto}
 .audio-stage{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;padding:24px 30px 0}
@@ -2103,9 +2103,10 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  const body=document.body;
  const menuVisible=()=>['home','settings','boards'].includes(body.dataset.view);
  const allowed=()=>ready&&body.dataset.theme==='aurora'&&menuVisible()&&body.dataset.musicPlaying!=='true'&&!document.hidden;
+ const thunderAllowed=()=>ready&&body.dataset.theme==='aurora'&&menuVisible()&&body.dataset.musicPlaying!=='true'&&!document.hidden;
  function noiseBuffer(seconds,brown=false){
   const length=Math.floor(ac.sampleRate*seconds),buffer=ac.createBuffer(1,length,ac.sampleRate),data=buffer.getChannelData(0);let last=0;
-  for(let i=0;i<length;i++){const white=Math.random()*2-1;last=brown?(last+.035*white)/1.035:white;data[i]=brown?last*3.5:white*.7}
+  for(let i=0;i<length;i++){const white=Math.random()*2-1;last=brown?(last+.035*white)/1.035:white;data[i]=brown?Math.max(-1,Math.min(1,last*18+white*.12)):white*.7}
   return buffer;
  }
  function initialise(){
@@ -2121,11 +2122,17 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   rainGain.gain.cancelScheduledValues(ac.currentTime);rainGain.gain.setTargetAtTime(allowed()?.14:0,ac.currentTime,.55);
  }
  function playThunderIfAllowed(){
-  if(!allowed()||!ac)return;
-  const source=ac.createBufferSource();source.buffer=noiseBuffer(3.4,true);
-  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(260,ac.currentTime);low.frequency.exponentialRampToValueAtTime(75,ac.currentTime+2.9);
-  const gain=ac.createGain();gain.gain.setValueAtTime(.0001,ac.currentTime);gain.gain.exponentialRampToValueAtTime(.30,ac.currentTime+.09);gain.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+3.1);
-  source.connect(low);low.connect(gain);gain.connect(ac.destination);source.start();source.stop(ac.currentTime+3.2);
+  if(!thunderAllowed()||!ac)return;
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+  const now=ac.currentTime;
+  const rumble=ac.createBufferSource();rumble.buffer=noiseBuffer(3.8,true);
+  const low=ac.createBiquadFilter();low.type='lowpass';low.frequency.setValueAtTime(340,now);low.frequency.exponentialRampToValueAtTime(58,now+3.5);
+  const rumbleGain=ac.createGain();rumbleGain.gain.setValueAtTime(.0001,now);rumbleGain.gain.exponentialRampToValueAtTime(.72,now+.12);rumbleGain.gain.exponentialRampToValueAtTime(.0001,now+3.6);
+  rumble.connect(low);low.connect(rumbleGain);rumbleGain.connect(ac.destination);rumble.start(now);rumble.stop(now+3.7);
+  const crack=ac.createBufferSource();crack.buffer=noiseBuffer(.24,false);
+  const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=1100;
+  const crackGain=ac.createGain();crackGain.gain.setValueAtTime(.0001,now);crackGain.gain.exponentialRampToValueAtTime(.20,now+.012);crackGain.gain.exponentialRampToValueAtTime(.0001,now+.22);
+  crack.connect(high);high.connect(crackGain);crackGain.connect(ac.destination);crack.start(now);crack.stop(now+.24);
  }
  window.addEventListener('pointerdown',()=>{initialise();if(ac?.state==='suspended')ac.resume().catch(()=>{});updateAmbient()},{capture:true});
  window.addEventListener('keydown',()=>{initialise();updateAmbient()},{capture:true});
