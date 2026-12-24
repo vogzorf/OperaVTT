@@ -38,7 +38,7 @@ kbd{font:11px/1 sans-serif;margin-left:auto;padding:2px 4px;border:1px solid var
 #top{position:relative;border-bottom:1px solid var(--line)}
 body[data-theme="aurora"] #top::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:-7px;height:15px;pointer-events:none;opacity:.9;filter:blur(2px);background:radial-gradient(ellipse 7% 70% at 4% 55%,rgba(191,207,232,.28) 0 48%,transparent 76%),radial-gradient(ellipse 10% 80% at 16% 48%,rgba(160,180,215,.24) 0 45%,transparent 76%),radial-gradient(ellipse 8% 72% at 29% 55%,rgba(196,207,232,.24) 0 48%,transparent 76%),radial-gradient(ellipse 12% 85% at 44% 45%,rgba(160,180,215,.23) 0 45%,transparent 76%),radial-gradient(ellipse 9% 70% at 60% 52%,rgba(196,207,232,.25) 0 48%,transparent 76%),radial-gradient(ellipse 11% 82% at 76% 45%,rgba(160,180,215,.22) 0 45%,transparent 76%),radial-gradient(ellipse 8% 70% at 91% 52%,rgba(196,207,232,.24) 0 48%,transparent 76%)}
 #tray{border-top:1px solid var(--line)}
-#tray.drop{outline:3px solid #ffd34d;outline-offset:-3px}
+#tray.drop{box-shadow:inset 0 0 0 2px var(--tray-drop-edge),inset 0 0 0 6px var(--tray-drop-wash)}
 .side{display:flex;flex-direction:column;flex:none;width:212px;padding:8px;overflow:hidden}
 #left{border-right:1px solid var(--line)}
 /* Right panel is the floor-specific background and grid editor, not a layer manager. */
@@ -67,7 +67,7 @@ canvas{display:block;touch-action:none}
 #cv{cursor:crosshair}
 #ov{position:absolute;left:0;top:0;pointer-events:none}
 #tokens{position:absolute;inset:0;pointer-events:none}
-.tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:1px solid #fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.68);background-size:cover;user-select:none}
+.tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:1px solid var(--tray-token-edge,rgba(255,255,255,.45));box-shadow:inset 0 0 0 1px var(--tray-token-inner,rgba(0,0,0,.48));background-size:cover;user-select:none}
 .tok.sel{box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 0 2px #ffd34d}
 .selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
 .tok.hit{box-shadow:inset 0 0 0 2px #ff3b30}
@@ -77,8 +77,8 @@ canvas{display:block;touch-action:none}
 .ly{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:7px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
 #trayItems{flex:1;min-width:160px;min-height:50px;display:flex;gap:8px;align-items:center;overflow-x:auto;border:1px dashed var(--line);border-radius:6px;padding:4px 8px}
 
-.thumb{width:42px;height:42px;flex:none;border-radius:50%;background-size:cover;border:1px solid #fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.68);cursor:grab;touch-action:none}
-.ghost{position:fixed;z-index:50;border-radius:50%;border:1px solid #fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.68);background-size:cover;pointer-events:none;opacity:.9}
+.thumb{width:42px;height:42px;flex:none;border-radius:50%;background-size:cover;border:1px solid var(--tray-token-edge,rgba(255,255,255,.45));box-shadow:inset 0 0 0 1px var(--tray-token-inner,rgba(0,0,0,.48)),0 2px 3px rgba(0,0,0,.24);cursor:grab;touch-action:none}
+.ghost{position:fixed;z-index:50;border-radius:50%;border:1px solid var(--tray-token-edge,rgba(255,255,255,.45));box-shadow:inset 0 0 0 1px var(--tray-token-inner,rgba(0,0,0,.48)),0 5px 12px rgba(0,0,0,.32);background-size:cover;pointer-events:none;opacity:.96}
 .plus{position:absolute;z-index:3;pointer-events:none;border-radius:50%;background:#000;color:#fff;border:1px solid #fff;display:flex;align-items:center;justify-content:center;font:bold 12px/1 sans-serif}
 #hint{padding:5px 12px;background:var(--bar);border-top:1px solid var(--line);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;align-content:flex-start;height:50px;overflow-y:auto;flex:none}#autosaveStatus{margin-left:auto;opacity:.7;white-space:nowrap}   /* fixed height: a long hint must not resize the map */
 /* [C6] Dialogs and shortcut rows */
@@ -180,6 +180,23 @@ body[data-view="audio"] #audioView{display:flex}
 .mo-grid-mark:before,.mo-grid-mark:after,.mo-vinyl-mark:before,.mo-vinyl-mark:after{content:none}
 .mo-grid-mark i,.mo-vinyl-mark i{display:none}
 .mo-gear-mark svg{display:none}
+</style>
+<style>
+
+/* Physical token tray: static material layers only; no animated shadows or repaint loops. */
+#tray{position:relative;isolation:isolate;flex-wrap:wrap;align-items:center;gap:9px;padding:9px 12px 11px;border-top:1px solid var(--tray-rim);background:var(--tray-shell);box-shadow:inset 0 1px 0 var(--tray-lip),0 -3px 9px rgba(0,0,0,.13)}
+#tray>.pt{flex:none;padding:0 3px;letter-spacing:.025em;text-shadow:0 1px 0 var(--tray-title-shadow)}
+#tray>.content{display:flex;flex:1 1 440px;min-width:0;align-items:center;gap:10px}
+#tray>.content>label{flex:none;white-space:nowrap}
+#trayItems{flex:1 1 220px;min-width:0;min-height:62px;max-width:100%;display:flex;gap:11px;align-items:center;overflow-x:auto;overflow-y:hidden;border:1px solid var(--tray-well-rim);border-radius:7px;padding:8px 12px;background:var(--tray-well);box-shadow:inset 0 3px 7px var(--tray-well-shadow),inset 0 1px 0 var(--tray-well-lip),0 1px 0 var(--tray-well-foot)}
+#trayItems::-webkit-scrollbar{height:7px}
+#trayItems::-webkit-scrollbar-thumb{background:var(--tray-scroll);border-radius:8px}
+#trayItems .thumb:active{cursor:grabbing}
+body[data-theme="dark"]{--tray-shell:linear-gradient(180deg,#35393b 0%,#282b2d 22%,#202224 100%);--tray-rim:#555a5c;--tray-lip:rgba(255,255,255,.10);--tray-title-shadow:rgba(0,0,0,.6);--tray-well:linear-gradient(180deg,#17191a 0%,#242729 100%);--tray-well-rim:#111314;--tray-well-shadow:rgba(0,0,0,.72);--tray-well-lip:rgba(255,255,255,.07);--tray-well-foot:rgba(255,255,255,.06);--tray-scroll:#62686a;--tray-token-edge:rgba(225,225,218,.48);--tray-token-inner:rgba(0,0,0,.58);--tray-drop-edge:#b6b8b2;--tray-drop-wash:rgba(225,225,218,.09)}
+body[data-theme="light"]{--tray-shell:linear-gradient(180deg,#fffefa 0%,#eeeae1 28%,#ddd8cc 100%);--tray-rim:#c5bfb2;--tray-lip:rgba(255,255,255,.9);--tray-title-shadow:rgba(255,255,255,.8);--tray-well:linear-gradient(180deg,#d4cfc4 0%,#e7e2d8 100%);--tray-well-rim:#c2bcae;--tray-well-shadow:rgba(94,82,61,.22);--tray-well-lip:rgba(255,255,255,.75);--tray-well-foot:rgba(255,255,255,.65);--tray-scroll:#aaa394;--tray-token-edge:rgba(70,68,61,.42);--tray-token-inner:rgba(255,255,255,.38);--tray-drop-edge:#77786e;--tray-drop-wash:rgba(95,95,85,.08)}
+body[data-theme="aurora"]{--tray-shell:linear-gradient(180deg,#252a45 0%,#171b31 28%,#101426 100%);--tray-rim:#514e70;--tray-lip:rgba(222,210,255,.13);--tray-title-shadow:rgba(0,0,0,.65);--tray-well:linear-gradient(180deg,#0c1020 0%,#171b30 100%);--tray-well-rim:#090c19;--tray-well-shadow:rgba(0,0,0,.78);--tray-well-lip:rgba(205,190,255,.08);--tray-well-foot:rgba(196,179,244,.07);--tray-scroll:#68648c;--tray-token-edge:rgba(210,202,232,.44);--tray-token-inner:rgba(0,0,0,.62);--tray-drop-edge:#aaa0c8;--tray-drop-wash:rgba(204,190,245,.09)}
+@media(max-width:760px){#tray{gap:7px;padding:8px 9px 10px}#tray>.content{flex-basis:100%;flex-wrap:wrap;gap:7px}#trayItems{flex-basis:100%;min-height:56px;gap:9px;padding:7px 9px}}
+@media(max-width:420px){#tray>.content>label{font-size:12px}#trayItems{min-height:52px}}
 </style>
 </head>
 <body data-view="home" data-theme="dark">
@@ -317,7 +334,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.42">v3.42</div>
+<div id="moVersion" aria-label="Mind Opera version 3.43">v3.43</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1210,7 +1227,7 @@ function renderTokens() {
     const d = document.createElement('div');
     d.className = 'tok' + (selectedIds.has(t.id) ? ' sel' : ''); d.dataset.id = t.id; d.style.zIndex = 40 - t.w * t.h;
     const sw = t.w * cell - 2, sh = t.h * cell - 2, rad = radiusOf(t);
-    Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 1) + 'px', top: (t.row * cell + 1) + 'px', backgroundImage: 'url(' + t.img + ')', borderColor: t.ringColor || localTokenDefaults().color });
+    Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 1) + 'px', top: (t.row * cell + 1) + 'px', backgroundImage: 'url(' + t.img + ')' });
     const nm = sheetName(t); if (nm) d.title = nm;
     d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); select(t.id); showCtx(e.clientX, e.clientY, tokenMenu(t)); });
     if (g.length > 1) d.style.clipPath = sliceClip(idx, Math.min(g.length, 4));
@@ -1312,7 +1329,7 @@ function renderTray() {
     const tk = 42 / Math.max(t.w, t.h);
     Object.assign(d.style, { width: Math.max(18, Math.round(t.w * tk)) + 'px', height: Math.max(18, Math.round(t.h * tk)) + 'px', borderRadius: radiusOf(t) });
     d.title = 'Drag onto the map (' + t.w + ' × ' + t.h + ')';
-    d.style.backgroundImage = 'url(' + t.img + ')'; d.style.borderColor = t.ringColor || localTokenDefaults().color;
+    d.style.backgroundImage = 'url(' + t.img + ')'; 
     d.addEventListener('pointerdown', e => {
       if (!layers.tokens.vis || layers.tokens.lock) return msg('The tokens layer is hidden or locked.');
       e.preventDefault(); d.setPointerCapture(e.pointerId);
