@@ -184,62 +184,24 @@ body[data-theme="stillwater"] .audio-record{background:radial-gradient(circle at
 body[data-theme="stillwater"] .audio-record:before{border-color:#8a9a8e;box-shadow:inset 0 0 0 5px #1a2725,inset 0 0 0 6px #6a8179,inset 0 0 0 12px #15211f,inset 0 0 0 13px #506760}
 body[data-theme="stillwater"] .audio-label{background:linear-gradient(145deg,#e0c19a,#b98b62 52%,#795b49);border-color:#f0d2aa;color:#30271f;box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 3px #453326,0 1px 3px #0009}
 
-/* Theme-coloured launcher illustrations: a cut-glass record, mapped board and machined control wheel. */
-:root{
- --icon-disc:#17191c;--icon-groove:#50545b;--icon-label:#d5b77b;--icon-label-edge:#f2dfb0;
- --icon-grid-bg:#e8e3d8;--icon-grid-line:#9b8b70;--icon-token:#b87543;
- --icon-metal:#b4a68c;--icon-metal-edge:#f3eee3;--icon-shadow:#29251f
-}
-body[data-theme="dark"]{
- --icon-disc:#111315;--icon-groove:#555b60;--icon-label:#c1a36c;--icon-label-edge:#ead7a7;
- --icon-grid-bg:#252a2c;--icon-grid-line:#9a9d91;--icon-token:#d2a66e;
- --icon-metal:#a9b1b0;--icon-metal-edge:#e4e8e3;--icon-shadow:#090b0c
-}
-body[data-theme="light"]{
- --icon-disc:#343b42;--icon-groove:#92999a;--icon-label:#bd6e4d;--icon-label-edge:#f2c9a4;
- --icon-grid-bg:#f4efe4;--icon-grid-line:#8c9b91;--icon-token:#527f76;
- --icon-metal:#8b7763;--icon-metal-edge:#f7eee0;--icon-shadow:#54483c
-}
-body[data-theme="aurora"]{
- --icon-disc:#11182d;--icon-groove:#526184;--icon-label:#8f83d7;--icon-label-edge:#e0d9ff;
- --icon-grid-bg:#172541;--icon-grid-line:#73c5c5;--icon-token:#c2b4ff;
- --icon-metal:#829ac5;--icon-metal-edge:#e4edff;--icon-shadow:#080e20
-}
-body[data-theme="stillwater"]{
- --icon-disc:#172321;--icon-groove:#60756e;--icon-label:#bd8b62;--icon-label-edge:#f0d0a8;
- --icon-grid-bg:#263d3b;--icon-grid-line:#9cb7a9;--icon-token:#d5a879;
- --icon-metal:#829d96;--icon-metal-edge:#e4eee6;--icon-shadow:#101a19
-}
-body[data-theme="emberglass"]{
- --icon-disc:#211719;--icon-groove:#80544d;--icon-label:#d58b63;--icon-label-edge:#f8d0a6;
- --icon-grid-bg:#472c2a;--icon-grid-line:#d39a75;--icon-token:#e6b47d;
- --icon-metal:#b77c69;--icon-metal-edge:#f5d9c7;--icon-shadow:#160d10
-}
-.mo-card .mo-symbol{width:48px;height:48px;display:grid;place-items:center;position:relative;font-size:0;line-height:1;flex:none}
-.mo-vinyl-mark{
- border-radius:50%;
- background:
-  radial-gradient(circle at 50% 50%,transparent 0 21%,rgba(255,255,255,.10) 21.5% 22%,transparent 22.5% 33%,rgba(255,255,255,.07) 33.5% 34%,transparent 34.5% 46%,rgba(0,0,0,.55) 46.5% 47%,transparent 47.5%),
-  repeating-radial-gradient(circle at 50% 50%,var(--icon-groove) 0 .7px,var(--icon-disc) 1.3px 2.4px,var(--icon-shadow) 3px 3.8px);
- border:1px solid color-mix(in srgb,var(--icon-metal-edge) 55%,var(--icon-disc));
- box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),inset 0 -5px 9px rgba(0,0,0,.65),0 3px 7px rgba(0,0,0,.38);
-}
-.mo-vinyl-mark:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-.mo-vinyl-mark:after{content:"";position:absolute;inset:3px;border-radius:50%;background:conic-gradient(from 215deg,transparent 0 28%,rgba(255,255,255,.25) 32%,transparent 39% 100%);pointer-events:none}
-.mo-vinyl-mark i{position:relative;z-index:1;width:16px;height:16px;border-radius:50%;display:block;background:radial-gradient(circle at 32% 26%,var(--icon-label-edge),var(--icon-label) 52%,color-mix(in srgb,var(--icon-label) 50%,var(--icon-shadow)));border:2px solid var(--icon-label-edge);box-shadow:0 0 0 2px var(--icon-disc),inset 0 1px 2px rgba(255,255,255,.45),0 1px 4px #000b}
-.mo-grid-mark{
- width:48px;height:48px;border:2px solid var(--icon-metal);border-radius:5px;overflow:hidden;
- background-color:var(--icon-grid-bg);
- background-image:linear-gradient(145deg,rgba(255,255,255,.22),transparent 48%),linear-gradient(to right,var(--icon-grid-line) 1px,transparent 1px),linear-gradient(to bottom,var(--icon-grid-line) 1px,transparent 1px);
- background-size:100% 100%,33.333% 33.333%,33.333% 33.333%;
- background-position:center, -1px -1px,-1px -1px;
- box-shadow:inset 0 0 0 2px rgba(0,0,0,.28),inset 0 1px 3px rgba(255,255,255,.24),0 3px 7px rgba(0,0,0,.35)
-}
-.mo-grid-mark:before{content:"";position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--icon-metal-edge) 65%,transparent);border-radius:2px;pointer-events:none}
-.mo-grid-mark i{position:absolute;left:7px;top:7px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,var(--icon-token) 48%,color-mix(in srgb,var(--icon-token) 50%,var(--icon-shadow)));border:1.5px solid var(--icon-metal-edge);box-shadow:0 0 0 2px var(--icon-grid-bg),0 2px 4px #000b}
-.mo-gear-mark svg{width:46px;height:46px;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.48))}
-.mo-gear-mark svg path{fill:url(#moGearMetal);stroke:var(--icon-metal-edge);stroke-width:1.1;stroke-linejoin:round}
-.mo-gear-mark svg circle{fill:var(--icon-shadow);stroke:var(--icon-metal-edge);stroke-width:2.4}
+/* Simple, flat launcher icons with a restrained palette per theme. */
+:root{--ico-disc:#292d31;--ico-line:#777d82;--ico-label:#c6a36c;--ico-grid:#d8d2c5;--ico-token:#b87950;--ico-gear:#aaa99e}
+body[data-theme="light"]{--ico-disc:#3b4248;--ico-line:#8a9295;--ico-label:#b76f4f;--ico-grid:#eee9de;--ico-token:#527f76;--ico-gear:#857764}
+body[data-theme="dark"]{--ico-disc:#171b1e;--ico-line:#626b70;--ico-label:#c1a36c;--ico-grid:#30383a;--ico-token:#d2a66e;--ico-gear:#aab4b0}
+body[data-theme="aurora"]{--ico-disc:#17213a;--ico-line:#667da8;--ico-label:#9d8cdd;--ico-grid:#202e4a;--ico-token:#75c5c5;--ico-gear:#a7b8df}
+body[data-theme="stillwater"]{--ico-disc:#1c302e;--ico-line:#718b81;--ico-label:#bd8b62;--ico-grid:#304744;--ico-token:#d5a879;--ico-gear:#9bb0a6}
+body[data-theme="emberglass"]{--ico-disc:#392522;--ico-line:#956456;--ico-label:#d58b63;--ico-grid:#50312d;--ico-token:#e6b47d;--ico-gear:#c28b76}
+.mo-card .mo-symbol{width:44px;height:44px;display:grid;place-items:center;position:relative;flex:none}
+.mo-vinyl-mark{border-radius:50%;background:repeating-radial-gradient(circle,var(--ico-line) 0 1px,var(--ico-disc) 1.5px 3px);border:1px solid var(--ico-line);box-shadow:0 2px 4px #0003}
+.mo-vinyl-mark:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--ico-line) 55%,transparent);border-radius:50%}
+.mo-vinyl-mark:after{content:none}
+.mo-vinyl-mark i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ico-label);border:2px solid color-mix(in srgb,var(--ico-label) 55%,white);box-shadow:0 0 0 1px var(--ico-disc)}
+.mo-grid-mark{border:2px solid var(--ico-line);border-radius:3px;background-color:var(--ico-grid);background-image:linear-gradient(to right,var(--ico-line) 1px,transparent 1px),linear-gradient(to bottom,var(--ico-line) 1px,transparent 1px);background-size:33.333% 33.333%;box-shadow:0 2px 4px #0002}
+.mo-grid-mark:before{content:none}
+.mo-grid-mark i{position:absolute;left:6px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--ico-token);border:1px solid white;box-shadow:0 1px 2px #0008}
+.mo-gear-mark svg{width:42px;height:42px;overflow:visible}
+.mo-gear-mark svg path{fill:var(--ico-gear);stroke:var(--ico-line);stroke-width:1.1}
+.mo-gear-mark svg circle{fill:var(--felt);stroke:var(--ico-line);stroke-width:2}
 
 </style>
 </head>
@@ -339,7 +301,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   <div class="mo-cards">
    <button class="mo-card" id="openSquare"><span class="mo-symbol mo-grid-mark" aria-hidden="true"><i></i></span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openAudio"><span class="mo-symbol mo-vinyl-mark" aria-hidden="true"><i></i></span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
-   <button class="mo-card" id="openSettings"><span class="mo-symbol mo-gear-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M20 3h8l1.5 5.2a16.7 16.7 0 0 1 3.5 1.5l4.8-2.4 5.7 5.7-2.4 4.8a16.7 16.7 0 0 1 1.5 3.5L48 23v8l-5.4 1.5a16.7 16.7 0 0 1-1.5 3.5l2.4 4.8-5.7 5.7-4.8-2.4a16.7 16.7 0 0 1-3.5 1.5L28 51h-8l-1.5-5.4a16.7 16.7 0 0 1-3.5-1.5l-4.8 2.4-5.7-5.7 2.4-4.8a16.7 16.7 0 0 1-1.5-3.5L0 31v-8l5.4-1.5a16.7 16.7 0 0 1 1.5-3.5l-2.4-4.8 5.7-5.7 4.8 2.4a16.7 16.7 0 0 1 3.5-1.5z" transform="translate(0 -3) scale(1 .94)"/><circle cx="24" cy="24" r="9" /></svg></span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
+   <button class="mo-card" id="openSettings"><span class="mo-symbol mo-gear-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.1 1.8.8 2-.9 2.8 2.8-.9 2 .8 1.8L23 11v4l-2.1.7-.8 1.8.9 2-2.8 2.8-2-.9-1.8.8L14 24h-4l-.7-2.1-1.8-.8-2 .9-2.8-2.8.9-2-.8-1.8L1 15v-4l2.1-.7.8-1.8-.9-2 2.8-2.8 2 .9 1.8-.8L10 2z"/><circle cx="12" cy="13" r="4"/></svg></span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
   </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
  <div class="mo-wrap" id="moBoards" hidden>
@@ -377,7 +339,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.26">v3.26</div>
+<div id="moVersion" aria-label="Mind Opera version 3.27">v3.27</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
