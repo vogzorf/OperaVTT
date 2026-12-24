@@ -26,7 +26,7 @@ body{display:flex;flex-direction:column;font:14px/1.3 "Eczar",Georgia,"Times New
 #moThemeBackdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
 #moThemeBackdrop canvas{display:block;width:100%;height:100%;opacity:1}
 body[data-theme="moss"] #moShell,body[data-theme="harbour"] #moShell{background:transparent}
-body[data-theme="harbour"]> :not(#moThemeBackdrop){position:relative;z-index:1}
+body[data-theme="harbour"]> :not(#moThemeBackdrop):not(#moShell){position:relative;z-index:1}
 label{display:flex;gap:5px;align-items:center}
 input[type=number]{width:56px;padding:3px;font:inherit}
 input[type=text]{font:inherit;padding:4px;width:100%}
@@ -153,14 +153,13 @@ body[data-view="square"] #moShell{display:none}
 body[data-theme="light"]{--felt:#e9edf0;--bar:#fff;--ink:#20272b;--line:#c4cdd2;--btn:#f5f7f8;--on:#28618b}
 body[data-theme="dark"]{--felt:#171b1e;--bar:#242b30;--ink:#e9edf0;--line:#465159;--btn:#303940;--on:#d9b777}
 body[data-theme="moss"]{--felt:#d0d9ca;--bar:#e9efe5;--ink:#243326;--line:#a5b39d;--btn:#f5f8f2;--on:#55704f;background-color:#d0d9ca}
-body[data-theme="harbour"]{--felt:#6b5039;--bar:#563a27;--ink:#f2e3ca;--line:#c09a6b;--btn:#765034;--on:#f0c77e;background-color:#6b5039;color:#f2e3ca}
+body[data-theme="harbour"]{--felt:#382419;--bar:#21130d;--ink:#fff;--line:#a77b51;--btn:#29180f;--on:#e7bd7d;background-color:#382419;color:#fff}
 body[data-theme="harbour"] #moShell{background:transparent}
-body[data-theme="harbour"] .panel,body[data-theme="harbour"] #hint{background-color:#563a27;background-image:url("./assets/harbour/weathered_planks_diff_4k.jpg");background-repeat:repeat;background-size:300px 300px;color:#f2e3ca}
-body[data-theme="harbour"] dialog,body[data-theme="harbour"] .ly,body[data-theme="harbour"] .mo-settings,body[data-theme="harbour"] #ctx{background-color:#67462f;background-image:url("./assets/harbour/Wood064_2K-PNG_Color.png");background-repeat:repeat;background-size:240px 240px;color:#f2e3ca}
-body[data-theme="harbour"] .mo-card,body[data-theme="harbour"] .mo-brand{background-color:#63442e;background-image:url("./assets/harbour/staggered%20oak%20architextures.jpg");background-repeat:repeat;background-size:220px 220px;color:#f2e3ca}
-body[data-theme="harbour"] .filebtn{background-color:#68472f;background-image:url("./assets/harbour/Planks001_2K-JPG_Color.jpg");background-repeat:repeat;background-size:220px 220px;color:#f2e3ca}
-body[data-theme="harbour"] button,body[data-theme="harbour"] select,body[data-theme="harbour"] input,body[data-theme="harbour"] textarea{background-color:#765034;background-image:url("./assets/harbour/1K-wood_plank_14_Dif.jpg");background-repeat:repeat;background-size:180px 180px;color:#fff0d9;border-color:#c09a6b}
-body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,body[data-theme="harbour"] .mo-sub,body[data-theme="harbour"] .mo-foot,body[data-theme="harbour"] .mo-card small{color:#f2e3ca}
+body[data-theme="harbour"] .panel,body[data-theme="harbour"] #hint,body[data-theme="harbour"] dialog,body[data-theme="harbour"] .ly,body[data-theme="harbour"] .mo-settings,body[data-theme="harbour"] #ctx,body[data-theme="harbour"] .mo-card,body[data-theme="harbour"] .filebtn{background-color:#21130d;background-image:url("./assets/harbour/Wood064_2K-PNG_Color.png");background-repeat:repeat;background-size:240px 240px;color:#fff}
+body[data-theme="harbour"] button,body[data-theme="harbour"] select,body[data-theme="harbour"] input,body[data-theme="harbour"] textarea{background-color:#21130d;background-image:url("./assets/harbour/Wood064_2K-PNG_Color.png");background-repeat:repeat;background-size:200px 200px;color:#fff;border-color:#a77b51}
+body[data-theme="harbour"] .mo-brand{background:#000;color:#fff}
+body[data-theme="harbour"] .mo-brand span,body[data-theme="harbour"] .mo-sub,body[data-theme="harbour"] .mo-foot,body[data-theme="harbour"] .mo-card small{color:#fff}
+body[data-theme="harbour"] .mo-card small,body[data-theme="harbour"] .mo-foot{opacity:1}
 body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,body[data-theme="harbour"] .mo-sub,body[data-theme="harbour"] .mo-foot,body[data-theme="harbour"] .mo-card small{color:#f2e3ca}
 @media(max-width:700px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
 </style>
@@ -257,6 +256,7 @@ body[data-theme="harbour"] .mo-brand,body[data-theme="harbour"] .mo-brand span,b
     context.save();context.globalAlpha=alpha??Number(layer.opacity??1);context.fillStyle=pattern;context.fillRect(0,0,w,h);context.restore();
    }
    ready.filter(layer=>!layer.wet).forEach(layer=>paintTile(target,layer));
+   target.fillStyle='rgba(15,8,4,.28)';target.fillRect(0,0,w,h);
    const wet=ready.filter(layer=>layer.wet);
    if(wet.length){
     const temp=document.createElement('canvas');temp.width=Math.max(1,Math.ceil(w));temp.height=Math.max(1,Math.ceil(h));
