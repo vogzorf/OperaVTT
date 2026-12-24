@@ -135,7 +135,7 @@ button,select,input,.panel,.sheet,dialog,.mo-card,.mo-settings,.mo-back,.mo-bran
 #audioView{position:fixed;inset:0;z-index:1200;background:var(--felt);color:var(--ink);display:none;min-height:0}
 body[data-view="audio"] #audioView{display:flex}
 .audio-library{width:280px;min-width:220px;background:var(--bar);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px;gap:14px;min-height:0}
-.audio-library-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.audio-preset-tools{display:flex;flex-direction:column;gap:6px}.audio-preset-tools>div{display:flex;gap:6px}.audio-preset-tools>div button{flex:1}.audio-preset-tools select{width:100%;min-width:0}
+.audio-library-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .audio-library-head>div{display:flex;flex-direction:column;gap:2px}.audio-library-head small,.audio-stage-head small,.audio-now small{opacity:.65;font-size:11px;letter-spacing:.12em}
 #audioFolderInput{display:none}
 .audio-vinyls{display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0;flex:1;padding:4px}
@@ -206,6 +206,29 @@ body[data-theme="aurora"] .audio-stage{background:linear-gradient(150deg,#111b32
 body[data-theme="aurora"] .audio-deck{background:linear-gradient(90deg,#1c2d49 0%,#302b4b 55%,#1b3544 100%)}
 body[data-theme="aurora"] .filebtn{background:linear-gradient(120deg,#2e4b67,#463858);border-color:#8db8c6}
 body[data-theme="aurora"] input[type=range]{accent-color:#e6b77f}
+/* Emberglass Atelier: molten copper, oxblood and smoked-glass gradients. */
+body[data-theme="emberglass"]{--felt:#211416;--bar:#382126;--ink:#f6e8dc;--line:#80534b;--btn:#4a292d;--on:#ffc078}
+body[data-theme="emberglass"]{background:linear-gradient(132deg,#241316 0%,#51252a 38%,#783b2e 68%,#2e2028 100%);background-attachment:fixed}
+body[data-theme="emberglass"] #moShell{background:radial-gradient(ellipse at 16% 20%,#a64c3588 0%,transparent 44%),radial-gradient(ellipse at 85% 76%,#d28a4c66 0%,transparent 42%),linear-gradient(135deg,#281519 0%,#51272d 52%,#30202a 100%)}
+body[data-theme="emberglass"] .panel,
+body[data-theme="emberglass"] .audio-library,
+body[data-theme="emberglass"] .mo-settings,
+body[data-theme="emberglass"] dialog{background:linear-gradient(145deg,#512b30 0%,#392127 52%,#4d302c 100%)}
+body[data-theme="emberglass"] .mo-card,
+body[data-theme="emberglass"] .ly,
+body[data-theme="emberglass"] .audio-track.active,
+body[data-theme="emberglass"] .audio-track:hover{background:linear-gradient(120deg,#65363a 0%,#4b2c34 54%,#75452f 100%)}
+body[data-theme="emberglass"] button,
+body[data-theme="emberglass"] select{background:linear-gradient(135deg,#67363a 0%,#542e35 48%,#75452f 100%)}
+body[data-theme="emberglass"] button:hover{background:linear-gradient(135deg,#89474a 0%,#713b40 50%,#9a6039 100%);border-color:#ffc078}
+body[data-theme="emberglass"] .mo-brand{background:linear-gradient(115deg,#3b1d25 0%,#783a36 52%,#a45d37 100%);box-shadow:0 8px 28px #16090c99}
+body[data-theme="emberglass"] .mo-card{border-image:linear-gradient(135deg,#a75b55,#e29a5d,#f0c28b) 1}
+body[data-theme="emberglass"] #table{background:radial-gradient(ellipse at 50% 45%,#713c3544 0%,transparent 68%)}
+body[data-theme="emberglass"] #hint,
+body[data-theme="emberglass"] .audio-deck{background:linear-gradient(90deg,#3b2028 0%,#65352f 58%,#3a252b 100%)}
+body[data-theme="emberglass"] .audio-stage{background:linear-gradient(150deg,#28171e 0%,#45252d 55%,#57352e 100%)}
+body[data-theme="emberglass"] .filebtn{background:linear-gradient(120deg,#66373b,#855039);border-color:#d89565}
+body[data-theme="emberglass"] input[type=range]{accent-color:#ffc078}
 body[data-view="settings"] #moShell{align-items:flex-start;overflow-y:auto;overscroll-behavior-y:contain}
 body[data-view="settings"] #moSettings{max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 12px 28px}
 body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
@@ -235,7 +258,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Aurora Observatory</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Aurora Observatory</option><option value="emberglass">Emberglass Atelier</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -251,7 +274,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <label>Playlist shuffle<input id="settingAudioShuffle" type="checkbox"></label>
    <label>Loop playlists automatically<input id="settingAudioLoop" type="checkbox"></label>
    <label>Startup fade-in<select id="settingAudioFade"><option value="0">Off</option><option value="1">1 second</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="8">8 seconds</option></select></label>
-   <button id="settingsAudioPresets">Manage audio presets…</button>
    <p class="mo-foot">Map backgrounds, grid appearance, paint tools and floor options remain available in their respective board panels.</p>
   </div>
  </div>
@@ -260,10 +282,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 <div id="audioView" hidden>
  <aside class="audio-library">
   <div class="audio-library-head"><div><b>Record shelf</b><small>Your playlists</small></div><button id="audioAddFolder" title="Add a music folder">＋ Add folder</button></div>
-  <div class="audio-preset-tools">
-   <select id="audioPresetSelect" aria-label="Saved audio presets"><option value="">Saved audio setups</option></select>
-   <div><button id="audioPresetSave">Save setup</button><button id="audioPresetLoad">Load</button><button id="audioPresetDelete">Delete</button></div>
-  </div>
   <input id="audioFolderInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac,.webm" webkitdirectory directory multiple>
   <div id="audioVinyls" class="audio-vinyls"><p class="audio-empty">Add a folder of music to create your first record.</p></div>
   <button id="audioBack" class="audio-back">← Back to Mind Opera</button>
@@ -301,9 +319,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','moss','briarwood','aurora'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss','briarwood','aurora','emberglass'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9edf0',dark:'#171b1e',moss:'#18251d',briarwood:'#241d19',aurora:'#101629'};
+  const themeColors={light:'#e9edf0',dark:'#171b1e',moss:'#18251d',briarwood:'#241d19',aurora:'#101629',emberglass:'#211416'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
@@ -328,7 +346,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  $('openSettings').onclick=()=>show('settings');
  $('settingsBack').onclick=()=>show('home');
  $('settingsBoardPresets').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
- $('settingsAudioPresets').onclick=()=>{show('audio');window.MindOperaAudio?.open()};
  [['settingAutosave','autosave'],['settingRecovery','recovery'],['settingAudioShuffle','audioShuffle'],['settingAudioLoop','audioLoop']].forEach(([id,key])=>$(id).onchange=e=>{prefs[key]=e.target.checked;save()});
  $('settingUndoLimit').onchange=e=>{prefs.undoLimit=Number(e.target.value);save();window.MindOperaHistory?.setLimit(prefs.undoLimit)};
  $('settingAudioVolume').oninput=e=>{prefs.audioVolume=Number(e.target.value);$('settingAudioVolumeValue').textContent=e.target.value+'%';save();window.MindOperaAudio?.setVolume(prefs.audioVolume)};
@@ -1970,33 +1987,6 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   renderVinyls();renderTracks();
  }
  function renderAll(){renderVinyls();renderTracks();renderNow()}
- function audioPresetRecords(){try{return JSON.parse(localStorage.getItem('mindopera-audio-presets-v1')||'[]')}catch(_){return[]}}
- function renderAudioPresets(){
-  const select=$('audioPresetSelect'),records=audioPresetRecords(),current=select.value;
-  select.innerHTML='<option value="">Saved audio setups</option>';
-  records.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;select.append(o)});
-  if(records.some(p=>p.id===current))select.value=current;
- }
- function saveAudioPreset(){
-  const p=playlists.find(x=>x.id===selectedId);if(!p)return $('audioQueue').textContent='Choose a playlist before saving an audio setup.';
-  const name=prompt('Name this audio setup',p.name);if(!name||!name.trim())return;
-  try{
-   const records=audioPresetRecords();records.push({id:Date.now()+'-'+Math.random().toString(36).slice(2),name:name.trim().slice(0,60),playlistId:p.id,volume:Number($('audioVolume').value)});
-   localStorage.setItem('mindopera-audio-presets-v1',JSON.stringify(records));renderAudioPresets();$('audioPresetSelect').value=records[records.length-1].id;
-   $('audioQueue').textContent='Audio setup saved.';
-  }catch(e){$('audioQueue').textContent='Could not save this audio setup. Browser storage may be full.'}
- }
- function loadAudioPreset(){
-  const preset=audioPresetRecords().find(x=>x.id===$('audioPresetSelect').value);if(!preset)return $('audioQueue').textContent='Choose a saved audio setup first.';
-  const p=playlists.find(x=>x.id===preset.playlistId);if(!p)return $('audioQueue').textContent='That setup refers to a playlist that is no longer in your record shelf.';
-  $('audioVolume').value=preset.volume;$('audioVolumeValue').textContent=preset.volume+'%';audio.volume=preset.volume/100;
-  playPlaylist(p.id);
- }
- function deleteAudioPreset(){
-  const id=$('audioPresetSelect').value;if(!id)return;
-  const records=audioPresetRecords().filter(x=>x.id!==id);localStorage.setItem('mindopera-audio-presets-v1',JSON.stringify(records));renderAudioPresets();
-  $('audioQueue').textContent='Audio setup deleted.';
- }
  async function playTrack(id,index,mode='manual'){
   const p=playlists.find(x=>x.id===id);if(!p||!p.tracks[index]||changing)return;
   changing=true;
@@ -2086,8 +2076,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  audio.addEventListener('timeupdate',tick);
  audio.addEventListener('ended',()=>{if(window.MindOperaSettings?.get().audioLoop!==false)nextTrack();else{paused=true;renderNow()}});
  $('audioAddFolder').onclick=()=>$('audioFolderInput').click();
-  $('audioPresetSave').onclick=saveAudioPreset;$('audioPresetLoad').onclick=loadAudioPreset;$('audioPresetDelete').onclick=deleteAudioPreset;
- $('audioFolderInput').addEventListener('change',e=>importFolder(e.target.files));
+  $('audioFolderInput').addEventListener('change',e=>importFolder(e.target.files));
  $('audioBack').onclick=()=>{stopAll();document.body.dataset.view='home';document.getElementById('moHome').hidden=false;document.getElementById('moSettings').hidden=true;$('audioView').hidden=true};
  $('audioPause').onclick=async()=>{if(!audio.src){const p=currentPlaylist();if(p&&p.tracks.length)return playPlaylist(p.id);return}
   if(paused){try{await audio.play();paused=false}catch(e){$('audioQueue').textContent='Playback could not resume: '+e.message}}
@@ -2095,7 +2084,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
  $('audioNext').onclick=nextTrack;$('audioPrev').onclick=previousTrack;
  $('audioProgress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*(+e.target.value/1000)});
  $('audioVolume').addEventListener('input',e=>{audio.volume=(Number(e.target.value)/100)*fadeProgress;$('audioVolumeValue').textContent=e.target.value+'%'});
- window.MindOperaAudio={setVolume(value){$('audioVolume').value=value;$('audioVolumeValue').textContent=value+'%';audio.volume=(value/100)*fadeProgress},open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);$('audioVolume').value=window.MindOperaSettings?.get().audioVolume??80;$('audioVolumeValue').textContent=$('audioVolume').value+'%';audio.volume=Number($('audioVolume').value)/100;renderAll();renderAudioPresets();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
+ window.MindOperaAudio={setVolume(value){$('audioVolume').value=value;$('audioVolumeValue').textContent=value+'%';audio.volume=(value/100)*fadeProgress},open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);$('audioVolume').value=window.MindOperaSettings?.get().audioVolume??80;$('audioVolumeValue').textContent=$('audioVolume').value+'%';audio.volume=Number($('audioVolume').value)/100;renderAll();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
 })();</script>
 
 </body>
