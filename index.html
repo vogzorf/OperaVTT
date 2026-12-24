@@ -183,9 +183,8 @@ body[data-theme="dark"]{--felt:#202224;--bar:#2b2e30;--ink:#ecebe7;--line:#55595
 body[data-theme="moss"]{--felt:#18251d;--bar:#26382b;--ink:#e7e5d3;--line:#59694f;--btn:#344735;--on:#d5b66b;--pattern:rgba(213,182,107,.09)}
 body[data-theme="briarwood"]{--felt:#241d19;--bar:#382c25;--ink:#eee2ce;--line:#75604b;--btn:#49382d;--on:#c69b62;--pattern:rgba(198,155,98,.10)}
 body[data-theme="aurora"]{--felt:#090d1b;--bar:#171b31;--ink:#eeeaff;--line:#65618f;--btn:#252541;--on:#d8b5ff;--pattern:rgba(190,174,238,.09)}
-body[data-theme="glass"]{--felt:#383936;--bar:rgba(235,232,224,.075);--ink:#f6f4ee;--line:rgba(255,255,255,.42);--btn:rgba(235,232,224,.16);--on:#f2eee3;--pattern:rgba(255,255,255,.16)}
 body[data-theme="pomegranate"]{--felt:#321b25;--bar:#492832;--ink:#f0e3d8;--line:#80515a;--btn:#5a3540;--on:#d5ad79;--pattern:rgba(213,173,121,.08)}
-body[data-theme="orchard"]{--felt:#17231d;--bar:#26362b;--ink:#e8e2c9;--line:#647454;--btn:#354735;--on:#c99a57;--pattern:rgba(201,154,87,.08)}
+body[data-theme="observatory"]{--felt:#101b30;--bar:#1b2b45;--ink:#e2e9ef;--line:#536d83;--btn:#263d58;--on:#d39a69;--pattern:rgba(135,181,207,.08)}
 /* Fine monochrome grain, limited to Porcelain and Charcoal. */
 body[data-theme="light"]::after,body[data-theme="dark"]::after{content:"";position:fixed;inset:0;z-index:20000;pointer-events:none;opacity:.16;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 180 180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.82%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27 opacity=%27.28%27/%3E%3C/svg%3E");background-size:180px 180px}
 /* Smooth, uninterrupted material surfaces; individual themes add deliberate non-dot finishes. */
@@ -210,27 +209,20 @@ body[data-theme="dark"] .mo-settings,body[data-theme="dark"] .panel{box-shadow:0
 body[data-theme="aurora"] #moShell{background-image:radial-gradient(ellipse at 78% 12%,rgba(151,119,205,.20),transparent 34%),radial-gradient(ellipse at 12% 88%,rgba(67,145,166,.13),transparent 38%)}
 body[data-theme="aurora"] #table{background-image:radial-gradient(ellipse at 50% 50%,rgba(142,117,204,.13),transparent 65%)}
 body[data-theme="aurora"] .mo-settings,body[data-theme="aurora"] .panel{box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px rgba(218,205,255,.08)}
-/* Glass: transparent panes over a visible neutral backdrop; specular edge and double reflection. */
-body[data-theme="glass"] #moShell{background-color:#383936;background-image:radial-gradient(ellipse at 22% 18%,rgba(255,255,255,.12),transparent 38%),radial-gradient(ellipse at 82% 84%,rgba(0,0,0,.14),transparent 44%),repeating-linear-gradient(135deg,transparent 0 42px,rgba(255,255,255,.018) 43px 44px)}
-body[data-theme="glass"] .mo-settings,body[data-theme="glass"] .panel,body[data-theme="glass"] .audio-library,body[data-theme="glass"] dialog,body[data-theme="glass"] .mo-card,body[data-theme="glass"] .mo-board-card,body[data-theme="glass"] .audio-stage,body[data-theme="glass"] #hint,body[data-theme="glass"] .audio-deck{background-color:rgba(245,243,235,.075)!important;background-image:linear-gradient(110deg,rgba(255,255,255,.13),transparent 24%,transparent 76%,rgba(255,255,255,.035))!important;backdrop-filter:blur(5px) saturate(108%);-webkit-backdrop-filter:blur(5px) saturate(108%);border:1px solid rgba(255,255,255,.38);box-shadow:inset 1px 1px 0 rgba(255,255,255,.48),inset -1px -1px 0 rgba(255,255,255,.10),0 10px 26px rgba(0,0,0,.18)}
-body[data-theme="glass"] button,body[data-theme="glass"] .filebtn{background-color:rgba(245,243,235,.19)!important;background-image:none!important;border:1px solid rgba(255,255,255,.48);box-shadow:inset 1px 1px 0 rgba(255,255,255,.42),0 2px 7px rgba(0,0,0,.14)}
-body[data-theme="glass"] button:hover{background-color:rgba(255,255,255,.28)!important}
-body[data-theme="glass"] select,body[data-theme="glass"] select option{background:#e7e4dc!important;color:#292a28!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;opacity:1!important}
 /* Pomegranate Study: oxblood lacquer, muted rosewood and aged brass. */
 body[data-theme="pomegranate"] #moShell{background-image:radial-gradient(ellipse at 18% 20%,rgba(166,83,93,.15),transparent 42%),radial-gradient(ellipse at 84% 78%,rgba(194,151,93,.10),transparent 40%)}
 body[data-theme="pomegranate"] .mo-settings,body[data-theme="pomegranate"] .panel,body[data-theme="pomegranate"] .mo-card{box-shadow:0 9px 24px rgba(0,0,0,.24),inset 0 1px rgba(255,231,211,.06)}
-/* Night Orchard: dark leaf-green, weathered bark and small amber accents. */
-body[data-theme="orchard"] #moShell{background-image:radial-gradient(ellipse at 18% 24%,rgba(95,132,76,.17),transparent 44%),radial-gradient(ellipse at 82% 78%,rgba(180,126,60,.10),transparent 42%)}
-body[data-theme="orchard"] .mo-settings,body[data-theme="orchard"] .panel,body[data-theme="orchard"] .mo-card{box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(222,205,151,.055)}
+/* Cobalt Observatory: midnight enamel, blue steel and restrained copper hardware. */
+body[data-theme="observatory"] #moShell{background-image:radial-gradient(ellipse at 16% 18%,rgba(47,105,153,.22),transparent 43%),radial-gradient(ellipse at 88% 82%,rgba(173,111,75,.13),transparent 40%),radial-gradient(ellipse at 58% 4%,rgba(116,156,188,.10),transparent 46%)}
+body[data-theme="observatory"] .mo-settings,body[data-theme="observatory"] .panel,body[data-theme="observatory"] .mo-card{box-shadow:0 9px 25px rgba(0,0,0,.27),inset 0 1px rgba(208,229,243,.07)}
 /* Theme-owned shape language and restrained ambient motion. */
 body[data-theme="light"]{--mo-radius:5px;--mo-radius-small:3px;--mo-motion:220ms}
 body[data-theme="dark"]{--mo-radius:3px;--mo-radius-small:2px;--mo-motion:180ms}
 body[data-theme="moss"]{--mo-radius:11px;--mo-radius-small:7px;--mo-motion:520ms}
 body[data-theme="briarwood"]{--mo-radius:2px;--mo-radius-small:1px;--mo-motion:300ms}
 body[data-theme="aurora"]{--mo-radius:15px;--mo-radius-small:9px;--mo-motion:700ms}
-body[data-theme="glass"]{--mo-radius:18px;--mo-radius-small:12px;--mo-motion:420ms}
 body[data-theme="pomegranate"]{--mo-radius:8px;--mo-radius-small:4px;--mo-motion:560ms}
-body[data-theme="orchard"]{--mo-radius:10px;--mo-radius-small:6px;--mo-motion:480ms}
+body[data-theme="observatory"]{--mo-radius:6px;--mo-radius-small:3px;--mo-motion:360ms}
 body[data-theme] button,body[data-theme] select,body[data-theme] input,body[data-theme] .filebtn{border-radius:var(--mo-radius-small)}
 body[data-theme] .mo-card,body[data-theme] .mo-settings,body[data-theme] .panel,body[data-theme] .audio-library,body[data-theme] .audio-deck,body[data-theme] .audio-stage,body[data-theme] dialog,body[data-theme] .mo-board-card{border-radius:var(--mo-radius)}
 body[data-theme] .mo-card,body[data-theme] button,body[data-theme] .panel,body[data-theme] .mo-settings{transition:background-color var(--mo-motion) ease,border-color var(--mo-motion) ease,box-shadow var(--mo-motion) ease,border-radius var(--mo-motion) ease,transform var(--mo-motion) ease}
@@ -243,7 +235,6 @@ body[data-theme="briarwood"] .mo-brand{animation:briar-glint 8s ease-in-out infi
 @keyframes aurora-drift{0%,100%{background-position:0% 0%,100% 100%}50%{background-position:8% 4%,92% 96%}}
 body[data-theme="aurora"] #moShell{background-size:120% 120%,120% 120%;animation:aurora-drift 18s ease-in-out infinite}
 @keyframes glass-sheen{0%,100%{box-shadow:inset 1px 1px 0 rgba(255,255,255,.34),0 5px 16px rgba(0,0,0,.12)}50%{box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),0 7px 20px rgba(0,0,0,.16)}}
-body[data-theme="glass"] .mo-card{animation:glass-sheen 9s ease-in-out infinite}
 /* Hover, focus, press and selection feedback. */
 body[data-theme] button,body[data-theme] select,body[data-theme] .mo-card,body[data-theme] .audio-vinyl,body[data-theme] .audio-track{transition:transform var(--mo-motion) ease,background-color var(--mo-motion) ease,border-color var(--mo-motion) ease,box-shadow var(--mo-motion) ease}
 body[data-theme] button:hover,body[data-theme] .mo-card:hover,body[data-theme] .audio-vinyl:hover,body[data-theme] .audio-track:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.16)}
@@ -262,7 +253,8 @@ body[data-theme="aurora"]::after{content:"";position:fixed;inset:0;z-index:20002
 @keyframes arcane-lightning{0%,91%,100%{opacity:0}92%{opacity:.8}93%{opacity:.12}94%{opacity:.55}95%{opacity:0}97%{opacity:.35}98%{opacity:0}}92%{opacity:.8}93%{opacity:.12}94%{opacity:.55}95%{opacity:0}97%{opacity:.35}98%{opacity:0}}
 /* Pomegranate Study's ambient colour pools drift very slowly. */
 body[data-theme="pomegranate"] #moShell{background-size:160% 160%,160% 160%;animation:pomegranate-drift 54s ease-in-out infinite alternate}
-body[data-theme="orchard"] #moShell{background-size:170% 170%,170% 170%;animation:orchard-drift 62s ease-in-out infinite alternate}
+body[data-theme="observatory"] #moShell{background-size:175% 175%,175% 175%,180% 180%;animation:observatory-drift 48s ease-in-out infinite alternate}
+@keyframes observatory-drift{from{background-position:0% 12%,100% 88%,40% 0%}to{background-position:100% 88%,0% 12%,70% 100%}}
 @keyframes orchard-drift{from{background-position:0% 12%,100% 88%}to{background-position:100% 88%,0% 12%}}
 @keyframes pomegranate-drift{from{background-position:0% 10%,100% 90%}to{background-position:100% 90%,0% 10%}}
 @media(prefers-reduced-motion:reduce){body[data-theme] *,body[data-theme] *::before,body[data-theme] *::after{animation:none!important;transition:none!important}}
@@ -296,7 +288,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  <div class="mo-wrap" id="moSettings" hidden>
   <button class="mo-back" id="settingsBack">← Back</button><div class="mo-settings"><h2>Settings</h2>
    <h3>Appearance</h3>
-   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="glass">Glass</option><option value="pomegranate">Pomegranate Study</option><option value="orchard">Night Orchard</option></select></label>
+   <label>Theme<select id="moTheme"><option value="light">Porcelain</option><option value="dark">Charcoal</option><option value="moss">Moss &amp; Candlelight</option><option value="briarwood">Briarwood Study</option><option value="aurora">Wizard’s Tower</option><option value="pomegranate">Pomegranate Study</option><option value="observatory">Cobalt Observatory</option></select></label>
    <label>Text size<select id="moText"><option value="12px">Small</option><option value="14px">Normal</option><option value="16px">Large</option><option value="18px">Extra large</option></select></label>
    <h3>Board &amp; history</h3>
    <label>Autosave<input id="settingAutosave" type="checkbox"></label>
@@ -357,9 +349,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('mindopera-settings')||'{}')}}catch(_){}
  function save(){try{localStorage.setItem('mindopera-settings',JSON.stringify(prefs))}catch(_){}}
  function apply(){
-  if (!['light','dark','moss','briarwood','aurora','glass','pomegranate','orchard'].includes(prefs.theme)) prefs.theme='dark';
+  if (!['light','dark','moss','briarwood','aurora','pomegranate','observatory'].includes(prefs.theme)) prefs.theme='dark';
   document.body.dataset.theme=prefs.theme;
-  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',glass:'#383936',pomegranate:'#321b25',orchard:'#17231d'};
+  const themeColors={light:'#e9e6df',dark:'#202224',moss:'#18251d',briarwood:'#241d19',aurora:'#090d1b',pomegranate:'#321b25',observatory:'#101b30'};
   const themeMeta=document.querySelector('meta[name="theme-color"]');
   if(themeMeta)themeMeta.content=themeColors[prefs.theme]||themeColors.dark;
   document.documentElement.style.setProperty('--mo-font',prefs.text);
