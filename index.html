@@ -530,8 +530,8 @@ document.querySelectorAll('[data-fold]').forEach(b => {
 /* ===== [S05] undo: paint, presets, tokens, stairs, tray and overlays ===== */
 // Full-board snapshots make every edit, including floor changes, reversible in both directions.
 const snap = () => JSON.parse(JSON.stringify(mapData()));
-function pushUndo() {
-  undoStack.push(snap());
+function pushUndo(before) {
+  undoStack.push(before || snap());
   if (undoStack.length > 100) undoStack.shift();
   redoStack = [];
   markDirty();
@@ -1596,7 +1596,7 @@ function setGrid() {
     z.col = Math.min(z.col, cols - 1); z.row = Math.min(z.row, rows - 1); z.w = Math.min(z.w, cols - z.col); z.h = Math.min(z.h, rows - z.row);
   });
   const f = floorObj(curFloor); terrain = f.terrain; tokens = f.tokens;
-  undoStack = []; markDirty(); fit();
+  undoStack = []; redoStack = []; markDirty(); fit();
 }
 $('cols').onchange = setGrid; $('rows').onchange = setGrid;
 $('ftsq').onchange = e => { ftSq = Math.max(1, +e.target.value || 5); drawOver(); updateHits(); markDirty(); };
@@ -1656,7 +1656,7 @@ function applyMap(d) {    // put a saved setup (from mapData) on the table
   nextStairId = stairs.reduce((m, z) => Math.max(m, z.id), 0) + 1;
   nextFloorId = floors.reduce((m, f) => Math.max(m, f.id), 0) + 1;
   nextId = floors.flatMap(f => f.tokens).concat(stored).reduce((m, t) => Math.max(m, t.id), 0) + 1;
-  overlays = []; undoStack = []; zoom = 1; stairTex = ''; stairA = stairB = null;
+  overlays = []; undoStack = []; redoStack = []; zoom = 1; stairTex = ''; stairA = stairB = null;
   $('cols').value = cols; $('rows').value = rows; $('ftsq').value = ftSq;
   loadFloor(floorObj(d.curFloor) ? d.curFloor : floors[0].id);
   renderTray(); setTool('select'); fit(); $('table').scrollLeft = 0; $('table').scrollTop = 0;
