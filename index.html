@@ -208,7 +208,7 @@ body[data-theme="harbour"]{--felt:#c2d0d4;--bar:#e5edef;--ink:#20343b;--line:#9a
  const manifest={
   moss:{layers:[]},
   harbour:{layers:[
-   {type:'image',src:'./assets/harbour/staggered%20oak%20architextures.jpg',x:0,y:0,width:1,height:1,fit:'cover',opacity:.22}
+   {type:'image',src:'./assets/harbour/weathered_planks_diff_4k.jpg',x:0,y:0,width:1,height:1,fit:'cover',opacity:1}
   ]}
  };
  const host=document.createElement('div');
@@ -239,6 +239,37 @@ body[data-theme="harbour"]{--felt:#c2d0d4;--bar:#e5edef;--ink:#20343b;--line:#9a
   if(!ctx)return;
   ctx.clearRect(0,0,canvas.width,canvas.height);
   const elapsed=Math.max(0,now-startedAt),w=canvas.width,h=canvas.height;
+  if(document.body.dataset.theme==='harbour'&&active[0]?.media){
+   const img=active[0].media;
+   const waterY=Math.round(h*.62),postW=Math.min(w*.72,900*dpr),postX=(w-postW)/2;
+   ctx.fillStyle='#263f43';ctx.fillRect(0,0,w,h);
+   ctx.save();
+   ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=34*dpr;ctx.shadowOffsetX=12*dpr;
+   ctx.fillStyle='#49372a';ctx.fillRect(postX,0,postW,h);
+   ctx.restore();
+   ctx.save();ctx.beginPath();ctx.rect(postX,0,postW,h);ctx.clip();
+   drawFit(img,{fit:'cover'},postX,0,postW,h,0,0,mediaWidth(img),mediaHeight(img));
+   ctx.fillStyle='rgba(30,20,13,.30)';ctx.fillRect(postX,0,postW,h);
+   const bevel=Math.max(12*dpr,postW*.025);
+   ctx.fillStyle='rgba(12,9,7,.38)';ctx.fillRect(postX,0,bevel,h);ctx.fillRect(postX+postW-bevel,0,bevel,h);
+   ctx.fillStyle='rgba(255,224,177,.10)';ctx.fillRect(postX+bevel,0,3*dpr,h);
+   ctx.restore();
+   ctx.fillStyle='rgba(17,48,53,.86)';ctx.fillRect(0,waterY,w,h-waterY);
+   ctx.fillStyle='rgba(7,25,29,.28)';ctx.fillRect(postX,waterY,postW,h-waterY);
+   ctx.strokeStyle='rgba(177,211,202,.28)';ctx.lineWidth=1.4*dpr;
+   for(let i=0;i<9;i++){
+    const y=waterY+(i*19+8)*dpr;
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+   }
+   ctx.strokeStyle='rgba(205,226,216,.18)';ctx.lineWidth=2*dpr;
+   for(let i=0;i<7;i++){
+    const y=waterY+(i*27+3)*dpr,span=(w*.08)+(i%3)*w*.04;
+    const x=(i*173*dpr)%(Math.max(1,w-span));
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+span*.5,y-3*dpr,x+span,y);ctx.stroke();
+   }
+   ctx.fillStyle='rgba(5,18,21,.22)';ctx.fillRect(0,waterY-5*dpr,w,10*dpr);
+   return;
+  }
   for(const layer of active){
    let img=layer.media,sx=0,sy=0,sw=mediaWidth(img),sh=mediaHeight(img);
    if(layer.type==='sequence'){
