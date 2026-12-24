@@ -68,8 +68,10 @@ canvas{display:block;touch-action:none}
 #ov{position:absolute;left:0;top:0;pointer-events:none}
 #tokens{position:absolute;inset:0;pointer-events:none}
 .tok{position:absolute;pointer-events:auto;cursor:grab;touch-action:none;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000,0 2px 5px rgba(0,0,0,.5);background-size:cover;user-select:none}
-.tok.sel{box-shadow:0 0 0 2px #ffd34d,0 0 0 3px #000}\n.selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
-.tok.hit{box-shadow:0 0 0 3px #ff3b30,0 0 0 4px #000}\n.tok-rotate-handle{position:absolute;z-index:180;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;font:16px/1 sans-serif;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle:active{cursor:grabbing}
+.tok.sel{box-shadow:0 0 0 2px #ffd34d,0 0 0 3px #000}
+.selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
+.tok.hit{box-shadow:0 0 0 3px #ff3b30,0 0 0 4px #000}
+.tok-rotate-handle{position:absolute;z-index:180;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;font:16px/1 sans-serif;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle:active{cursor:grabbing}
 #board.inert .tok,#board.tlock .tok{pointer-events:none}
 /* [C5] Layers panel, tray items, drag ghost, bottom bar */
 .ly{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:7px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
@@ -243,6 +245,8 @@ body[data-theme="aurora"]{--mo-radius:15px;--mo-radius-small:9px;--mo-motion:420
 body[data-theme] button,body[data-theme] select,body[data-theme] input,body[data-theme] .filebtn{border-radius:var(--mo-radius-small)}
 body[data-theme] .mo-card,body[data-theme] .mo-settings,body[data-theme] .panel,body[data-theme] .audio-library,body[data-theme] .audio-deck,body[data-theme] .audio-stage,body[data-theme] dialog,body[data-theme] .mo-board-card{border-radius:var(--mo-radius)}
 /* Only interactive surfaces animate; static panels never transition. */
+/* The map itself is static: motion is reserved for interface controls, not grid or tokens. */
+body[data-theme] #board,body[data-theme] #board *,body[data-theme] #board::before,body[data-theme] #board::after{animation:none!important;transition:none!important}
 body[data-theme] button,body[data-theme] select,body[data-theme] .mo-card,body[data-theme] .audio-vinyl,body[data-theme] .audio-track{transition:transform var(--mo-motion) ease,opacity var(--mo-motion) ease}
 body[data-theme] button:hover,body[data-theme] .mo-card:hover,body[data-theme] .audio-vinyl:hover,body[data-theme] .audio-track:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.16)}
 body[data-theme="aurora"] button:hover{transform:translateY(-3px)}
@@ -314,7 +318,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.39">v3.39</div>
+<div id="moVersion" aria-label="Mind Opera version 3.40">v3.40</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
