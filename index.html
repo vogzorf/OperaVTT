@@ -195,6 +195,21 @@ body[data-theme="dark"]{--tray-shell:linear-gradient(180deg,#35393b 0%,#282b2d 2
 body[data-theme="light"]{--tray-shell:linear-gradient(180deg,#fffefa 0%,#eeeae1 28%,#ddd8cc 100%);--tray-rim:#c5bfb2;--tray-lip:rgba(255,255,255,.9);--tray-title-shadow:rgba(255,255,255,.8);--tray-well:linear-gradient(180deg,#d4cfc4 0%,#e7e2d8 100%);--tray-well-rim:#c2bcae;--tray-well-shadow:rgba(94,82,61,.22);--tray-well-lip:rgba(255,255,255,.75);--tray-well-foot:rgba(255,255,255,.65);--tray-scroll:#aaa394;--tray-token-edge:rgba(70,68,61,.42);--tray-token-inner:rgba(255,255,255,.38);--tray-drop-edge:#77786e;--tray-drop-wash:rgba(95,95,85,.08)}
 body[data-theme="aurora"]{--tray-shell:linear-gradient(180deg,#252a45 0%,#171b31 28%,#101426 100%);--tray-rim:#514e70;--tray-lip:rgba(222,210,255,.13);--tray-title-shadow:rgba(0,0,0,.65);--tray-well:linear-gradient(180deg,#0c1020 0%,#171b30 100%);--tray-well-rim:#090c19;--tray-well-shadow:rgba(0,0,0,.78);--tray-well-lip:rgba(205,190,255,.08);--tray-well-foot:rgba(196,179,244,.07);--tray-scroll:#68648c;--tray-token-edge:rgba(210,202,232,.44);--tray-token-inner:rgba(0,0,0,.62);--tray-drop-edge:#aaa0c8;--tray-drop-wash:rgba(204,190,245,.09)}
 @media(max-width:760px){#tray{gap:7px;padding:8px 9px 10px}#tray>.content{flex-basis:100%;flex-wrap:wrap;gap:7px}#trayItems{flex-basis:100%;min-height:56px;gap:9px;padding:7px 9px}}
+/* Tray picker: a single physical well with a circular, arrow-driven tray carousel. */
+#tray{display:flex;flex-direction:column;flex:none;gap:6px;padding:7px 12px 10px}
+#tray .tray-head{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;min-height:30px;position:relative}
+#tray .tray-head .pt{min-width:0;max-width:min(60vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:15px;letter-spacing:.035em}
+#tray .tray-nav{width:30px;height:28px;min-width:30px;padding:0;border-radius:50%;display:grid;place-items:center;font:26px/1 Georgia,serif;background:var(--tray-well);border-color:var(--tray-rim);box-shadow:inset 0 1px 2px var(--tray-well-shadow),0 1px 2px rgba(0,0,0,.18)}
+#tray .tray-nav:hover:not(:disabled){transform:translateY(-1px);border-color:var(--tray-scroll)}
+#tray .tray-nav:disabled{opacity:.25;cursor:default}
+#tray .tray-head>.fold{position:absolute;right:0}
+#tray .tray-stage{width:100%;min-width:0}
+#trayItems{width:100%;min-height:70px;justify-content:flex-start}
+#tray.col{min-height:34px;height:34px;padding:3px 8px;flex-direction:row;overflow:hidden}
+#tray.col .tray-head{width:100%;min-height:26px}
+#tray.col .tray-head .pt,#tray.col .tray-nav,#tray.col .tray-stage{display:none}
+#tray.col .tray-head>.fold{position:static;margin:auto}
+@media(max-width:760px){#tray{gap:5px;padding:6px 8px 8px}#tray .tray-head{min-height:27px}#trayItems{min-height:58px;padding:7px 9px}}
 @media(max-width:420px){#tray>.content>label{font-size:12px}#trayItems{min-height:52px}}
 </style>
 </head>
@@ -340,7 +355,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 4.0">v4.0.1</div>
+<div id="moVersion" aria-label="Mind Opera version 4.0">v4.0.2</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -420,7 +435,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
     <label>Feet per square <input id="ftsq" type="number" min="1" value="5"></label>
     <button data-act="addToken">Add token</button>
     <button data-act="shortcuts">Shortcuts</button>
-    <label>Active tray <select id="traySelect" title="Choose the token tray for this grid"></select></label>
     <label>New token size <select id="tw" title="Width in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select> × <select id="th" title="Height in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 
     <span class="grp">Floor <button data-act="floorDown" title="Go down a floor">▼</button><b id="floorNm">Floor 1</b><button data-act="floorUp" title="Go up a floor">▲</button></span>
@@ -492,9 +506,14 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 </div>
 
 <!-- [H3] TOKEN TRAY: new token size, stored tokens -->
-<section class="panel hbar" id="tray">
-  <button class="fold" data-fold="bottom"></button><span class="pt" id="trayTitle">Token tray</span>
-  <div class="content"><div id="trayItems"></div></div>
+<section class="panel" id="tray">
+  <div class="tray-head">
+    <button class="tray-nav" id="trayPrev" type="button" title="Previous tray" aria-label="Previous tray">‹</button>
+    <span class="pt" id="trayTitle">Main tray</span>
+    <button class="tray-nav" id="trayNext" type="button" title="Next tray" aria-label="Next tray">›</button>
+    <button class="fold" data-fold="bottom" title="Fold tray"></button>
+  </div>
+  <div class="tray-stage"><div id="trayItems"></div></div>
 </section>
 <!-- [H4] BOTTOM BAR: tool hint, overlay summary (#status), short messages (#msg) -->
 <div id="hint"><span id="hintText"></span><b id="status"></b><b id="msg"></b><span id="autosaveStatus" aria-live="polite">Autosave ready</span></div>
@@ -1316,20 +1335,15 @@ function loadActiveTray() {
   stored = JSON.parse(JSON.stringify(active.tokens || []));
   renderTray();
 }
-function syncTraySelect() {
-  const select = $('traySelect'); if (!select) return;
-  const signature = trayLibrary.map(t => t.id + ':' + t.name).join('|');
-  if (select.dataset.signature !== signature) {
-    select.innerHTML = '';
-    trayLibrary.forEach(t => { const option = document.createElement('option'); option.value = t.id; option.textContent = t.name; select.appendChild(option); });
-    select.dataset.signature = signature;
-  }
-  select.value = activeTrayId || '';
+function cycleTray(direction) {
+  if (trayLibrary.length < 2) return;
+  const current = trayLibrary.findIndex(t => t.id === activeTrayId);
+  const next = (current + direction + trayLibrary.length) % trayLibrary.length;
+  switchTray(trayLibrary[next].id);
 }
 function switchTray(id) {
   if (!trayLibrary.some(t => t.id === id) || id === activeTrayId) return;
   persistActiveTray(); activeTrayId = id; undoStack = []; redoStack = []; loadActiveTray(); saveTrayLibrary(); markDirty();
-  msg('Using tray: ' + trayLibrary.find(t => t.id === id).name);
 }
 function initTrayLibrary() {
   let saved = null;
@@ -1341,8 +1355,9 @@ function initTrayLibrary() {
     const id = 'tray-' + Date.now();
     trayLibrary = [{id, name:'Main tray', tokens:JSON.parse(JSON.stringify(stored))}]; activeTrayId = id; saveTrayLibrary();
   }
-  loadActiveTray(); syncTraySelect();
-  const select = $('traySelect'); if (select) select.onchange = () => switchTray(select.value);
+  loadActiveTray();
+  $('trayPrev').onclick = () => cycleTray(-1);
+  $('trayNext').onclick = () => cycleTray(1);
 }
 function renderTrayLibraryCards() {
   const box = $('trayLibraryList'); if (!box) return;
@@ -1382,9 +1397,11 @@ function createTray() {
 window.MindOperaTrays = {render:renderTrayLibraryCards, create:createTray};
 function renderTray() {
   const box = $('trayItems'); box.innerHTML = '';
-  syncTraySelect();
   const activeTray = trayLibrary.find(t => t.id === activeTrayId);
-  $('trayTitle').textContent = (activeTray?.name || 'Token tray') + (stored.length ? ' (' + stored.length + ')' : '');
+  $('trayTitle').textContent = activeTray?.name || 'Token tray';
+  $('trayPrev').disabled = $('trayNext').disabled = trayLibrary.length < 2;
+  $('trayPrev').setAttribute('aria-label', 'Previous tray' + (trayLibrary.length > 1 ? ': ' + trayLibrary[(trayLibrary.findIndex(t=>t.id===activeTrayId)-1+trayLibrary.length)%trayLibrary.length].name : ''));
+  $('trayNext').setAttribute('aria-label', 'Next tray' + (trayLibrary.length > 1 ? ': ' + trayLibrary[(trayLibrary.findIndex(t=>t.id===activeTrayId)+1)%trayLibrary.length].name : ''));
   stored.forEach(t => {
     const d = document.createElement('div'); d.className = 'thumb';
     const tk = 42 / Math.max(t.w, t.h);
