@@ -99,7 +99,6 @@ input[type=file]{display:none}
 #tabFloors label{align-items:center}
 .stairprev.none{display:flex;align-items:center;justify-content:center;font-size:11px;border-style:dashed;opacity:.8}
 .srow{display:flex;gap:4px}
-#moTutorialOpen{margin:14px auto 0}
 .srow button:first-child{flex:1;text-align:left}
 .stairprev{width:44px;height:44px;flex:none;border:2px solid var(--line);border-radius:4px;background-size:100% 100%}
 .filebtn{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border:2px dashed var(--on);border-radius:6px;background:var(--btn);color:var(--ink);font-weight:bold;text-align:center;cursor:pointer}
@@ -510,13 +509,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 
 <div id="ctx" role="menu" hidden></div>
 
-<!-- Save dialog -->
-<dialog id="savedlg">
-  <h3>Save your setup</h3>
-  <p>This saves the whole table (all floors, tokens, sheets and staircases) as one HTML file. Open that file later to carry on where you stopped.</p>
-  <p id="saveNote"></p>
-  <div class="row"><button id="saveReplace">Replace a previous save…</button><button id="saveNew">Save as a new file…</button><button id="saveClose">Close</button></div>
-</dialog>
+
 
 <!-- Character sheet: Markdown editor + preview for one token -->
 <dialog id="sdlg" class="sheet">
