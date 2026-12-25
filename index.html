@@ -355,7 +355,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 4.0.3">v4.0.3</div>
+<div id="moVersion" aria-label="Mind Opera version 4.0.3">v4.0.4</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1397,8 +1397,14 @@ function renderTrayLibraryCards() {
   });
 }
 function createTray() {
+  if (!Array.isArray(trayLibrary)) trayLibrary = [];
+  if (!trayLibrary.some(t => t.id === 'main')) trayLibrary.unshift({id:'main', name:'Main tray', tokens:[]});
   const name = prompt('Name this tray', 'New tray'); if (!name || !name.trim()) return;
-  trayLibrary.push({id:'tray-' + Date.now() + '-' + Math.random().toString(36).slice(2), name:name.trim().slice(0,60), tokens:[]});
+  const created = {id:'tray-' + Date.now() + '-' + Math.random().toString(36).slice(2), name:name.trim().slice(0,60), tokens:[]};
+  trayLibrary.push(created);
+  persistActiveTray();
+  activeTrayId = created.id;
+  loadActiveTray();
   saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
 }
 window.MindOperaTrays = {render:renderTrayLibraryCards, create:createTray};
@@ -2165,7 +2171,7 @@ function resumeLastSession() {
     if (!data && SAVED) data = SAVED;
     if (data && (!Array.isArray(data.floors) || !data.floors.length)) throw new Error('Saved board data is incomplete');
     if (data) applyMap(data);
-    initTrayLibrary();
+    loadActiveTray();
     if (!data) startBlankBoard();
     else { renderTokens(); renderTray(); }
     $('moHome').hidden = true; $('moBoards').hidden = true; $('moTrays').hidden = true; $('moSettings').hidden = true;
@@ -2183,6 +2189,13 @@ function startBlankBoard() {
   markDirty(); $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square';
 }
 window.MindOperaBoards = { openPresets: renderBoardPresetCards, savePreset: saveBoardPreset, resume: resumeLastSession, startNew: startBlankBoard };
+// Bind core navigation here, after the board and tray APIs exist. This avoids
+// the home-screen handlers racing the main grid script during startup.
+$('boardResume').onclick = resumeLastSession;
+$('boardNew').onclick = startBlankBoard;
+$('trayCreate').onclick = createTray;
+$('trayPrev').onclick = () => cycleTray(-1);
+$('trayNext').onclick = () => cycleTray(1);
 
 /* ===== [S19] start-up ===== */
 loadBindings(); grids(false); initFloors(); renderLayers(); renderFloors(); renderTray(); refreshKeys(); setTool('select'); fit();
