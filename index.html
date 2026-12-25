@@ -355,7 +355,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 4.0">v4.0.2</div>
+<div id="moVersion" aria-label="Mind Opera version 4.0.3">v4.0.3</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1348,13 +1348,20 @@ function switchTray(id) {
 function initTrayLibrary() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('mindopera-trays-v1') || 'null'); } catch (_) {}
-  if (saved && Array.isArray(saved.trays) && saved.trays.length) {
-    trayLibrary = saved.trays.filter(t => t && typeof t.id === 'string' && typeof t.name === 'string').map(t => ({...t, tokens:Array.isArray(t.tokens)?t.tokens:[]}));
-    activeTrayId = trayLibrary.some(t => t.id === saved.activeId) ? saved.activeId : trayLibrary[0]?.id;
-  } else {
-    const id = 'tray-' + Date.now();
-    trayLibrary = [{id, name:'Main tray', tokens:JSON.parse(JSON.stringify(stored))}]; activeTrayId = id; saveTrayLibrary();
+  const valid = saved && Array.isArray(saved.trays)
+    ? saved.trays.filter(t => t && typeof t.id === 'string' && typeof t.name === 'string').map(t => ({...t, tokens:Array.isArray(t.tokens)?t.tokens:[]})) : [];
+  trayLibrary = valid;
+  let main = trayLibrary.find(t => t.id === 'main' || t.name.trim().toLowerCase() === 'main tray');
+  if (main) { main.id = 'main'; main.name = 'Main tray'; }
+  else {
+    main = {id:'main', name:'Main tray', tokens:valid.length ? [] : JSON.parse(JSON.stringify(stored))};
+    trayLibrary.push(main);
   }
+  trayLibrary = [main, ...trayLibrary.filter(t => t !== main)];
+  const previousActive = saved?.activeId;
+  activeTrayId = previousActive === main.id ? 'main'
+    : trayLibrary.some(t => t.id === previousActive) ? previousActive : 'main';
+  saveTrayLibrary();
   loadActiveTray();
   $('trayPrev').onclick = () => cycleTray(-1);
   $('trayNext').onclick = () => cycleTray(1);
@@ -1372,7 +1379,7 @@ function renderTrayLibraryCards() {
       $('moHome').hidden=true; $('moBoards').hidden=false; $('moTrays').hidden=true; $('moSettings').hidden=true;
       window.MindOperaBoards?.openPresets();
     };
-    const rename = document.createElement('button'); rename.textContent = 'Rename'; rename.onclick = () => {
+    const rename = document.createElement('button'); rename.textContent = 'Rename'; rename.disabled = tray.id === 'main'; rename.title = tray.id === 'main' ? 'Main tray is permanent' : 'Rename tray'; rename.onclick = () => {
       const value = prompt('Rename this tray', tray.name); if (!value || !value.trim()) return;
       tray.name = value.trim().slice(0,60); saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
     };
@@ -1380,8 +1387,8 @@ function renderTrayLibraryCards() {
       const copy = JSON.parse(JSON.stringify(tray)); copy.id = 'tray-' + Date.now() + '-' + Math.random().toString(36).slice(2); copy.name = tray.name + ' copy';
       trayLibrary.push(copy); saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
     };
-    const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.disabled = trayLibrary.length <= 1; remove.title = trayLibrary.length <= 1 ? 'Keep at least one tray' : 'Delete this tray'; remove.onclick = () => {
-      if (trayLibrary.length <= 1 || !confirm('Delete tray "' + tray.name + '"?')) return;
+    const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.disabled = tray.id === 'main' || trayLibrary.length <= 1; remove.title = tray.id === 'main' ? 'Main tray is permanent' : trayLibrary.length <= 1 ? 'Keep at least one tray' : 'Delete this tray'; remove.onclick = () => {
+      if (tray.id === 'main' || trayLibrary.length <= 1 || !confirm('Delete tray "' + tray.name + '"?')) return;
       trayLibrary = trayLibrary.filter(t => t.id !== tray.id);
       if (activeTrayId === tray.id) { activeTrayId = trayLibrary[0].id; loadActiveTray(); }
       saveTrayLibrary(); renderTrayLibraryCards(); renderTray(); markDirty();
@@ -2153,11 +2160,20 @@ function saveBoardPreset() {
 }
 function resumeLastSession() {
   try {
-    const data = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null');
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem('mindopera-square-v1') || 'null'); } catch (_) {}
+    if (!data && SAVED) data = SAVED;
+    if (data && (!Array.isArray(data.floors) || !data.floors.length)) throw new Error('Saved board data is incomplete');
     if (data) applyMap(data);
-    loadActiveTray();
-    $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square';
-  } catch (e) { msg('The last session could not be recovered.'); }
+    initTrayLibrary();
+    if (!data) startBlankBoard();
+    else { renderTokens(); renderTray(); }
+    $('moHome').hidden = true; $('moBoards').hidden = true; $('moTrays').hidden = true; $('moSettings').hidden = true;
+    document.body.dataset.view = 'square';
+  } catch (e) {
+    console.error('Mind Opera session recovery failed:', e);
+    msg('The last session could not be recovered. Your saved data has been left untouched.');
+  }
 }
 function startBlankBoard() {
   const w = 20, h = 14;
