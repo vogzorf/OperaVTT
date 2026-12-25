@@ -71,7 +71,7 @@ canvas{display:block;touch-action:none}
 .tok.sel{box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 0 2px #ffd34d}
 .selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
 .tok.hit{box-shadow:inset 0 0 0 2px #ff3b30}
-.tok-rotate-handle{position:absolute;z-index:180;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;font:16px/1 sans-serif;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle:active{cursor:grabbing}
+#tray.col{min-height:34px;height:34px;overflow:hidden;gap:8px}#tray.col .pt{display:none}#tray.col .fold{flex:none}.tok-rotate-handle{position:absolute;z-index:180;width:26px;height:26px;min-width:26px;min-height:26px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle svg{display:block}.tok-rotate-handle:active{cursor:grabbing}
 #board.inert .tok,#board.tlock .tok{pointer-events:none}
 /* [C5] Layers panel, tray items, drag ghost, bottom bar */
 .ly{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:7px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
@@ -205,8 +205,8 @@ body[data-theme="aurora"]{--tray-shell:linear-gradient(180deg,#252a45 0%,#171b31
 <style>
 :root{--mo-font:14px}
 body{font-size:var(--mo-font)}
-body[data-view="home"]> :not(#moShell):not(#moTutorial):not(#audioView):not(#moVersion):not(#moRain),body[data-view="settings"]> :not(#moShell):not(#moTutorial):not(#audioView):not(#moVersion):not(#moRain),body[data-view="trays"]> :not(#moShell):not(#moTutorial):not(#audioView):not(#moVersion):not(#moRain){display:none!important}
-body[data-view="audio"]> :not(#audioView):not(#moTutorial):not(#moVersion):not(#moRain){display:none!important}
+body[data-view="home"]> :not(#moShell):not(#audioView):not(#moVersion):not(#moRain),body[data-view="settings"]> :not(#moShell):not(#audioView):not(#moVersion):not(#moRain),body[data-view="trays"]> :not(#moShell):not(#audioView):not(#moVersion):not(#moRain){display:none!important}
+body[data-view="audio"]> :not(#audioView):not(#moVersion):not(#moRain){display:none!important}
 body[data-view="audio"] #moShell{display:none!important}
 body[data-view="square"] #moShell{display:none}
 /* Keep Map & Grid visible in square-board mode. */
@@ -300,7 +300,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <button class="mo-card" id="openAudio"><span class="mo-symbol" aria-hidden="true">♫</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
    <button class="mo-card" id="openSettings"><span class="mo-symbol" aria-hidden="true">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
    <button class="mo-card" id="openTrays"><span class="mo-symbol" aria-hidden="true">▤</span><b>Trays</b><small>Organise reusable collections of tokens for your grids.</small></button>
-  </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
+  </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p>
  </div>
  <div class="mo-wrap" id="moBoards" hidden>
   <button class="mo-back" id="boardsBack">← Back</button>
@@ -341,7 +341,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 4.0">v4.0</div>
+<div id="moVersion" aria-label="Mind Opera version 4.0">v4.0.1</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -361,18 +361,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   </footer>
  </section>
 </div>
-<!-- Shared getting-started guide: opened from the launcher and the board. -->
-<dialog id="moTutorial" class="sheet">
- <div class="row hd"><h3>MindOpera quick tutorial</h3><button id="moTutorialClose">Close</button></div>
- <div id="moTutorialBody">
-  <h3>1. Open your board</h3><p>Choose Square Grid from the home screen. MindOpera currently has one square-grid battle board. Your setup autosaves in this browser; use Back to return to the home screen.</p>
-  <h3>2. Set up the map</h3><p>On Square Grid, use the right-hand <b>Map &amp; Grid</b> panel to change the current floor's background colour or image, image fit, grid visibility, line colour, thickness and opacity. Each floor keeps its own background and grid settings.</p>
-  <h3>3. Pan and zoom</h3><p>Use the mouse wheel or zoom controls to zoom. Drag empty board space to pan around the map. Keep the pointer over the area you want to inspect when zooming.</p>
-  <h3>4. Add and move tokens</h3><p>Use Add token to create a marker, then drag it into position. Pick its size in the token tray first. Right-click a token for its character sheet, rotation (long tokens) or deletion; the default border colour is in Settings. Use the token tray to keep spare tokens off the map. The left panel contains drawing and measurement tools.</p>
-  <h3>5. Save and share</h3><p>Your board autosaves locally in this browser. Use Save setup to create a portable HTML copy of your table, and keep a backup before clearing browser data or moving to another computer.</p>
-  <h3>6. Appearance and floors</h3><p>Open Settings to change the theme, text size and default token border colour. In the board, use Map &amp; Grid on the right to change the active floor background colour or image, image fit, grid visibility, line colour, thickness and opacity. Parchment is generated from CSS textures and does not require an image file.</p>
- </div>
-</dialog>
+
 
 
 <script>
@@ -431,10 +420,11 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
     <label>Rows <input id="rows" type="number" min="1" max="72" value="14"></label>
     <label>Feet per square <input id="ftsq" type="number" min="1" value="5"></label>
     <button data-act="addToken">Add token</button>
-    <button data-act="save" title="Download your whole setup as one HTML file">Save setup</button>
-    <button data-act="shortcuts">Shortcuts</button><button id="squareTutorialOpen">Tutorial</button>
+    <button data-act="shortcuts">Shortcuts</button>
+    <label>Active tray <select id="traySelect" title="Choose the token tray for this grid"></select></label>
+    <label>New token size <select id="tw" title="Width in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select> × <select id="th" title="Height in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+
     <span class="grp">Floor <button data-act="floorDown" title="Go down a floor">▼</button><b id="floorNm">Floor 1</b><button data-act="floorUp" title="Go up a floor">▲</button></span>
-    <span class="grp">Zoom <button data-act="zoomOut" title="Zoom out (mouse wheel also zooms)">−</button><button data-act="zoomFit" title="Reset zoom to fit the screen"><span id="zoomLbl">100%</span></button><button data-act="zoomIn" title="Zoom in">+</button></span>
     <input id="imgFile" type="file" accept="image/*">
     <input id="stairRetex" type="file" accept="image/*">
   </div>
@@ -505,16 +495,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 <!-- [H3] TOKEN TRAY: new token size, stored tokens -->
 <section class="panel hbar" id="tray">
   <button class="fold" data-fold="bottom"></button><span class="pt" id="trayTitle">Token tray</span>
-  <div class="content">
-    <label>Active tray <select id="traySelect" title="Choose the token tray for this grid"></select></label>
-   <label>New token size
-      <select id="tw" title="Width in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select>
-      ×
-      <select id="th" title="Height in squares"><option>1</option><option>2</option><option>3</option><option>4</option></select>
-      squares
-    </label>
-    <div id="trayItems"></div>
-  </div>
+  <div class="content"><div id="trayItems"></div></div>
 </section>
 <!-- [H4] BOTTOM BAR: tool hint, overlay summary (#status), short messages (#msg) -->
 <div id="hint"><span id="hintText"></span><b id="status"></b><b id="msg"></b><span id="autosaveStatus" aria-live="polite">Autosave ready</span></div>
@@ -560,8 +541,7 @@ document.getElementById('moSquareBack').addEventListener('click',()=>{document.b
 </script>
 <script>
 // Tutorial launchers are bound after all three views exist in the document.
-['moTutorialOpen','squareTutorialOpen'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>document.getElementById('moTutorial').showModal())});
-document.getElementById('moTutorialClose').addEventListener('click',()=>document.getElementById('moTutorial').close());
+
 </script>
 <script>
 /* =====================================================================================================
@@ -624,7 +604,7 @@ const ACTIONS = [
   ['rotateToken', 'Rotate the selected long token 90°'], ['floorUp', 'Go up a floor'], ['floorDown', 'Go down a floor'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['zoomFit', 'Reset zoom'],
   ['addToken', 'Add token'], ['removeToken', 'Remove selected token (Backspace also works)'], ['tokenSize', 'Cycle new token size (square 1 to 4)'],
   ['undo', 'Undo'], ['redo', 'Redo'], ['clearOverlays', 'Clear overlays'], ['keep', 'Keep earlier overlays on or off'],
-  ['clearMap', 'Clear paint'], ['save', 'Save setup (download as HTML)'], ['shortcuts', 'Open this shortcuts list'],
+  ['clearMap', 'Clear paint'], ['shortcuts', 'Open this shortcuts list'],
   ['grid:cols+', 'Add a column'], ['grid:cols-', 'Remove a column'], ['grid:rows+', 'Add a row'], ['grid:rows-', 'Remove a row'],
   ['vis:background', 'Show or hide background layer'], ['vis:paint', 'Show or hide paint layer'],
   ['vis:tokens', 'Show or hide tokens layer'], ['vis:overlays', 'Show or hide overlays layer'],
@@ -1295,7 +1275,7 @@ function renderTokens() {
     d.addEventListener('pointercancel', () => { finish(); renderTokens(); });
     layer.appendChild(d);
     if(t.id===selected){
-      const handle=document.createElement('button');handle.type='button';handle.className='tok-rotate-handle';handle.textContent='⟳';handle.title='Drag to rotate in 90° steps';
+      const handle=document.createElement('button');handle.type='button';handle.className='tok-rotate-handle';handle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 1 0 1.2 4"/></svg>';handle.title='Drag to rotate in 90° steps';
       Object.assign(handle.style,{left:(t.col*cell+t.w*cell/2-11)+'px',top:(t.row*cell-24)+'px'});
       let startAngle=0,turns=0,centerX=0,centerY=0;
       handle.addEventListener('pointerdown',e=>{
@@ -2122,7 +2102,6 @@ function runAction(a) {
     case 'clearOverlays': if (overlays.length) { pushUndo(); overlays = []; drawOver(); updateHits(); } return;
     case 'keep': $('keep').checked = !$('keep').checked; return msg('Keep earlier overlays: ' + ($('keep').checked ? 'on' : 'off'));
     case 'clearMap': pushUndo(); grids(false); drawBase(); return;
-    case 'save': return openSaveDialog();
     case 'shortcuts': renderShortcuts(); return $('kdlg').showModal();
   }
 }
