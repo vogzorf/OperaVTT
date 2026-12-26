@@ -355,7 +355,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 4.0.5">v4.0.5</div>
+<div id="moVersion" aria-label="Mind Opera version 4.0.6">v4.0.6</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -402,11 +402,22 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  }
  function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moTrays').hidden=view!=='trays';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
  apply();show('home');
- $('openSquare').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
+ function runBoardAction(action){
+   const api=window.MindOperaBoards, target=$('msg');
+   try {
+     if(!api || typeof api[action]!=='function') throw new Error('Grid module did not register its board actions.');
+     api[action]();
+   } catch(error) {
+     console.error('[Mind Opera] Board action failed:',action,error);
+     if(target) target.textContent='Board action failed: '+(error?.message||String(error));
+     else alert('Board action failed: '+(error?.message||String(error)));
+   }
+ }
+ $('openSquare').onclick=()=>{show('boards');runBoardAction('openPresets')};
  $('boardsBack').onclick=()=>show('home');
- $('boardResume').onclick=()=>window.MindOperaBoards?.resume();
- $('boardNew').onclick=()=>window.MindOperaBoards?.startNew();
- $('boardPresetSave').onclick=()=>window.MindOperaBoards?.savePreset();
+ $('boardResume').onclick=()=>runBoardAction('resume');
+ $('boardNew').onclick=()=>runBoardAction('startNew');
+ $('boardPresetSave').onclick=()=>runBoardAction('savePreset');
  $('openShortcuts').onclick=()=>window.MindOperaShortcuts?.open();
  $('openAudio').onclick=()=>{show('audio');window.MindOperaAudio?.open()};
  $('openSettings').onclick=()=>show('settings');
@@ -556,6 +567,10 @@ document.getElementById('moSquareBack').addEventListener('click',()=>{document.b
 
 </script>
 <script>
+// Publish the board controls before grid startup. Function declarations below are hoisted,
+// so the launcher never silently loses its actions if a later startup step throws.
+window.MindOperaBoards = { openPresets: renderBoardPresetCards, savePreset: saveBoardPreset, resume: resumeLastSession, startNew: startBlankBoard };
+
 /* =====================================================================================================
    TABLE OF CONTENTS  (search for the [Sxx] code to jump to a section)
    [S00] Page capture and portable board export
