@@ -71,7 +71,7 @@ canvas{display:block;touch-action:none}
 .tok.sel{box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 0 2px #ffd34d}
 .selection-box{position:absolute;z-index:90;pointer-events:none;border:1px dashed var(--on);background:rgba(110,150,190,.13)}
 .tok.hit{box-shadow:inset 0 0 0 2px #ff3b30}
-.tok-rotate-handle{position:absolute;z-index:180;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;font:16px/1 sans-serif;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle:active{cursor:grabbing}
+.tok-rotate-handle{position:absolute;z-index:180;width:24px;height:24px;min-width:24px;min-height:24px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--on);box-shadow:0 1px 4px #0009;font:16px/1 sans-serif;cursor:grab;touch-action:none;pointer-events:auto}.tok-rotate-handle:active{cursor:grabbing}
 #board.inert .tok,#board.tlock .tok{pointer-events:none}
 /* [C5] Layers panel, tray items, drag ghost, bottom bar */
 .ly{background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:7px 8px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px}
@@ -110,24 +110,9 @@ input[type=file]{display:none}
 #ctx button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:4px;width:100%}
 #ctx button:hover,#ctx button:focus-visible{background:var(--btn);outline:1px solid var(--on)}
 #ctx button.danger{color:#c0392b}
-/* [C8] Character sheet dialog (editor and Markdown preview) */
 dialog.sheet{width:min(720px,94vw)}
 dialog.sheet .row.hd{justify-content:space-between}
 dialog.sheet h3{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#sText{display:block;width:100%;height:55vh;resize:vertical;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--btn);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px}
-#sPrev{height:55vh;overflow:auto;background:var(--btn);border:1px solid var(--line);border-radius:4px;padding:2px 16px}
-#sPrev h1,#sPrev h2,#sPrev h3,#sPrev h4{margin:.7em 0 .3em}
-#sPrev h1{font-size:1.5em;border-bottom:1px solid var(--line)}
-#sPrev h2{font-size:1.2em}
-#sPrev p{margin:.3em 0}
-#sPrev ul,#sPrev ol{margin:.3em 0;padding-left:1.4em}
-#sPrev ul.tl{list-style:none;padding-left:.2em}
-#sPrev li input{margin-right:6px;cursor:pointer}
-#sPrev table{border-collapse:collapse;margin:.5em 0}
-#sPrev th,#sPrev td{border:1px solid var(--line);padding:3px 10px;text-align:center}
-#sPrev th{background:var(--bar)}
-#sPrev code{background:var(--bar);padding:0 4px;border-radius:3px}
-#sPrev hr{border:0;border-top:1px solid var(--line)}
 /* [C9] Save dialog */
 #savedlg{width:min(520px,94vw)}
 #savedlg .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -352,7 +337,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 5.0">v5.02</div>
+<div id="moVersion" aria-label="Mind Opera version 5.0">v5.03</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -530,7 +515,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 <!-- [H4] BOTTOM BAR: tool hint, overlay summary (#status), short messages (#msg) -->
 <div id="hint"><span id="hintText"></span><b id="status"></b><b id="msg"></b><span id="autosaveStatus" aria-live="polite">Autosave ready</span></div>
 
-<!-- [H5] DIALOGS: paint preset, save, character sheet, keyboard shortcuts -->
+<!-- [H5] DIALOGS: paint preset, save, keyboard shortcuts -->
 <dialog id="pdlg">
   <h3 id="pTitle">Paint preset</h3>
   <div class="row"><input id="pName" type="text" placeholder="Name, for example Stone room"></div>
@@ -543,18 +528,9 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 <!-- Save dialog -->
 <dialog id="savedlg">
   <h3>Save your setup</h3>
-  <p>This saves the whole table (all floors, tokens, sheets and staircases) as one HTML file. Open that file later to carry on where you stopped.</p>
+  <p>This saves the whole table (all floors, tokens and staircases) as one HTML file. Open that file later to carry on where you stopped.</p>
   <p id="saveNote"></p>
   <div class="row"><button id="saveReplace">Replace a previous save…</button><button id="saveNew">Save as a new file…</button><button id="saveClose">Close</button></div>
-</dialog>
-
-<!-- Character sheet: Markdown editor + preview for one token -->
-<dialog id="sdlg" class="sheet">
-  <div class="row hd"><h3 id="sTitle">Character sheet</h3>
-    <div class="two"><button id="sEdit" class="on">Edit</button><button id="sView">Preview</button></div></div>
-  <textarea id="sText" spellcheck="false" placeholder="Write anything here, in Markdown."></textarea>
-  <div id="sPrev" hidden></div>
-  <div class="row"><button id="sClose" style="margin-left:auto">Close</button></div>
 </dialog>
 
 <!-- Keyboard shortcuts list -->
@@ -591,7 +567,6 @@ document.getElementById('moTutorialClose').addEventListener('click',()=>document
    [S11] Pointer input on the map: painting, erasing, drawing overlays and staircases with the mouse
    [S12] Tokens and the tray: token rendering and dragging, the tray, adding tokens, shared-staircase tokens, rotation
    [S13] Right-click menu: the pop-up menu used for tokens and staircases
-   [S14] Character sheet (Markdown text per token): per-token Markdown notes, editor, preview and converter
    [S15] Floors: several floors, switching, adding, deleting (all undoable)
    [S16] Staircases: staircase placement, textures, blocking rules, menus
    [S17] Grid size and saving: changing columns/rows; saving the whole table as one HTML file; loading it back
@@ -632,7 +607,7 @@ const ACTIONS = [
   ['newPreset', 'New preset'], ['editPreset', 'Edit selected preset'],
   ['tool:erase', 'Eraser'], ['tool:ruler', 'Ruler (exact)'], ['tool:walk', 'Walk ruler'], ['tool:cone', 'Cone'], ['tool:line', 'Line'],
   ['tool:sphere', 'Sphere'], ['tool:square', 'Square'], ['tool:rect', 'Rectangle overlay'], ['tool:stairs', 'Draw staircase'],
-  ['rotateToken', 'Rotate the selected long token 90°'], ['floorUp', 'Go up a floor'], ['floorDown', 'Go down a floor'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['zoomFit', 'Reset zoom'],
+['floorUp', 'Go up a floor'], ['floorDown', 'Go down a floor'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['zoomFit', 'Reset zoom'],
   ['addToken', 'Add token'], ['removeToken', 'Remove selected token (Backspace also works)'], ['tokenSize', 'Cycle new token size (square 1 to 4)'],
   ['undo', 'Undo'], ['redo', 'Redo'], ['clearOverlays', 'Clear overlays'], ['keep', 'Keep earlier overlays on or off'],
   ['clearMap', 'Clear paint'], ['save', 'Save setup (download as HTML)'], ['shortcuts', 'Open this shortcuts list'],
@@ -644,7 +619,7 @@ const ACTIONS = [
 ];
 const DEFAULT_KEYS = {
   'tool:select': 'V', 'tool:paint': 'B', presetNext: ']', presetPrev: '[', newPreset: 'N', editPreset: 'Shift+E',
-  'tool:erase': 'E', 'tool:ruler': 'R', 'tool:walk': 'M', 'tool:cone': 'C', 'tool:line': 'L', 'tool:sphere': 'O', 'tool:square': 'Q', 'tool:rect': 'X', 'tool:stairs': 'T', rotateToken: 'Shift+R', floorUp: 'PageUp', floorDown: 'PageDown', zoomIn: '=', zoomOut: '-', zoomFit: '0',
+  'tool:erase': 'E', 'tool:ruler': 'R', 'tool:walk': 'M', 'tool:cone': 'C', 'tool:line': 'L', 'tool:sphere': 'O', 'tool:square': 'Q', 'tool:rect': 'X', 'tool:stairs': 'T', floorUp: 'PageUp', floorDown: 'PageDown', zoomIn: '=', zoomOut: '-', zoomFit: '0',
   addToken: 'A', removeToken: 'Delete', tokenSize: 'S', undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z', clearOverlays: 'Escape', keep: 'K', clearMap: 'Ctrl+Shift+X',
   save: 'Ctrl+S', shortcuts: 'Shift+?',
   'grid:cols+': 'Shift+ArrowRight', 'grid:cols-': 'Shift+ArrowLeft', 'grid:rows+': 'Shift+ArrowDown', 'grid:rows-': 'Shift+ArrowUp',
@@ -1233,6 +1208,32 @@ function sliceClip(i, n) {
   const p = a => (50 + 400 * Math.cos(a * Math.PI / 180)) + '% ' + (50 + 400 * Math.sin(a * Math.PI / 180)) + '%';
   return 'polygon(50% 50%,' + p(a0) + ',' + p(a1) + ')';
 }
+const tokenAlphaCache=new Map();
+function randomTokenOutline(){
+  const probe=document.createElement('span');probe.style.color='var(--on)';document.body.appendChild(probe);
+  const rgb=getComputedStyle(probe).color.match(/[\d.]+/g)?.slice(0,3).map(Number)||[190,190,190];probe.remove();
+  const [r,g,b]=rgb.map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+  let h=0;if(delta){if(max===r)h=((g-b)/delta)%6;else if(max===g)h=(b-r)/delta+2;else h=(r-g)/delta+4;h=(h*60+360)%360;}
+  const l=(max+min)/2,sat=delta?delta/(1-Math.abs(2*l-1)):0;
+  return 'hsl('+Math.floor(Math.random()*360)+' '+Math.round(sat*100)+'% '+Math.round(l*100)+'%)';
+}
+function tokenAlpha(src){const cached=tokenAlphaCache.get(src);return cached&&cached.done?cached.value:null;}
+function alphaStatePromise(src){
+  const cached=tokenAlphaCache.get(src);if(cached)return cached.promise;
+  const entry={done:false,value:false,promise:null};
+  entry.promise=new Promise(resolve=>{
+    const im=new Image();im.onload=()=>{
+      try{
+        const c=document.createElement('canvas'),w=Math.min(64,im.naturalWidth||im.width),h=Math.min(64,im.naturalHeight||im.height);
+        c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);
+        const data=g.getImageData(0,0,w,h).data;let transparent=false;
+        for(let i=3;i<data.length;i+=4)if(data[i]<250){transparent=true;break;}
+        entry.value=transparent;entry.done=true;resolve(transparent);
+      }catch(_){entry.value=false;entry.done=true;resolve(false);}
+    };im.onerror=()=>{entry.done=true;entry.value=false;resolve(false);};im.src=src;
+  });
+  tokenAlphaCache.set(src,entry);return entry.promise;
+}
 // Rebuild the token layer: this floor's tokens plus tokens on shared staircases; also handles dragging them.
 function renderTokens() {
   layer.innerHTML = '';
@@ -1245,8 +1246,11 @@ function renderTokens() {
     d.className = 'tok' + (selectedIds.has(t.id) ? ' sel' : ''); d.dataset.id = t.id; d.style.zIndex = 40 - t.w * t.h;
     const sw = t.w * cell - 2, sh = t.h * cell - 2, rad = radiusOf(t);
     Object.assign(d.style, { width: sw + 'px', height: sh + 'px', borderRadius: rad, left: (t.col * cell + 1) + 'px', top: (t.row * cell + 1) + 'px', backgroundImage: 'url(' + t.img + ')' });
-    const nm = sheetName(t); if (nm) d.title = nm;
-    d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); select(t.id); showCtx(e.clientX, e.clientY, tokenMenu(t)); });
+    if(!t.outlineColor)t.outlineColor=randomTokenOutline();
+    d.style.borderColor=t.outlineColor;
+    if(tokenAlpha(t.img)===true){d.style.border='0';if(!selectedIds.has(t.id))d.style.boxShadow='none';}
+    else if(tokenAlpha(t.img)===null)alphaStatePromise(t.img).then(isTransparent=>{if(isTransparent&&d.isConnected){d.style.border='0';if(!selectedIds.has(t.id))d.style.boxShadow='none';}});
+      d.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); select(t.id); showCtx(e.clientX, e.clientY, tokenMenu(t)); });
     if (g.length > 1) d.style.clipPath = sliceClip(idx, Math.min(g.length, 4));
     let dr = false, moved = false, before = null, sx = 0, sy = 0, dragMembers = [], ghosts = [];
     const finish = () => {
@@ -1306,22 +1310,26 @@ function renderTokens() {
     d.addEventListener('pointercancel', () => { finish(); renderTokens(); });
     layer.appendChild(d);
     if(t.id===selected){
-      const handle=document.createElement('button');handle.type='button';handle.className='tok-rotate-handle';handle.textContent='⟳';handle.title='Drag to rotate in 90° steps';
-      Object.assign(handle.style,{left:(t.col*cell+t.w*cell/2-11)+'px',top:(t.row*cell-24)+'px'});
-      let startAngle=0,turns=0,centerX=0,centerY=0;
+      const handle=document.createElement('button');handle.type='button';handle.className='tok-rotate-handle';handle.textContent='↻';handle.title='Drag this circular handle to rotate; snaps to 90°';
+      const centerLocalX=(t.col+t.w/2)*cell,centerLocalY=(t.row+t.h/2)*cell,orbit=Math.max(t.w,t.h)*cell/2+18;
+      const placeHandle=angle=>{handle.style.left=(centerLocalX+Math.cos(angle)*orbit-12)+'px';handle.style.top=(centerLocalY+Math.sin(angle)*orbit-12)+'px';};
+      placeHandle(-Math.PI/2);
+      let startAngle=0,turns=0,centerX=0,centerY=0,previewAngle=0;
       handle.addEventListener('pointerdown',e=>{
         if(e.button!==0)return;e.preventDefault();e.stopPropagation();
-        const r=board.getBoundingClientRect();centerX=r.left+(t.col+t.w/2)*cell;centerY=r.top+(t.row+t.h/2)*cell;
-        startAngle=Math.atan2(e.clientY-centerY,e.clientX-centerX);turns=0;handle.setPointerCapture(e.pointerId);
+        const r=board.getBoundingClientRect();centerX=r.left+centerLocalX;centerY=r.top+centerLocalY;
+        startAngle=Math.atan2(e.clientY-centerY,e.clientX-centerX);turns=0;previewAngle=0;handle.setPointerCapture(e.pointerId);
       });
       handle.addEventListener('pointermove',e=>{
         if(!handle.hasPointerCapture(e.pointerId))return;
         const a=Math.atan2(e.clientY-centerY,e.clientX-centerX),delta=Math.atan2(Math.sin(a-startAngle),Math.cos(a-startAngle));
-        turns=Math.round(delta/(Math.PI/2));d.style.transform='rotate('+(turns*90)+'deg)';
+        previewAngle=delta;turns=Math.round(delta/(Math.PI/2));
+        d.style.transformOrigin='50% 50%';d.style.transform='rotate('+previewAngle+'rad)';
+        placeHandle(-Math.PI/2+previewAngle);
       });
       const finishRotation=e=>{
         if(!handle.hasPointerCapture(e.pointerId))return;handle.releasePointerCapture(e.pointerId);d.style.transform='';
-        if(turns)rotateToken(t.id,turns);
+        if(turns)rotateToken(t.id,turns);else placeHandle(-Math.PI/2);
       };
       handle.addEventListener('pointerup',finishRotation);handle.addEventListener('pointercancel',finishRotation);
       layer.appendChild(handle);
@@ -1533,13 +1541,6 @@ function duplicateToken(id) {
   if(viewTokens().some(z=>col<z.col+z.w&&z.col<col+t.w&&row<z.row+z.h&&z.row<row+t.h))return msg('There is no free space for a duplicate here.');
   pushUndo();const copy={...t,id:nextId++,col,row};tokens.push(copy);select(copy.id);renderTokens();markDirty();
 }
-function renameToken(id) {
-  const t=viewTokens().find(z=>z.id===id);if(!t)return;
-  const name=prompt('Token name',sheetName(t));
-  if(name===null)return;
-  t.name=name.trim().slice(0,60);renderTokens();markDirty();
-}
-
 /* ===== [S13] right-click menu ===== */
 function showCtx(x, y, items) {
   const m = $('ctx'); m.innerHTML = '';
@@ -1570,87 +1571,6 @@ addEventListener('resize', hideCtx); addEventListener('blur', hideCtx); document
 $('ctx').addEventListener('contextmenu', e => e.preventDefault());
 
 /* ===== [S14] character sheet (Markdown text per token) ===== */
-const SHEET_TEMPLATE = `# Character name
-
-**Level:** 1
-**Class / role:**
-**HP:** 10 / 10
-**AC:** 10
-
-## Attributes
-| STR | DEX | CON | INT | WIS | CHA |
-|---|---|---|---|---|---|
-| 10 | 10 | 10 | 10 | 10 | 10 |
-
-## Inventory
-- [ ] Item one
-- [ ] Item two
-- Gold: 0
-
-## Notes
-`;
-// Hover name of a token: the first "# heading" of its sheet.
-function sheetName(t) { if(t.name)return t.name; const m = t.sheet && /^#\s+(.+)$/m.exec(t.sheet); return m ? m[1].trim() : ''; }
-let sheetId = null;
-// The token whose sheet is open.
-const sheetTok = () => allTokens().concat(stored).find(t => t.id === sheetId);
-// Open the character sheet (Markdown) of a token.
-function openSheet(id) {
-  const t = viewTokens().find(z => z.id === id); if (!t) return;
-  sheetId = id; $('sText').value = t.sheet != null ? t.sheet : SHEET_TEMPLATE;
-  $('sTitle').textContent = 'Character sheet' + (sheetName(t) ? ': ' + sheetName(t) : '');
-  $('sdlg').showModal();
-  sheetMode(t.sheet != null && t.sheet.trim() ? 'view' : 'edit');
-}
-// Switch the sheet between Edit and Preview.
-function sheetMode(m) {
-  const v = m === 'view';
-  $('sText').hidden = v; $('sPrev').hidden = !v;
-  $('sEdit').classList.toggle('on', !v); $('sView').classList.toggle('on', v);
-  if (v) $('sPrev').innerHTML = md($('sText').value); else $('sText').focus();
-}
-$('sEdit').onclick = () => sheetMode('edit'); $('sView').onclick = () => sheetMode('view');
-$('sText').addEventListener('input', () => {
-  const t = sheetTok(); if (!t) return; t.sheet = $('sText').value; markDirty();
-});
-$('sPrev').addEventListener('change', e => {
-  const c = e.target; if (c.dataset.ln == null) return;
-  const L = $('sText').value.split('\n'), i = +c.dataset.ln;
-  L[i] = c.checked ? L[i].replace(/\[ \]/, '[x]') : L[i].replace(/\[[xX]\]/, '[ ]');
-  $('sText').value = L.join('\n'); const t = sheetTok(); if (t) { t.sheet = $('sText').value; markDirty(); }
-});
-$('sClose').onclick = () => $('sdlg').close();
-$('sdlg').addEventListener('close', () => { sheetId = null; renderTokens(); markDirty(); });
-
-// Small Markdown to HTML converter for sheets (headings, lists, checkboxes, tables, bold/italic/code).
-function md(src) {
-  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const inl = x => esc(x).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
-    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>').replace(/~~([^~]+)~~/g, '<s>$1</s>');
-  const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
-  const isRow = r => /^\s*\|.*\|\s*$/.test(r), isSep = r => /^\s*\|[\s:|-]+\|\s*$/.test(r);
-  const L = src.split('\n'); let out = '', i = 0, list = '';
-  const close = () => { if (list) { out += '</' + list + '>'; list = ''; } };
-  const open = (tag, cls) => { if (list !== tag) { close(); out += '<' + tag + (cls ? ' class="' + cls + '"' : '') + '>'; list = tag; } };
-  while (i < L.length) {
-    const ln = L[i]; let m;
-    if (isRow(ln) && i + 1 < L.length && isSep(L[i + 1])) {
-      close(); out += '<table><thead><tr>' + cells(ln).map(c => '<th>' + inl(c) + '</th>').join('') + '</tr></thead><tbody>'; i += 2;
-      while (i < L.length && isRow(L[i])) { out += '<tr>' + cells(L[i]).map(c => '<td>' + inl(c) + '</td>').join('') + '</tr>'; i++; }
-      out += '</tbody></table>'; continue;
-    }
-    if ((m = /^(#{1,6})\s+(.*)$/.exec(ln))) { close(); out += '<h' + m[1].length + '>' + inl(m[2]) + '</h' + m[1].length + '>'; }
-    else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { close(); out += '<hr>'; }
-    else if ((m = /^\s*[-*+]\s+\[( |x|X)\]\s+(.*)$/.exec(ln))) { open('ul', 'tl'); out += '<li><input type="checkbox" data-ln="' + i + '"' + (m[1] === ' ' ? '' : ' checked') + '>' + inl(m[2]) + '</li>'; }
-    else if ((m = /^\s*[-*+]\s+(.*)$/.exec(ln))) { open('ul'); out += '<li>' + inl(m[1]) + '</li>'; }
-    else if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(ln))) { open('ol'); out += '<li>' + inl(m[1]) + '</li>'; }
-    else if (!ln.trim()) close();
-    else { close(); out += '<p>' + inl(ln) + '</p>'; }
-    i++;
-  }
-  close(); return out || '<p style="opacity:.6">Empty. Switch to Edit to start writing.</p>';
-}
-
 // Delete the selected token, wherever it lives.
 function removeSelected() {
   if (!selectedIds.size && selected == null) return;
@@ -1934,14 +1854,10 @@ $('stairNone').onclick = () => { stairTex = 'none'; renderFloors(); msg('Stairca
 
 /* right-click menu of a token (also used for tokens standing on a shared staircase) */
 function tokenMenu(t) {
-  const items = [
-    { label: 'Open character sheet', fn: () => openSheet(t.id) },
-    { label: 'Rename token', fn: () => renameToken(t.id) },
+  return [
     { label: 'Duplicate token', fn: () => duplicateToken(t.id) },
-    { label: 'Rotate 90°', fn: () => rotateToken(t.id) }
+    { label: 'Delete token', danger: true, fn: () => { select(t.id); removeSelected(); } }
   ];
-  items.push({ label: 'Delete token', danger: true, fn: () => { select(t.id); removeSelected(); } });
-  return items;
 }
 
 /* ===== [S17] grid size and saving ===== */
@@ -2124,7 +2040,6 @@ function runAction(a) {
       const i = floors.findIndex(f => f.id === curFloor) + (a === 'floorUp' ? 1 : -1);
       return floors[i] ? switchFloor(floors[i].id) : msg(a === 'floorUp' ? 'This is the top floor.' : 'This is the bottom floor.');
     }
-    case 'rotateToken': return selected != null ? rotateToken(selected) : msg('Select a long token first.');
     case 'zoomIn': return zoomTo(zoom * 1.25);
     case 'zoomOut': return zoomTo(zoom / 1.25);
     case 'zoomFit': return zoomReset();
