@@ -355,7 +355,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 4.0.3">v4.0.4</div>
+<div id="moVersion" aria-label="Mind Opera version 4.0.5">v4.0.5</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1363,8 +1363,6 @@ function initTrayLibrary() {
     : trayLibrary.some(t => t.id === previousActive) ? previousActive : 'main';
   saveTrayLibrary();
   loadActiveTray();
-  $('trayPrev').onclick = () => cycleTray(-1);
-  $('trayNext').onclick = () => cycleTray(1);
 }
 function renderTrayLibraryCards() {
   const box = $('trayLibraryList'); if (!box) return;
@@ -2186,16 +2184,30 @@ function startBlankBoard() {
   applyMap({ cols:w, rows:h, ftSq:5, presets:[{id:'p1',name:'Grass',color:'#6aa84f'}], nextPid:2, showBare:true,
     floors:[{id:1,name:'Floor 1',terrain:Array.from({length:h},()=>Array(w).fill(null)),tokens:[],bg:'#e8e0cc',bgImg:'',bgFit:'cover',gridOn:true,gridColor:'',gridWidth:1,gridAlpha:.28}],
     curFloor:1, stairs:[], texLib:[], stored:[] });
+  // A blank board resets map data, not the separately saved active token tray.
+  loadActiveTray();
   markDirty(); $('moHome').hidden = true; $('moBoards').hidden = true; $('moSettings').hidden = true; document.body.dataset.view = 'square';
 }
 window.MindOperaBoards = { openPresets: renderBoardPresetCards, savePreset: saveBoardPreset, resume: resumeLastSession, startNew: startBlankBoard };
-// Bind core navigation here, after the board and tray APIs exist. This avoids
-// the home-screen handlers racing the main grid script during startup.
-$('boardResume').onclick = resumeLastSession;
-$('boardNew').onclick = startBlankBoard;
-$('trayCreate').onclick = createTray;
-$('trayPrev').onclick = () => cycleTray(-1);
-$('trayNext').onclick = () => cycleTray(1);
+// Bind core navigation after its actions exist. Surface failures instead of
+// leaving a dead-looking control when a handler throws.
+function bindGridControl(id, action) {
+  const control = $(id);
+  if (!control) { console.error('[Mind Opera] Missing control:', id); return; }
+  control.onclick = event => {
+    event.preventDefault();
+    try { action(); }
+    catch (error) {
+      console.error('[Mind Opera] Control failed:', id, error);
+      msg('That control could not complete its action. See the browser console for details.');
+    }
+  };
+}
+bindGridControl('boardResume', resumeLastSession);
+bindGridControl('boardNew', startBlankBoard);
+bindGridControl('trayCreate', createTray);
+bindGridControl('trayPrev', () => cycleTray(-1));
+bindGridControl('trayNext', () => cycleTray(1));
 
 /* ===== [S19] start-up ===== */
 loadBindings(); grids(false); initFloors(); renderLayers(); renderFloors(); renderTray(); refreshKeys(); setTool('select'); fit();
