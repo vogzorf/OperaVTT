@@ -168,6 +168,19 @@ body[data-view="audio"] #audioView{display:flex}
 
 #moVersion{position:fixed;right:12px;bottom:10px;z-index:2147483001;padding:3px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bar);color:var(--ink);font:11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;opacity:.72;pointer-events:none;user-select:none}
 #mobileNotice{display:none;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;padding:28px;background:#090d1b;color:#eeeaff;text-align:center;font:clamp(24px,6vw,42px)/1.25 Georgia,serif;letter-spacing:.02em}body.mobile-block>#mobileNotice{display:flex}body.mobile-block>:not(#mobileNotice){display:none!important}
+/* Physical tray visualizer: static tactile presentation. */
+.mo-tray-visualizer{max-width:760px!important}
+.tray-visualizer{display:grid;gap:14px;margin-top:18px}
+.tray-visualizer-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tray-visualizer-head h3{margin:0;font-size:20px}
+.tray-visualizer-head span{font-size:12px;opacity:.7}
+.physical-tray{min-height:230px;padding:22px;border:1px solid var(--tray-rim,#777);border-radius:12px;background:var(--tray-shell,linear-gradient(180deg,#35393b,#202224));box-shadow:inset 0 2px 0 var(--tray-lip,rgba(255,255,255,.12)),inset 0 -7px 12px rgba(0,0,0,.18),0 12px 26px rgba(0,0,0,.18)}
+.physical-tray-contents{min-height:184px;display:flex;align-content:flex-start;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;padding:16px;border:1px solid var(--tray-well-rim,rgba(0,0,0,.3));border-radius:8px;background:var(--tray-well,rgba(0,0,0,.16));box-shadow:inset 0 3px 9px rgba(0,0,0,.2)}
+.physical-tray-token{flex:none;background-position:center;background-size:cover;border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28),0 3px 6px rgba(0,0,0,.28)}
+.physical-tray-empty{font-size:13px;letter-spacing:.04em;opacity:.55}
+.tray-visualizer-controls{display:flex;align-items:center;justify-content:center;gap:12px}
+.tray-visualizer-controls button{min-width:42px;min-height:38px}
+.tray-visualizer-controls span{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;opacity:.7}
 </style>
 <style>
 
@@ -297,7 +310,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <button class="mo-card" id="openSquare"><span class="mo-symbol" aria-hidden="true">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openAudio"><span class="mo-symbol" aria-hidden="true">♫</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
    <button class="mo-card" id="openSettings"><span class="mo-symbol" aria-hidden="true">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
-   <button class="mo-card" id="openTrays"><span class="mo-symbol" aria-hidden="true">▤</span><b>Trays</b><small>Organise reusable collections of tokens for your grids.</small></button>
+   <button class="mo-card" id="openTrays"><span class="mo-symbol" aria-hidden="true">▤</span><b>Trays</b><small>View your token collections as physical trays.</small></button>
   </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
  <div class="mo-wrap" id="moBoards" hidden>
@@ -313,8 +326,8 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div class="mo-wrap" id="moTrays" hidden>
   <button class="mo-back" id="traysBack">← Back</button>
-  <div class="mo-settings"><h2>Your trays</h2><p>Keep reusable token collections here. Choose a tray to use it in the grid.</p>
-   <button id="trayCreate">＋ Create tray</button><div id="trayLibraryList" class="mo-board-list"></div>
+  <div class="mo-settings mo-tray-visualizer"><h2>Physical trays</h2><p>Browse your token trays as objects. Select one to make it active in the Grid.</p>
+   <div id="trayVisualizer" class="tray-visualizer" aria-live="polite"></div>
   </div>
  </div>
  <div class="mo-wrap" id="moSettings" hidden>
@@ -339,7 +352,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 3.46">v3.46</div>
+<div id="moVersion" aria-label="Mind Opera version 5.0">v5.0</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -1370,34 +1383,34 @@ function initTrayLibrary() {
   const select = $('traySelect'); if (select) select.onchange = () => switchTray(select.value);
 }
 function renderTrayLibraryCards() {
-  const box = $('trayLibraryList'); if (!box) return;
-  box.innerHTML = '';
-  trayLibrary.forEach(tray => {
-    const card = document.createElement('div'); card.className = 'mo-board-card';
-    const name = document.createElement('b'); name.textContent = tray.name + (tray.id === activeTrayId ? ' · Active' : '');
-    const info = document.createElement('small'); info.textContent = (tray.tokens || []).length + ' stored token(s)';
-    const actions = document.createElement('div'); actions.className = 'two';
-    const use = document.createElement('button'); use.textContent = 'Use in grid'; use.onclick = () => {
-      switchTray(tray.id); document.body.dataset.view='boards';
-      $('moHome').hidden=true; $('moBoards').hidden=false; $('moTrays').hidden=true; $('moSettings').hidden=true;
-      window.MindOperaBoards?.openPresets();
-    };
-    const rename = document.createElement('button'); rename.textContent = 'Rename'; rename.onclick = () => {
-      const value = prompt('Rename this tray', tray.name); if (!value || !value.trim()) return;
-      tray.name = value.trim().slice(0,60); saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
-    };
-    const duplicate = document.createElement('button'); duplicate.textContent = 'Duplicate'; duplicate.onclick = () => {
-      const copy = JSON.parse(JSON.stringify(tray)); copy.id = 'tray-' + Date.now() + '-' + Math.random().toString(36).slice(2); copy.name = tray.name + ' copy';
-      trayLibrary.push(copy); saveTrayLibrary(); renderTrayLibraryCards(); renderTray();
-    };
-    const remove = document.createElement('button'); remove.textContent = 'Delete'; remove.disabled = trayLibrary.length <= 1; remove.title = trayLibrary.length <= 1 ? 'Keep at least one tray' : 'Delete this tray'; remove.onclick = () => {
-      if (trayLibrary.length <= 1 || !confirm('Delete tray "' + tray.name + '"?')) return;
-      trayLibrary = trayLibrary.filter(t => t.id !== tray.id);
-      if (activeTrayId === tray.id) { activeTrayId = trayLibrary[0].id; loadActiveTray(); }
-      saveTrayLibrary(); renderTrayLibraryCards(); renderTray(); markDirty();
-    };
-    actions.append(use, rename, duplicate, remove); card.append(name, info, actions); box.appendChild(card);
+  const box = $('trayVisualizer'); if (!box) return;
+  box.innerHTML = ''; if (!trayLibrary.length) return;
+  const index = Math.max(0, trayLibrary.findIndex(t => t.id === activeTrayId));
+  const tray = trayLibrary[index];
+  const header = document.createElement('div'); header.className = 'tray-visualizer-head';
+  const title = document.createElement('h3'); title.textContent = tray.name;
+  const count = document.createElement('span'); count.textContent = (tray.tokens || []).length + ' tokens'; header.append(title,count);
+  const stage = document.createElement('div'); stage.className = 'physical-tray';
+  const contents = document.createElement('div'); contents.className = 'physical-tray-contents';
+  (tray.tokens || []).forEach(token => {
+    const piece = document.createElement('div'); piece.className = 'physical-tray-token';
+    const w = token.w || 1, h = token.h || 1, max = Math.max(w,h);
+    piece.style.width = Math.max(42,Math.min(86,66*w/max)) + 'px';
+    piece.style.height = Math.max(42,Math.min(86,66*h/max)) + 'px';
+    piece.style.borderRadius = radiusOf(token);
+    piece.style.backgroundImage = 'url(' + JSON.stringify(String(token.img || '')) + ')';
+    piece.title = token.name || 'Stored token'; contents.appendChild(piece);
   });
+  if (!contents.children.length) { const empty=document.createElement('span'); empty.className='physical-tray-empty'; empty.textContent='Empty tray'; contents.appendChild(empty); }
+  stage.appendChild(contents);
+  const controls=document.createElement('div'); controls.className='tray-visualizer-controls';
+  const prev=document.createElement('button'); prev.textContent='←'; prev.setAttribute('aria-label','Previous tray'); prev.disabled=trayLibrary.length<2;
+  prev.onclick=()=>{ switchTray(trayLibrary[(index-1+trayLibrary.length)%trayLibrary.length].id); renderTrayLibraryCards(); };
+  const position=document.createElement('span'); position.textContent=(index+1)+' / '+trayLibrary.length;
+  const next=document.createElement('button'); next.textContent='→'; next.setAttribute('aria-label','Next tray'); next.disabled=trayLibrary.length<2;
+  next.onclick=()=>{ switchTray(trayLibrary[(index+1)%trayLibrary.length].id); renderTrayLibraryCards(); };
+  const use=document.createElement('button'); use.textContent='Use in Grid'; use.onclick=()=>{ switchTray(tray.id); $('openSquare').click(); };
+  controls.append(prev,position,next,use); box.append(header,stage,controls);
 }
 function createTray() {
   const name = prompt('Name this tray', 'New tray'); if (!name || !name.trim()) return;
