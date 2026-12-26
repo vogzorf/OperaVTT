@@ -297,7 +297,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   <div class="mo-cards">
    <button class="mo-card" id="openSquare"><span class="mo-symbol" aria-hidden="true">▦</span><b>Square Grid</b><small>Paint maps, place tokens, measure areas, manage floors and more.</small></button>
    <button class="mo-card" id="openAudio"><span class="mo-symbol" aria-hidden="true">♫</span><b>Audio Player</b><small>Build looping soundtracks from your music folders.</small></button>
-   <button class="mo-card" id="openTrays"><span class="mo-symbol" aria-hidden="true">▤</span><b>Trays</b><small>View your token collections as physical trays.</small></button>
    <button class="mo-card" id="openSettings"><span class="mo-symbol" aria-hidden="true">⚙</span><b>Settings</b><small>Appearance, text size and display preferences.</small></button>
   </div><p class="mo-foot">Your boards and preferences are saved in this browser.</p><button class="mo-back" id="moTutorialOpen">Open tutorial</button>
  </div>
@@ -310,12 +309,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
    <h3>Saved board presets</h3>
    <div id="boardPresetList" class="mo-board-list"><p class="mo-foot">No saved board presets yet.</p></div>
    <button id="boardPresetSave">＋ Save current board as a preset</button>
-  </div>
- </div>
- <div class="mo-wrap" id="moTrays" hidden>
-  <button class="mo-back" id="traysBack">← Back</button>
-  <div class="mo-settings mo-tray-visualizer"><h2>Physical trays</h2><p>Browse your token trays as objects. Select one to make it active in the Grid.</p>
-   <div id="trayVisualizer" class="tray-visualizer" aria-live="polite"></div>
   </div>
  </div>
  <div class="mo-wrap" id="moSettings" hidden>
@@ -340,7 +333,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 5.0">v5.04</div>
+<div id="moVersion" aria-label="Mind Opera version 5.05">v5.05</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -396,7 +389,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   $('settingAudioShuffle').checked=prefs.audioShuffle!==false;$('settingAudioLoop').checked=prefs.audioLoop!==false;
   $('settingAudioFade').value=String(prefs.audioFade??3);
  }
- function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moTrays').hidden=view!=='trays';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
+ function show(view){document.body.dataset.view=view;$('moHome').hidden=view!=='home';$('moBoards').hidden=view!=='boards';$('moSettings').hidden=view!=='settings';$('audioView').hidden=view!=='audio'}
  apply();show('home');
  $('openSquare').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
  $('boardsBack').onclick=()=>show('home');
@@ -406,9 +399,6 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  $('openShortcuts').onclick=()=>window.MindOperaShortcuts?.open();
  $('openAudio').onclick=()=>{show('audio');window.MindOperaAudio?.open()};
  $('openSettings').onclick=()=>show('settings');
- $('openTrays').onclick=()=>{show('trays');window.MindOperaTrays?.render()};
- $('traysBack').onclick=()=>show('home');
- $('trayCreate').onclick=()=>window.MindOperaTrays?.create();
  $('settingsBack').onclick=()=>show('home');
  $('settingsBoardPresets').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
  [['settingAutosave','autosave'],['settingRecovery','recovery'],['settingAudioShuffle','audioShuffle'],['settingAudioLoop','audioLoop']].forEach(([id,key])=>$(id).onchange=e=>{prefs[key]=e.target.checked;save()});
