@@ -364,7 +364,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   <h3>1. Open your board</h3><p>Choose Square Grid from the home screen. MindOpera currently has one square-grid battle board. Your setup autosaves in this browser; use Back to return to the home screen.</p>
   <h3>2. Set up the map</h3><p>On Square Grid, use the right-hand <b>Map &amp; Grid</b> panel to change the current floor's background colour or image, image fit, grid visibility, line colour, thickness and opacity. Each floor keeps its own background and grid settings.</p>
   <h3>3. Pan and zoom</h3><p>Use the mouse wheel or zoom controls to zoom. Drag empty board space to pan around the map. Keep the pointer over the area you want to inspect when zooming.</p>
-  <h3>4. Add and move tokens</h3><p>Use Add token to create a marker, then drag it into position. Pick its size in the token tray first. Right-click a token for its character sheet, rotation (long tokens) or deletion; the default border colour is in Settings. Use the token tray to keep spare tokens off the map. The left panel contains drawing and measurement tools.</p>
+  <h3>4. Add and move tokens</h3><p>Use Add token to create a marker, then drag it into position. Pick its size in the token tray first. Select a token and drag its circular handle to rotate it; right-click for duplicate or delete. Token outlines are automatically coloured. Use the token tray to keep spare tokens off the map. The left panel contains drawing and measurement tools.</p>
   <h3>5. Save and share</h3><p>Your board autosaves locally in this browser. Use Save setup to create a portable HTML copy of your table, and keep a backup before clearing browser data or moving to another computer.</p>
   <h3>6. Appearance and floors</h3><p>Open Settings to change the theme, text size and default token border colour. In the board, use Map &amp; Grid on the right to change the active floor background colour or image, image fit, grid visibility, line colour, thickness and opacity. Parchment is generated from CSS textures and does not require an image file.</p>
  </div>
@@ -1570,7 +1570,7 @@ document.addEventListener('keydown', e => {
 addEventListener('resize', hideCtx); addEventListener('blur', hideCtx); document.addEventListener('scroll', hideCtx, true);
 $('ctx').addEventListener('contextmenu', e => e.preventDefault());
 
-/* ===== [S14] character sheet (Markdown text per token) ===== */
+/* ===== [S14] token deletion ===== */
 // Delete the selected token, wherever it lives.
 function removeSelected() {
   if (!selectedIds.size && selected == null) return;
