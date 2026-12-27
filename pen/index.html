@@ -11,7 +11,7 @@
 <title>Pig's Pen — Opera</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171b1e;color:#eee9df;font:16px/1.5 "Eczar",Georgia,serif;padding:0 28px 72px}
-main{width:min(1100px,100%);margin:0 auto;padding-top:112px}a{color:#d5c9a8}.topbar{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:76px;display:flex;align-items:center;gap:14px;padding:10px max(28px,calc((100vw - 1100px)/2));background:#171b1e;border-bottom:1px solid #41494b}.back{margin-left:auto;white-space:nowrap;font-size:14px}.brand{display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1}.logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b}h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
+main{width:min(1100px,100%);margin:0 auto;padding-top:112px}a{color:#d5c9a8}.topbar{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:76px;display:flex;align-items:center;gap:14px;padding:10px max(28px,calc((100vw - 1100px)/2));background:#171b1e;border-bottom:1px solid #41494b}.back{margin-left:auto;white-space:nowrap;font-size:14px}.brand{display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1}.logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b;display:grid;place-items:center;padding:0;color:#eee9df}.brand-owner{font:10px/1.1 ui-monospace,monospace;letter-spacing:0;text-align:center}.owner{display:none;margin-top:42px;border-top:1px solid #41494b;padding-top:18px}body.owner-mode .owner{display:block}body.owner-mode .owner summary{display:none}h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:30px}
 .tile{margin:0;background:#22282b;border:1px solid #41494b;border-radius:7px;overflow:hidden;min-height:120px}
 .tile a{display:block}.tile img{display:block;width:100%;height:250px;object-fit:cover;background:#202528}
@@ -24,23 +24,20 @@ button{cursor:pointer;background:#d5c9a8;color:#171b1e;border-color:#d5c9a8;font
 </style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="./" aria-label="Pig's Pen home"><span class="logo-placeholder" aria-hidden="true"></span><span>Pig's Pen</span></a><a class="back" href="../">← Opera</a></header>
+<header class="topbar"><div class="brand"><button class="logo-placeholder" id="ownerLogo" type="button" aria-label="Owner access"></button><span>Pig's Pen</span><span id="ownerLabel" class="brand-owner" hidden>YOU ARE THE PIG</span></div><a class="back" href="../">← Opera</a></header>
 <main>
 <p class="subtitle">Look at what the Pig brought in</p>
 <section id="gallery" class="gallery" aria-label="Image gallery"></section>
 <p id="empty" class="empty" hidden>No images here yet.</p>
-<details class="owner">
-<summary>Owner upload</summary>
+<section class="owner">
 <div class="panel">
-<label for="ownerToken">Private upload key</label>
-<input id="ownerToken" type="password" autocomplete="off" placeholder="Enter your private upload key">
 <label for="imageFile">Choose an image (max 8 MB)</label>
 <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
 <button id="uploadButton" type="button">Upload image</button>
 <p id="status" class="status" role="status"></p>
 </div>
-</details>
-<p class="version">v1.7</p>
+</section>
+<p class="version">v1.8</p>
 </main>
 <script>
 const UPLOAD_ENDPOINT = "https://pig-pen-uploads.vogzorf-75f.workers.dev/upload";
@@ -48,6 +45,33 @@ const gallery = document.getElementById("gallery");
 const empty = document.getElementById("empty");
 const status = document.getElementById("status");
 const button = document.getElementById("uploadButton");
+let ownerToken = "";
+const ownerLogo = document.getElementById("ownerLogo");
+const ownerLabel = document.getElementById("ownerLabel");
+
+ownerLogo.addEventListener("click",async()=>{
+  if(document.body.classList.contains("owner-mode")) return;
+  const candidate=window.prompt("Enter your private owner token:");
+  if(candidate===null || !candidate) return;
+  ownerLogo.disabled=true;
+  try{
+    // The Worker checks authentication before rejecting the intentionally empty upload.
+    const response=await fetch(UPLOAD_ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+candidate}});
+    if(response.status===400){
+      ownerToken=candidate;
+      document.body.classList.add("owner-mode");
+      ownerLogo.textContent="OWNER";
+      ownerLabel.hidden=false;
+      status.textContent="You are the Pig. Owner mode is active until you leave or reload this page.";
+    }else if(response.status===401){
+      window.alert("That owner token wasn't accepted.");
+    }else{
+      window.alert("Couldn't verify owner access. Please try again.");
+    }
+  }catch{
+    window.alert("Couldn't reach the upload service. Please try again.");
+  }finally{ownerLogo.disabled=false}
+});
 
 async function loadGallery(){
   try{
@@ -69,9 +93,10 @@ async function loadGallery(){
 }
 
 button.addEventListener("click",async()=>{
-  const token=document.getElementById("ownerToken").value;
+  const token=ownerToken;
+  if(!document.body.classList.contains("owner-mode")){status.textContent="Enter owner mode by clicking the logo first.";return}
   const file=document.getElementById("imageFile").files[0];
-  if(!token){status.textContent="Enter your private upload key.";return}
+  if(!token){status.textContent="Owner access is required.";return}
   if(!file){status.textContent="Choose an image first.";return}
   if(UPLOAD_ENDPOINT.includes("YOUR-WORKER-NAME")){status.textContent="The secure upload service still needs to be connected.";return}
   const body=new FormData(); body.append("image",file);
