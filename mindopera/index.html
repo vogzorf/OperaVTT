@@ -151,6 +151,8 @@ body[data-view="audio"] #audioView{display:flex}
 .audio-queue{grid-column:1/-1;font-size:11px;opacity:.6}
 @media(max-width:700px){#audioView{flex-direction:column}.audio-library{width:100%;height:190px;min-width:0;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}.audio-vinyls{flex-direction:row;overflow-x:auto;overflow-y:hidden}.audio-vinyl{width:190px;flex:none}.audio-record{width:58px;height:58px}.audio-record:before{inset:5px}.audio-label{width:25px;height:25px}.audio-back{display:none}.audio-stage{padding:12px 14px 0}.audio-stage-head h2{font-size:20px}.audio-deck{padding-bottom:12px}}
 
+#operaBack{position:fixed;top:12px;left:12px;z-index:2147483002;padding:6px 11px;border:1px solid var(--line);border-radius:4px;background:var(--bar);color:var(--ink);font:12px/1.3 ui-monospace,Consolas,monospace;text-decoration:none;opacity:.88}
+#operaBack:hover{opacity:1;border-color:var(--on)}
 #moVersion{position:fixed;right:12px;bottom:10px;z-index:2147483001;padding:3px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bar);color:var(--ink);font:11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;opacity:.72;pointer-events:none;user-select:none}
 #mobileNotice{display:none;position:fixed;inset:0;z-index:2147483647;align-items:center;justify-content:center;padding:28px;background:#090d1b;color:#eeeaff;text-align:center;font:clamp(24px,6vw,42px)/1.25 Georgia,serif;letter-spacing:.02em}body.mobile-block>#mobileNotice{display:flex}body.mobile-block>:not(#mobileNotice){display:none!important}
 /* Physical tray visualizer: static tactile presentation. */
@@ -292,6 +294,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
 @media(max-width:850px){.mo-cards{grid-template-columns:1fr}.mo-card{min-height:125px}}
 </style>
 <div id="moShell">
+ <a id="operaBack" href="../" aria-label="Return to Opera homepage">← Opera</a>
  <div class="mo-wrap" id="moHome">
   <h1 class="mo-brand"><img class="mo-logo" alt="Mind Opera lightbulb logo" src="../assets/lightbulb.png"><span class="mo-word"><span class="mo-light">Mind</span>Opera</span></h1><p class="mo-sub">Your tabletop battle workspace</p>
   <div class="mo-cards">
@@ -333,7 +336,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 5.05">v5.05</div>
+<div id="moVersion" aria-label="Mind Opera version 5.06">v5.06</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
