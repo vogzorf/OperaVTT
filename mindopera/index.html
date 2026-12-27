@@ -145,7 +145,7 @@ body[data-view="audio"] #audioView{display:flex}
 .audio-track-num{width:24px;opacity:.6;text-align:right}.audio-track-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.audio-track small{opacity:.6}
 .audio-deck{border-top:1px solid var(--line);padding:14px 0 18px;display:grid;grid-template-columns:minmax(160px,1fr) auto;gap:10px 22px;align-items:center}
 .audio-now{display:flex;flex-direction:column;gap:2px;min-width:0}.audio-now b,.audio-now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.audio-now span{opacity:.7;font-size:12px}
-.audio-controls{display:flex;gap:8px;align-items:center}.audio-controls button{min-width:42px;min-height:36px}.audio-controls .audio-play{min-width:48px;min-height:42px;font-size:18px}
+.audio-controls{display:flex;gap:8px;align-items:center}.audio-controls button{min-width:42px;min-height:36px}.audio-controls .audio-play{min-width:48px;min-height:42px;font-size:18px}.audio-controls #audioShuffleToggle{min-width:68px;font-size:11px}.audio-controls #audioShuffleToggle:not(.on){opacity:.68}
 .audio-progress-row{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}.audio-volume{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:11px;opacity:.8}.audio-volume input{width:100px;accent-color:var(--on);cursor:pointer}.audio-volume output{min-width:32px;text-align:right}
 #audioProgress{flex:1;min-width:0;accent-color:var(--on);cursor:pointer}
 .audio-queue{grid-column:1/-1;font-size:11px;opacity:.6}
@@ -336,7 +336,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  </div>
  <div id="moRain" aria-hidden="true"></div>
 </div>
-<div id="moVersion" aria-label="Mind Opera version 5.07">v5.07</div>
+<div id="moVersion" aria-label="Mind Opera version 5.08">v5.08</div>
 
 <div id="audioView" hidden>
  <aside class="audio-library">
@@ -350,7 +350,7 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
   <div id="audioTrackList" class="audio-track-list"><p class="audio-empty">Your playlist tracks will appear here.</p></div>
   <footer class="audio-deck">
    <div class="audio-now"><small>CURRENTLY PLAYING</small><b id="audioNowTitle">Nothing playing</b><span id="audioNowAlbum">Choose a vinyl record to begin.</span></div>
-   <div class="audio-controls"><button id="audioPrev" title="Previous track">|◀</button><button id="audioPause" class="audio-play" title="Play">▶</button><button id="audioNext" title="Next track">▶|</button></div>
+   <div class="audio-controls"><button id="audioPrev" title="Previous track">|◀</button><button id="audioPause" class="audio-play" title="Play">▶</button><button id="audioNext" title="Next track">▶|</button><button id="audioShuffleToggle" class="audio-shuffle" type="button" title="Turn shuffle off" aria-pressed="true">Shuffle</button></div>
    <div class="audio-progress-row"><span id="audioElapsed">0:00</span><input id="audioProgress" type="range" min="0" max="1000" value="0" aria-label="Track progress"><span id="audioDuration">0:00</span><label class="audio-volume"><span>VOL</span><input id="audioVolume" type="range" min="0" max="100" value="80" aria-label="Volume"><output id="audioVolumeValue">80%</output></label></div>
    <div class="audio-queue" id="audioQueue">Playlist loops automatically · random shuffle enabled</div>
   </footer>
@@ -404,11 +404,11 @@ body[data-view="settings"] #moSettings .mo-settings{margin:0 auto 20px}
  $('openSettings').onclick=()=>show('settings');
  $('settingsBack').onclick=()=>show('home');
  $('settingsBoardPresets').onclick=()=>{show('boards');window.MindOperaBoards?.openPresets()};
- [['settingAutosave','autosave'],['settingRecovery','recovery'],['settingAudioShuffle','audioShuffle'],['settingAudioLoop','audioLoop']].forEach(([id,key])=>$(id).onchange=e=>{prefs[key]=e.target.checked;save()});
+ [['settingAutosave','autosave'],['settingRecovery','recovery'],['settingAudioShuffle','audioShuffle'],['settingAudioLoop','audioLoop']].forEach(([id,key])=>$(id).onchange=e=>{prefs[key]=e.target.checked;save();if(key==='audioShuffle')window.MindOperaAudio?.setShuffle(prefs.audioShuffle)});
  $('settingUndoLimit').onchange=e=>{prefs.undoLimit=Number(e.target.value);save();window.MindOperaHistory?.setLimit(prefs.undoLimit)};
  $('settingAudioVolume').oninput=e=>{prefs.audioVolume=Number(e.target.value);$('settingAudioVolumeValue').textContent=e.target.value+'%';save();window.MindOperaAudio?.setVolume(prefs.audioVolume)};
  $('settingAudioFade').onchange=e=>{prefs.audioFade=Number(e.target.value);save()};
- window.MindOperaSettings={get:()=>({...prefs}),save};
+ window.MindOperaSettings={get:()=>({...prefs}),save,setAudioShuffle(value){prefs.audioShuffle=!!value;$('settingAudioShuffle').checked=prefs.audioShuffle;save();window.MindOperaAudio?.setShuffle(prefs.audioShuffle)}};
  $('moTheme').onchange=e=>{prefs.theme=e.target.value;apply();save()};
  $('moText').onchange=e=>{prefs.text=e.target.value;apply();save()};
 })();
@@ -2172,9 +2172,10 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   });
  }
  function renderNow(){
-  const p=currentPlaylist(),t=p&&p.tracks[currentIndex];
+  const p=currentPlaylist(),t=p&&p.tracks[currentIndex],shuffleOn=window.MindOperaSettings?.get().audioShuffle!==false;
   $('audioNowTitle').textContent=t?t.name:'Nothing playing';$('audioNowAlbum').textContent=t?(p.name+' · '+(currentIndex+1)+' of '+p.tracks.length):'Choose a vinyl record to begin.';
   $('audioPause').textContent=paused?'▶':'Ⅱ';$('audioPause').title=paused?'Play':'Pause';
+  const shuffleButton=$('audioShuffleToggle');shuffleButton.classList.toggle('on',shuffleOn);shuffleButton.setAttribute('aria-pressed',String(shuffleOn));shuffleButton.title=shuffleOn?'Turn shuffle off':'Turn shuffle on';
   renderVinyls();renderTracks();
  }
  function renderAll(){renderVinyls();renderTracks();renderNow()}
@@ -2273,9 +2274,10 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   if(paused){try{await audio.play();paused=false;document.body.dataset.musicPlaying='true'}catch(e){$('audioQueue').textContent='Playback could not resume: '+e.message}}
   else{audio.pause();paused=true;document.body.dataset.musicPlaying='false'}renderNow()};
  $('audioNext').onclick=nextTrack;$('audioPrev').onclick=previousTrack;
+ $('audioShuffleToggle').onclick=()=>window.MindOperaSettings?.setAudioShuffle(window.MindOperaSettings.get().audioShuffle===false);
  $('audioProgress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*(+e.target.value/1000)});
  $('audioVolume').addEventListener('input',e=>{audio.volume=(Number(e.target.value)/100)*fadeProgress;$('audioVolumeValue').textContent=e.target.value+'%'});
- window.MindOperaAudio={setVolume(value){$('audioVolume').value=value;$('audioVolumeValue').textContent=value+'%';audio.volume=(value/100)*fadeProgress},open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);$('audioVolume').value=window.MindOperaSettings?.get().audioVolume??80;$('audioVolumeValue').textContent=$('audioVolume').value+'%';audio.volume=Number($('audioVolume').value)/100;renderAll();$('audioQueue').textContent='Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
+ window.MindOperaAudio={setVolume(value){$('audioVolume').value=value;$('audioVolumeValue').textContent=value+'%';audio.volume=(value/100)*fadeProgress},setShuffle(value){const p=currentPlaylist();if(p){ensureShuffle(p);p.upcomingPaths=value?shuffle(p.upcomingPaths):p.upcomingPaths.sort((a,b)=>trackIndex(p,a)-trackIndex(p,b));saveRecord(p).catch(e=>console.warn('Could not save shuffle queue:',e))}renderNow();$('audioQueue').textContent=value?'Shuffle is on':'Shuffle is off'},open:async()=>{try{if(!db)db=await openDB();playlists=await allRecords();playlists.forEach(ensureShuffle);$('audioVolume').value=window.MindOperaSettings?.get().audioVolume??80;$('audioVolumeValue').textContent=$('audioVolume').value+'%';audio.volume=Number($('audioVolume').value)/100;renderAll();$('audioQueue').textContent=window.MindOperaSettings?.get().audioShuffle===false?'Playlist order · shuffle off':'Playlist loops automatically · random shuffle enabled'}catch(e){$('audioQueue').textContent='Local music storage is unavailable: '+e.message}},playPlaylist};
 })();</script>
 
 <script>
