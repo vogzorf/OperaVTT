@@ -77,14 +77,13 @@ button:disabled{opacity:.55;cursor:wait}
   <button class="top-upload" id="uploadButton" type="button">Upload</button>
 </header>
 <main>
-  <p class="subtitle">Look at what the Pig brought in</p>
   <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
   <input id="logoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
   <section id="gallery" class="gallery" aria-label="Image gallery"></section>
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v2.5</p>
+<p class="version">v2.6</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -162,7 +161,6 @@ ownerLogo.addEventListener("click", async () => {
       document.body.classList.add("owner-mode");
       ownerLabel.hidden = false;
       showLogo(displayedLogo);
-      setStatus("You are the Pig. Owner mode is active until you leave or reload this page.");
       await loadGallery();
     } else if (response.status === 401) {
       window.alert("That owner token wasn't accepted.");
