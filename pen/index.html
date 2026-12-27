@@ -10,44 +10,82 @@
 <meta name="description" content="Pig's Pen — a collection of images.">
 <title>Pig's Pen — Opera</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171b1e;color:#eee9df;font:16px/1.5 "Eczar",Georgia,serif;padding:0 28px 72px}
-main{width:min(1100px,100%);margin:0 auto;padding-top:112px}a{color:#d5c9a8}.topbar{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:76px;display:flex;align-items:center;gap:14px;padding:10px max(28px,calc((100vw - 1100px)/2));background:#171b1e;border-bottom:1px solid #41494b}.back{margin-left:auto;white-space:nowrap;font-size:14px}.brand{display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1}.logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b;display:grid;place-items:center;padding:0;color:#eee9df}.brand-owner{font:10px/1.1 ui-monospace,monospace;letter-spacing:0;text-align:center}.owner{display:none;margin-top:42px;border-top:1px solid #41494b;padding-top:18px}body.owner-mode .owner{display:block}body.owner-mode .owner summary{display:none}h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:30px}
-.tile{margin:0;background:#22282b;border:1px solid #41494b;border-radius:7px;overflow:hidden;min-height:120px}
-.tile a{display:block}.tile img{display:block;width:100%;height:250px;object-fit:cover;background:#202528}
-.empty{color:#aaa49a;margin-top:34px}.owner{margin-top:42px;border-top:1px solid #41494b;padding-top:18px}
-.owner summary{cursor:pointer;color:#aaa49a;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-.panel{margin-top:16px;max-width:440px;display:grid;gap:10px}.panel label{font-size:14px;color:#c3beb4}
-input,button{font:14px ui-monospace,monospace;border-radius:4px;padding:10px;background:#22282b;color:#eee9df;border:1px solid #596164}
-button{cursor:pointer;background:#d5c9a8;color:#171b1e;border-color:#d5c9a8;font-weight:600}button:disabled{opacity:.55;cursor:wait}
-.status{min-height:1.5em;color:#c3beb4;font-size:13px}.version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#171b1e;color:#eee9df;font:16px/1.5 "Eczar",Georgia,serif;padding:0 28px 72px}
+main{width:min(1100px,100%);margin:0 auto;padding-top:112px}
+a{color:#d5c9a8}
+.topbar{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:76px;display:flex;align-items:center;gap:14px;padding:10px max(28px,calc((100vw - 1100px)/2));background:#171b1e;border-bottom:1px solid #41494b}
+.back{margin-left:auto;white-space:nowrap;font-size:14px}
+.brand{display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1}
+.logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b;display:grid;place-items:center;padding:0;color:#eee9df}
+.brand-owner{font:10px/1.1 ui-monospace,monospace;letter-spacing:0;text-align:center}
+.top-upload{display:none;margin-left:auto;white-space:nowrap}
+body.owner-mode .top-upload{display:block}
+body.owner-mode .back{margin-left:12px}
+.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
+.gallery{display:grid;grid-template-columns:1fr;gap:18px;margin-top:30px}
+.entry{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:24px;align-items:stretch;margin:0;padding:16px;background:#22282b;border:1px solid #41494b;border-radius:7px;min-height:180px}
+.entry-media{display:flex;align-items:center;justify-content:center;min-width:0;min-height:180px;background:#1b2023;border-radius:4px;overflow:hidden}
+.entry-media img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 160px);object-fit:contain}
+.entry-copy{min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px 4px}
+.entry-title{font:500 30px/1.2 "Eczar",Georgia,serif;color:#eee9df;overflow-wrap:anywhere}
+.entry-body{font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c3beb4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px}
+.entry-body:not(:hover):not(:focus){scrollbar-width:none}
+.entry-body:not(:hover):not(:focus)::-webkit-scrollbar{display:none}
+.entry-editor{display:flex;flex-direction:column;gap:10px}
+.entry-editor input,.entry-editor textarea{width:100%;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#eee9df;background:#171b1e;border:1px solid #596164;border-radius:4px;padding:11px}
+.entry-editor input.title-input{font:500 28px/1.2 "Eczar",Georgia,serif}
+.entry-editor textarea{min-height:180px;resize:vertical}
+.entry-editor input::placeholder,.entry-editor textarea::placeholder{color:#817f78}
+.entry-editor .field-label{font:10px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#aaa49a}
+.staged{border-color:#d5c9a8}
+.empty{color:#aaa49a;margin-top:34px}
+.status{min-height:1.5em;color:#c3beb4;font:12px/1.5 ui-monospace,monospace;margin:16px 0 0}
+button{font:12px ui-monospace,monospace;border-radius:4px;padding:10px 14px;background:#d5c9a8;color:#171b1e;border:1px solid #d5c9a8;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
+#imageFile{display:none}
+@media(max-width:700px){
+ body{padding:0 14px 64px}
+ .topbar{padding:10px 14px;gap:8px}
+ .brand{font-size:29px;gap:8px}
+ .logo-placeholder{width:38px;height:38px}
+ .brand-owner{display:none}
+ main{padding-top:100px}
+ .entry{grid-template-columns:1fr;gap:14px;padding:10px}
+ .entry-media img{max-height:65vh}
+ .entry-body{max-height:45vh}
+ .entry-title{font-size:26px}
+ .topbar .back{font-size:12px}
+}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand"><button class="logo-placeholder" id="ownerLogo" type="button" aria-label="Owner access"></button><span>Pig's Pen</span><span id="ownerLabel" class="brand-owner" hidden>YOU ARE THE PIG</span></div><a class="back" href="../">← Opera</a></header>
+<header class="topbar">
+  <div class="brand"><button class="logo-placeholder" id="ownerLogo" type="button" aria-label="Owner access"></button><span>Pig's Pen</span><span id="ownerLabel" class="brand-owner" hidden>YOU ARE THE PIG</span></div>
+  <button class="top-upload" id="uploadButton" type="button">Upload</button>
+  <a class="back" href="../">← Opera</a>
+</header>
 <main>
-<p class="subtitle">Look at what the Pig brought in</p>
-<section id="gallery" class="gallery" aria-label="Image gallery"></section>
-<p id="empty" class="empty" hidden>No images here yet.</p>
-<section class="owner">
-<div class="panel">
-<label for="imageFile">Choose an image (max 8 MB)</label>
-<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
-<button id="uploadButton" type="button">Upload image</button>
-<p id="status" class="status" role="status"></p>
-</div>
-</section>
-<p class="version">v1.8</p>
+  <p class="subtitle">Look at what the Pig brought in</p>
+  <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+  <section id="gallery" class="gallery" aria-label="Image gallery"></section>
+  <p id="empty" class="empty" hidden>No images here yet.</p>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
+<p class="version">v1.9</p>
 <script>
 const UPLOAD_ENDPOINT = "https://pig-pen-uploads.vogzorf-75f.workers.dev/upload";
 const gallery = document.getElementById("gallery");
 const empty = document.getElementById("empty");
 const status = document.getElementById("status");
 const button = document.getElementById("uploadButton");
-let ownerToken = "";
+const fileInput = document.getElementById("imageFile");
 const ownerLogo = document.getElementById("ownerLogo");
 const ownerLabel = document.getElementById("ownerLabel");
+let ownerToken = "";
+let stagedFile = null;
+let stagedUrl = "";
 
 ownerLogo.addEventListener("click",async()=>{
   if(document.body.classList.contains("owner-mode")) return;
@@ -55,7 +93,6 @@ ownerLogo.addEventListener("click",async()=>{
   if(candidate===null || !candidate) return;
   ownerLogo.disabled=true;
   try{
-    // The Worker checks authentication before rejecting the intentionally empty upload.
     const response=await fetch(UPLOAD_ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+candidate}});
     if(response.status===400){
       ownerToken=candidate;
@@ -73,44 +110,110 @@ ownerLogo.addEventListener("click",async()=>{
   }finally{ownerLogo.disabled=false}
 });
 
+function addEntry(item){
+  if(!item || typeof item.src!=="string" || !item.src.startsWith("./images/")) return;
+  const article=document.createElement("article");
+  article.className="entry";
+  const media=document.createElement("div"); media.className="entry-media";
+  const img=document.createElement("img"); img.src=item.src; img.alt=typeof item.title==="string"?item.title:(typeof item.name==="string"?item.name:"Pig's Pen image"); img.loading="lazy";
+  media.append(img);
+  const copy=document.createElement("div"); copy.className="entry-copy";
+  const title=document.createElement("div"); title.className="entry-title"; title.textContent=item.title||item.name||"";
+  const body=document.createElement("div"); body.className="entry-body"; body.textContent=item.body||"";
+  copy.append(title,body);
+  article.append(media,copy);
+  gallery.append(article);
+}
+
 async function loadGallery(){
   try{
-    const response = await fetch("./gallery.json",{cache:"no-store"});
+    const response=await fetch("./gallery.json",{cache:"no-store"});
     if(!response.ok) throw new Error("Gallery unavailable");
-    const items = await response.json();
+    const items=await response.json();
     gallery.replaceChildren();
-    for(const item of items){
-      if(!item || typeof item.src!=="string" || !item.src.startsWith("./images/")) continue;
-      const figure=document.createElement("figure"); figure.className="tile";
-      const link=document.createElement("a"); link.href=item.src; link.target="_blank"; link.rel="noopener";
-      const img=document.createElement("img"); img.src=item.src; img.alt=typeof item.name==="string"?item.name:"Pig's Pen image"; img.loading="lazy";
-      link.append(img); figure.append(link); gallery.append(figure);
-    }
-    empty.hidden = gallery.children.length!==0;
+    for(const item of items) addEntry(item);
+    empty.hidden=gallery.children.length!==0 || !!stagedFile;
   }catch{
-    empty.hidden=false; empty.textContent="The gallery couldn't be loaded. Please try again later.";
+    empty.hidden=false;
+    empty.textContent="The gallery couldn't be loaded. Please try again later.";
   }
 }
 
-button.addEventListener("click",async()=>{
-  const token=ownerToken;
-  if(!document.body.classList.contains("owner-mode")){status.textContent="Enter owner mode by clicking the logo first.";return}
-  const file=document.getElementById("imageFile").files[0];
-  if(!token){status.textContent="Owner access is required.";return}
-  if(!file){status.textContent="Choose an image first.";return}
-  if(UPLOAD_ENDPOINT.includes("YOUR-WORKER-NAME")){status.textContent="The secure upload service still needs to be connected.";return}
-  const body=new FormData(); body.append("image",file);
-  button.disabled=true; status.textContent="Uploading…";
+function clearStaged(){
+  if(stagedUrl) URL.revokeObjectURL(stagedUrl);
+  stagedFile=null;
+  stagedUrl="";
+  fileInput.value="";
+  const staged=gallery.querySelector(".staged");
+  if(staged) staged.remove();
+  button.textContent="Upload";
+  empty.hidden=gallery.children.length!==0;
+}
+
+function showStaged(file){
+  if(stagedUrl) URL.revokeObjectURL(stagedUrl);
+  stagedFile=file;
+  stagedUrl=URL.createObjectURL(file);
+  const article=document.createElement("article");
+  article.className="entry staged";
+  const media=document.createElement("div"); media.className="entry-media";
+  const img=document.createElement("img"); img.src=stagedUrl; img.alt="Image preview";
+  media.append(img);
+  const editor=document.createElement("div"); editor.className="entry-editor";
+  const titleLabel=document.createElement("label"); titleLabel.className="field-label"; titleLabel.textContent="Title";
+  const title=document.createElement("input"); title.className="title-input"; title.type="text"; title.maxLength=120; title.placeholder="Give this image a title"; title.value=file.name.replace(/\.[^.]+$/,"");
+  const bodyLabel=document.createElement("label"); bodyLabel.className="field-label"; bodyLabel.textContent="Description";
+  const body=document.createElement("textarea"); body.maxLength=5000; body.placeholder="Write something about it…";
+  titleLabel.htmlFor="stagedTitle"; title.id="stagedTitle";
+  bodyLabel.htmlFor="stagedBody"; body.id="stagedBody";
+  editor.append(titleLabel,title,bodyLabel,body);
+  article.append(media,editor);
+  const existing=gallery.querySelector(".staged");
+  if(existing) existing.remove();
+  gallery.prepend(article);
+  empty.hidden=true;
+  button.textContent="Done";
+  status.textContent="Preview your image and add its title and description. Select Done to publish it.";
+}
+
+button.addEventListener("click",()=>{
+  if(!document.body.classList.contains("owner-mode")) return;
+  if(!stagedFile){fileInput.click();return}
+  publishStaged();
+});
+
+fileInput.addEventListener("change",()=>{
+  const file=fileInput.files && fileInput.files[0];
+  if(!file) return;
+  const allowed=["image/jpeg","image/png","image/webp","image/gif","image/avif"];
+  if(!allowed.includes(file.type)){status.textContent="Choose a JPG, PNG, WebP, GIF or AVIF image.";fileInput.value="";return}
+  if(file.size>8*1024*1024){status.textContent="Images must be smaller than 8 MB.";fileInput.value="";return}
+  showStaged(file);
+});
+
+async function publishStaged(){
+  if(!ownerToken || !stagedFile) return;
+  const title=document.getElementById("stagedTitle").value.trim();
+  const description=document.getElementById("stagedBody").value;
+  const form=new FormData();
+  form.append("image",stagedFile);
+  form.append("title",title);
+  form.append("body",description);
+  button.disabled=true;
+  status.textContent="Uploading…";
   try{
-    const response=await fetch(UPLOAD_ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+token},body});
+    const response=await fetch(UPLOAD_ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+ownerToken},body:form});
     const result=await response.json();
     if(!response.ok) throw new Error(result.error||"Upload failed.");
-    status.textContent="Uploaded. It may take a short moment to appear.";
-    document.getElementById("imageFile").value="";
-    setTimeout(loadGallery,1500);
-  }catch(error){status.textContent=error.message||"Upload failed."}
-  finally{button.disabled=false}
-});
+    clearStaged();
+    status.textContent="Published.";
+    await loadGallery();
+  }catch(error){
+    status.textContent=error.message||"Upload failed.";
+  }finally{button.disabled=false}
+}
+
+window.addEventListener("beforeunload",()=>{if(stagedUrl) URL.revokeObjectURL(stagedUrl)});
 loadGallery();
 </script>
 </body>
