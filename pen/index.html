@@ -28,8 +28,8 @@ body.owner-mode .top-upload,body.owner-mode .logo-delete{display:block}
 .gallery{display:grid;grid-template-columns:1fr;gap:18px;margin-top:30px}
 .entry{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:24px;align-items:stretch;margin:0;padding:16px;background:#22282b;border:1px solid #41494b;border-radius:7px;min-height:180px}
 .entry.archived{border-style:dashed;opacity:.78}
-.entry-media{display:flex;align-items:center;justify-content:center;min-width:0;min-height:180px;background:#1b2023;border-radius:4px;overflow:hidden}
-.entry-media img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 160px);object-fit:contain}
+.entry-media{display:flex;align-items:center;justify-content:center;min-width:0;min-height:180px;height:100%;background:#1b2023;border-radius:4px;overflow:hidden}
+.entry-media img{display:block;width:auto;height:100%;min-height:180px;max-width:100%;max-height:calc(100vh - 160px);object-fit:contain}
 .entry-copy{min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px 4px}
 .entry-title{font:500 30px/1.2 "Eczar",Georgia,serif;color:#eee9df;overflow-wrap:anywhere}
 .entry-body{font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c3beb4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px}
@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v2.6</p>
+<p class="version">v2.7</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
