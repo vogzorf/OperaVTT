@@ -1,2 +1,91 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171b1e"><title>Pig's Pen — Opera</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171b1e;color:#eee9df;font:16px/1.5 Georgia,serif;display:grid;place-items:center;padding:24px}main{max-width:560px}a{color:#d5c9a8}h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}p{color:#bbb5aa}</style></head><body><main><a href="../">← Opera</a><h1>Pig's Pen</h1><p class="subtitle">Look at what the Pig brought in</p><p>v1.4</p><p>This section is ready for the image board project. Its application files haven't been added yet.</p></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171b1e">
+<meta name="description" content="Pig's Pen — a collection of images.">
+<title>Pig's Pen — Opera</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171b1e;color:#eee9df;font:16px/1.5 Georgia,serif;padding:28px}
+main{width:min(1100px,100%);margin:0 auto}a{color:#d5c9a8}.back{display:inline-block;margin-bottom:28px;font-size:14px}
+h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:30px}
+.tile{margin:0;background:#22282b;border:1px solid #41494b;border-radius:7px;overflow:hidden;min-height:120px}
+.tile a{display:block}.tile img{display:block;width:100%;height:250px;object-fit:cover;background:#202528}
+.empty{color:#aaa49a;margin-top:34px}.owner{margin-top:42px;border-top:1px solid #41494b;padding-top:18px}
+.owner summary{cursor:pointer;color:#aaa49a;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.panel{margin-top:16px;max-width:440px;display:grid;gap:10px}.panel label{font-size:14px;color:#c3beb4}
+input,button{font:14px ui-monospace,monospace;border-radius:4px;padding:10px;background:#22282b;color:#eee9df;border:1px solid #596164}
+button{cursor:pointer;background:#d5c9a8;color:#171b1e;border-color:#d5c9a8;font-weight:600}button:disabled{opacity:.55;cursor:wait}
+.status{min-height:1.5em;color:#c3beb4;font-size:13px}.version{margin-top:42px;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← Opera</a>
+<h1>Pig's Pen</h1>
+<p class="subtitle">Look at what the Pig brought in</p>
+<section id="gallery" class="gallery" aria-label="Image gallery"></section>
+<p id="empty" class="empty" hidden>No images here yet.</p>
+<details class="owner">
+<summary>Owner upload</summary>
+<div class="panel">
+<label for="ownerToken">Private upload key</label>
+<input id="ownerToken" type="password" autocomplete="off" placeholder="Enter your private upload key">
+<label for="imageFile">Choose an image (max 8 MB)</label>
+<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+<button id="uploadButton" type="button">Upload image</button>
+<p id="status" class="status" role="status"></p>
+</div>
+</details>
+<p class="version">v1.5</p>
+</main>
+<script>
+const UPLOAD_ENDPOINT = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/upload";
+const gallery = document.getElementById("gallery");
+const empty = document.getElementById("empty");
+const status = document.getElementById("status");
+const button = document.getElementById("uploadButton");
+
+async function loadGallery(){
+  try{
+    const response = await fetch("./gallery.json",{cache:"no-store"});
+    if(!response.ok) throw new Error("Gallery unavailable");
+    const items = await response.json();
+    gallery.replaceChildren();
+    for(const item of items){
+      if(!item || typeof item.src!=="string" || !item.src.startsWith("./images/")) continue;
+      const figure=document.createElement("figure"); figure.className="tile";
+      const link=document.createElement("a"); link.href=item.src; link.target="_blank"; link.rel="noopener";
+      const img=document.createElement("img"); img.src=item.src; img.alt=typeof item.name==="string"?item.name:"Pig's Pen image"; img.loading="lazy";
+      link.append(img); figure.append(link); gallery.append(figure);
+    }
+    empty.hidden = gallery.children.length!==0;
+  }catch{
+    empty.hidden=false; empty.textContent="The gallery couldn't be loaded. Please try again later.";
+  }
+}
+
+button.addEventListener("click",async()=>{
+  const token=document.getElementById("ownerToken").value;
+  const file=document.getElementById("imageFile").files[0];
+  if(!token){status.textContent="Enter your private upload key.";return}
+  if(!file){status.textContent="Choose an image first.";return}
+  if(UPLOAD_ENDPOINT.includes("YOUR-WORKER-NAME")){status.textContent="The secure upload service still needs to be connected.";return}
+  const body=new FormData(); body.append("image",file);
+  button.disabled=true; status.textContent="Uploading…";
+  try{
+    const response=await fetch(UPLOAD_ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+token},body});
+    const result=await response.json();
+    if(!response.ok) throw new Error(result.error||"Upload failed.");
+    status.textContent="Uploaded. It may take a short moment to appear.";
+    document.getElementById("imageFile").value="";
+    setTimeout(loadGallery,1500);
+  }catch(error){status.textContent=error.message||"Upload failed."}
+  finally{button.disabled=false}
+});
+loadGallery();
+</script>
+</body>
+</html>
