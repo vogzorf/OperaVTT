@@ -17,14 +17,17 @@ a{color:#d5c9a8}
 .topbar{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:76px;display:flex;align-items:center;gap:14px;padding:10px max(28px,calc((100vw - 1100px)/2));background:#171b1e;border-bottom:1px solid #41494b}
 .back{margin-left:auto;white-space:nowrap;font-size:14px}
 .brand{display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1}
-.logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b;display:grid;place-items:center;padding:0;color:#eee9df}
+.logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b;display:grid;place-items:center;padding:0;color:#eee9df;overflow:hidden}
+.logo-placeholder img{width:100%;height:100%;object-fit:cover}
 .brand-owner{font:10px/1.1 ui-monospace,monospace;letter-spacing:0;text-align:center}
-.top-upload{display:none;margin-left:auto;white-space:nowrap}
-body.owner-mode .top-upload{display:block}
+.top-upload,.logo-delete{display:none;white-space:nowrap}
+.top-upload{margin-left:auto}
+body.owner-mode .top-upload,body.owner-mode .logo-delete{display:block}
 body.owner-mode .back{margin-left:12px}
 .subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
 .gallery{display:grid;grid-template-columns:1fr;gap:18px;margin-top:30px}
 .entry{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:24px;align-items:stretch;margin:0;padding:16px;background:#22282b;border:1px solid #41494b;border-radius:7px;min-height:180px}
+.entry.archived{border-style:dashed;opacity:.78}
 .entry-media{display:flex;align-items:center;justify-content:center;min-width:0;min-height:180px;background:#1b2023;border-radius:4px;overflow:hidden}
 .entry-media img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 160px);object-fit:contain}
 .entry-copy{min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px 4px}
@@ -39,12 +42,17 @@ body.owner-mode .back{margin-left:12px}
 .entry-editor input::placeholder,.entry-editor textarea::placeholder{color:#817f78}
 .entry-editor .field-label{font:10px/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#aaa49a}
 .staged{border-color:#d5c9a8}
+.entry-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.entry-actions button{padding:8px 11px}
+.archive-label{font:10px ui-monospace,monospace;letter-spacing:.08em;color:#d5c9a8;text-transform:uppercase}
 .empty{color:#aaa49a;margin-top:34px}
 .status{min-height:1.5em;color:#c3beb4;font:12px/1.5 ui-monospace,monospace;margin:16px 0 0}
 button{font:12px ui-monospace,monospace;border-radius:4px;padding:10px 14px;background:#d5c9a8;color:#171b1e;border:1px solid #d5c9a8;font-weight:600;cursor:pointer}
+button.secondary{background:transparent;color:#d5c9a8}
+button.danger{background:transparent;color:#e2a49a;border-color:#805b55}
 button:disabled{opacity:.55;cursor:wait}
 .version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
-#imageFile{display:none}
+#imageFile,#logoFile{display:none}
 @media(max-width:700px){
  body{padding:0 14px 64px}
  .topbar{padding:10px 14px;gap:8px}
@@ -57,163 +65,291 @@ button:disabled{opacity:.55;cursor:wait}
  .entry-body{max-height:45vh}
  .entry-title{font-size:26px}
  .topbar .back{font-size:12px}
+ .top-upload{padding:9px 10px}
 }
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><button class="logo-placeholder" id="ownerLogo" type="button" aria-label="Owner access"></button><span>Pig's Pen</span><span id="ownerLabel" class="brand-owner" hidden>YOU ARE THE PIG</span></div>
+  <div class="brand"><button class="logo-placeholder" id="ownerLogo" type="button" aria-label="Owner access and logo upload"></button><span>Pig's Pen</span><span id="ownerLabel" class="brand-owner" hidden>YOU ARE THE PIG</span></div>
+  <button class="logo-delete secondary" id="deleteLogoButton" type="button" title="Delete the currently displayed logo">Delete logo</button>
   <button class="top-upload" id="uploadButton" type="button">Upload</button>
   <a class="back" href="../">← Opera</a>
 </header>
 <main>
   <p class="subtitle">Look at what the Pig brought in</p>
   <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+  <input id="logoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
   <section id="gallery" class="gallery" aria-label="Image gallery"></section>
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v1.9</p>
+<p class="version">v2.0</p>
 <script>
-const UPLOAD_ENDPOINT = "https://pig-pen-uploads.vogzorf-75f.workers.dev/upload";
+const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
 const empty = document.getElementById("empty");
 const status = document.getElementById("status");
 const button = document.getElementById("uploadButton");
 const fileInput = document.getElementById("imageFile");
+const logoInput = document.getElementById("logoFile");
 const ownerLogo = document.getElementById("ownerLogo");
 const ownerLabel = document.getElementById("ownerLabel");
+const deleteLogoButton = document.getElementById("deleteLogoButton");
 let ownerToken = "";
 let stagedFile = null;
 let stagedUrl = "";
+let logos = [];
+let displayedLogo = null;
+let editingId = null;
+let stagedEditFile = null;
+let stagedEditUrl = "";
 
-ownerLogo.addEventListener("click",async()=>{
-  if(document.body.classList.contains("owner-mode")) return;
-  const candidate=window.prompt("Enter your private owner token:");
-  if(candidate===null || !candidate) return;
-  ownerLogo.disabled=true;
-  try{
-    const response=await fetch(UPLOAD_ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+candidate}});
-    if(response.status===400){
-      ownerToken=candidate;
+function api(path, options = {}) {
+  return fetch(API_BASE + path, {
+    ...options,
+    headers: { ...(options.headers || {}), Authorization: "Bearer " + ownerToken }
+  });
+}
+function setStatus(message) { status.textContent = message; }
+function makeButton(label, className, action) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  if (className) b.className = className;
+  b.addEventListener("click", action);
+  return b;
+}
+function allowedImage(file) {
+  return file && ["image/jpeg","image/png","image/webp","image/gif","image/avif"].includes(file.type) && file.size <= 8*1024*1024;
+}
+function showLogo(logo) {
+  displayedLogo = logo || null;
+  ownerLogo.replaceChildren();
+  if (logo && typeof logo.src === "string" && logo.src.startsWith("./logos/")) {
+    const img = document.createElement("img");
+    img.src = logo.src;
+    img.alt = "Pig's Pen logo";
+    ownerLogo.append(img);
+  } else {
+    ownerLogo.textContent = "+";
+  }
+  ownerLogo.setAttribute("aria-label", document.body.classList.contains("owner-mode") ? "Upload a logo" : "Owner access");
+  deleteLogoButton.hidden = !(document.body.classList.contains("owner-mode") && displayedLogo);
+}
+async function loadLogos() {
+  try {
+    const response = await fetch("./logos.json", {cache:"no-store"});
+    if (!response.ok) throw new Error("No logo list");
+    const data = await response.json();
+    logos = Array.isArray(data) ? data.filter(x => x && typeof x.src === "string" && x.src.startsWith("./logos/")) : [];
+  } catch { logos = []; }
+  const choice = logos.length ? logos[Math.floor(Math.random()*logos.length)] : null;
+  showLogo(choice);
+}
+ownerLogo.addEventListener("click", async () => {
+  if (document.body.classList.contains("owner-mode")) {
+    logoInput.click();
+    return;
+  }
+  const candidate = window.prompt("Enter your private owner token:");
+  if (candidate === null || !candidate) return;
+  ownerLogo.disabled = true;
+  try {
+    const response = await fetch(API_BASE + "/upload", {method:"POST",headers:{Authorization:"Bearer "+candidate}});
+    if (response.status === 400) {
+      ownerToken = candidate;
       document.body.classList.add("owner-mode");
-      ownerLogo.textContent="OWNER";
-      ownerLabel.hidden=false;
-      status.textContent="You are the Pig. Owner mode is active until you leave or reload this page.";
-    }else if(response.status===401){
+      ownerLabel.hidden = false;
+      showLogo(displayedLogo);
+      setStatus("You are the Pig. Owner mode is active until you leave or reload this page.");
+      await loadGallery();
+    } else if (response.status === 401) {
       window.alert("That owner token wasn't accepted.");
-    }else{
+    } else {
       window.alert("Couldn't verify owner access. Please try again.");
     }
-  }catch{
-    window.alert("Couldn't reach the upload service. Please try again.");
-  }finally{ownerLogo.disabled=false}
+  } catch { window.alert("Couldn't reach the upload service. Please try again."); }
+  finally { ownerLogo.disabled = false; }
+});
+logoInput.addEventListener("change", async () => {
+  const file = logoInput.files && logoInput.files[0];
+  if (!file) return;
+  if (!allowedImage(file)) { setStatus("Choose a supported image smaller than 8 MB."); logoInput.value=""; return; }
+  const img = new Image();
+  const objectUrl = URL.createObjectURL(file);
+  img.onload = async () => {
+    URL.revokeObjectURL(objectUrl);
+    if (Math.abs(img.naturalWidth-img.naturalHeight)>Math.max(img.naturalWidth,img.naturalHeight)*0.08) {
+      setStatus("Please choose a square logo image.");
+      logoInput.value="";
+      return;
+    }
+    const form = new FormData(); form.append("image",file);
+    setStatus("Uploading logo…"); ownerLogo.disabled=true;
+    try {
+      const response=await api("/logo-upload",{method:"POST",body:form});
+      const result=await response.json();
+      if(!response.ok) throw new Error(result.error||"Logo upload failed.");
+      await loadLogos(); setStatus("Logo added.");
+    } catch(error) { setStatus(error.message||"Logo upload failed."); }
+    finally { ownerLogo.disabled=false; logoInput.value=""; }
+  };
+  img.onerror=()=>{URL.revokeObjectURL(objectUrl);setStatus("That image couldn't be read.");};
+  img.src=objectUrl;
+});
+deleteLogoButton.addEventListener("click", async () => {
+  if (!displayedLogo || !ownerToken) return;
+  if (!window.confirm("Delete this logo permanently?")) return;
+  deleteLogoButton.disabled=true;
+  try {
+    const form=new FormData(); form.append("id",displayedLogo.id);
+    const response=await api("/logo-delete",{method:"POST",body:form});
+    const result=await response.json();
+    if(!response.ok) throw new Error(result.error||"Logo deletion failed.");
+    logos=logos.filter(x=>x.id!==displayedLogo.id);
+    showLogo(logos.length?logos[Math.floor(Math.random()*logos.length)]:null);
+    setStatus("Logo deleted.");
+  } catch(error) { setStatus(error.message||"Logo deletion failed."); }
+  finally {deleteLogoButton.disabled=false;}
 });
 
-function addEntry(item){
+function makeEditor(item, isNew=false) {
+  const editor=document.createElement("div"); editor.className="entry-editor";
+  const titleLabel=document.createElement("label"); titleLabel.className="field-label"; titleLabel.textContent="Title";
+  const title=document.createElement("input"); title.className="title-input"; title.type="text"; title.maxLength=120; title.placeholder="Give this image a title"; title.value=item.title||item.name||"";
+  const bodyLabel=document.createElement("label"); bodyLabel.className="field-label"; bodyLabel.textContent="Description";
+  const body=document.createElement("textarea"); body.maxLength=5000; body.placeholder="Write something about it…"; body.value=item.body||"";
+  titleLabel.htmlFor="editTitle"; title.id="editTitle"; bodyLabel.htmlFor="editBody"; body.id="editBody";
+  editor.append(titleLabel,title,bodyLabel,body);
+  if (!isNew) {
+    const replaceLabel=document.createElement("label"); replaceLabel.className="field-label"; replaceLabel.textContent="Replace image (optional)";
+    const replace=document.createElement("input"); replace.type="file"; replace.accept="image/jpeg,image/png,image/webp,image/gif,image/avif";
+    replaceLabel.append(replace); editor.append(replaceLabel);
+    const actions=document.createElement("div"); actions.className="entry-actions";
+    actions.append(
+      makeButton("Save changes","",()=>saveEdit(item.id,title.value,body.value,replace.files[0]||null)),
+      makeButton("Cancel","secondary",()=>{editingId=null;loadGallery();})
+    );
+    editor.append(actions);
+  }
+  return editor;
+}
+function addEntry(item) {
   if(!item || typeof item.src!=="string" || !item.src.startsWith("./images/")) return;
+  const archived=!!item.archived;
+  if(archived && !document.body.classList.contains("owner-mode")) return;
   const article=document.createElement("article");
-  article.className="entry";
+  article.className="entry"+(archived?" archived":"");
   const media=document.createElement("div"); media.className="entry-media";
-  const img=document.createElement("img"); img.src=item.src; img.alt=typeof item.title==="string"?item.title:(typeof item.name==="string"?item.name:"Pig's Pen image"); img.loading="lazy";
+  const img=document.createElement("img"); img.src=item.src; img.alt=typeof item.title==="string"?item.title:(item.name||"Pig's Pen image"); img.loading="lazy";
   media.append(img);
   const copy=document.createElement("div"); copy.className="entry-copy";
-  const title=document.createElement("div"); title.className="entry-title"; title.textContent=item.title||item.name||"";
-  const body=document.createElement("div"); body.className="entry-body"; body.textContent=item.body||"";
-  copy.append(title,body);
+  if(editingId===item.id) {
+    copy.append(makeEditor(item));
+  } else {
+    if(archived){const label=document.createElement("div");label.className="archive-label";label.textContent="Archived — owner only";copy.append(label);}
+    const title=document.createElement("div"); title.className="entry-title"; title.textContent=item.title||item.name||"";
+    const body=document.createElement("div"); body.className="entry-body"; body.textContent=item.body||"";
+    copy.append(title,body);
+    if(document.body.classList.contains("owner-mode")) {
+      const actions=document.createElement("div"); actions.className="entry-actions";
+      actions.append(
+        makeButton("Edit","",()=>{editingId=item.id;loadGallery();}),
+        makeButton(archived?"Restore":"Archive","secondary",()=>toggleArchive(item.id,!archived)),
+        makeButton("Delete","danger",()=>deleteEntry(item.id))
+      );
+      copy.append(actions);
+    }
+  }
   article.append(media,copy);
   gallery.append(article);
 }
-
-async function loadGallery(){
-  try{
+async function loadGallery() {
+  try {
     const response=await fetch("./gallery.json",{cache:"no-store"});
     if(!response.ok) throw new Error("Gallery unavailable");
     const items=await response.json();
     gallery.replaceChildren();
     for(const item of items) addEntry(item);
     empty.hidden=gallery.children.length!==0 || !!stagedFile;
-  }catch{
+    empty.textContent="No images here yet.";
+  } catch {
     empty.hidden=false;
     empty.textContent="The gallery couldn't be loaded. Please try again later.";
   }
 }
-
-function clearStaged(){
-  if(stagedUrl) URL.revokeObjectURL(stagedUrl);
-  stagedFile=null;
-  stagedUrl="";
-  fileInput.value="";
-  const staged=gallery.querySelector(".staged");
-  if(staged) staged.remove();
-  button.textContent="Upload";
-  empty.hidden=gallery.children.length!==0;
+async function saveEdit(id,title,body,file) {
+  if(file && !allowedImage(file)){setStatus("Choose a supported image smaller than 8 MB.");return;}
+  const form=new FormData();form.append("id",id);form.append("title",title);form.append("body",body);if(file)form.append("image",file);
+  setStatus("Saving changes…");
+  try{
+    const response=await api("/edit",{method:"POST",body:form});const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Could not save changes.");
+    editingId=null;setStatus("Changes saved.");await loadGallery();
+  }catch(error){setStatus(error.message||"Could not save changes.");}
 }
-
-function showStaged(file){
-  if(stagedUrl) URL.revokeObjectURL(stagedUrl);
-  stagedFile=file;
-  stagedUrl=URL.createObjectURL(file);
-  const article=document.createElement("article");
-  article.className="entry staged";
-  const media=document.createElement("div"); media.className="entry-media";
-  const img=document.createElement("img"); img.src=stagedUrl; img.alt="Image preview";
-  media.append(img);
-  const editor=document.createElement("div"); editor.className="entry-editor";
-  const titleLabel=document.createElement("label"); titleLabel.className="field-label"; titleLabel.textContent="Title";
-  const title=document.createElement("input"); title.className="title-input"; title.type="text"; title.maxLength=120; title.placeholder="Give this image a title"; title.value=file.name.replace(/\.[^.]+$/,"");
-  const bodyLabel=document.createElement("label"); bodyLabel.className="field-label"; bodyLabel.textContent="Description";
-  const body=document.createElement("textarea"); body.maxLength=5000; body.placeholder="Write something about it…";
-  titleLabel.htmlFor="stagedTitle"; title.id="stagedTitle";
-  bodyLabel.htmlFor="stagedBody"; body.id="stagedBody";
-  editor.append(titleLabel,title,bodyLabel,body);
-  article.append(media,editor);
-  const existing=gallery.querySelector(".staged");
-  if(existing) existing.remove();
-  gallery.prepend(article);
-  empty.hidden=true;
-  button.textContent="Done";
-  status.textContent="Preview your image and add its title and description. Select Done to publish it.";
+async function toggleArchive(id,archived) {
+  const form=new FormData();form.append("id",id);form.append("archived",String(archived));
+  setStatus(archived?"Archiving…":"Restoring…");
+  try{
+    const response=await api("/archive",{method:"POST",body:form});const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Could not update archive.");
+    setStatus(archived?"Image archived.":"Image restored.");await loadGallery();
+  }catch(error){setStatus(error.message||"Could not update archive.");}
 }
-
-button.addEventListener("click",()=>{
-  if(!document.body.classList.contains("owner-mode")) return;
-  if(!stagedFile){fileInput.click();return}
-  publishStaged();
-});
-
+async function deleteEntry(id) {
+  if(!window.confirm("Permanently delete this image and its description?"))return;
+  const form=new FormData();form.append("id",id);setStatus("Deleting…");
+  try{
+    const response=await api("/delete",{method:"POST",body:form});const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Could not delete image.");
+    setStatus("Image deleted.");await loadGallery();
+  }catch(error){setStatus(error.message||"Could not delete image.");}
+}
+function clearStaged() {
+  if(stagedUrl)URL.revokeObjectURL(stagedUrl);
+  stagedFile=null;stagedUrl="";fileInput.value="";
+  const staged=gallery.querySelector(".staged");if(staged)staged.remove();
+  button.textContent="Upload";empty.hidden=gallery.children.length!==0;
+}
+function showStaged(file) {
+  if(stagedUrl)URL.revokeObjectURL(stagedUrl);
+  stagedFile=file;stagedUrl=URL.createObjectURL(file);
+  const article=document.createElement("article");article.className="entry staged";
+  const media=document.createElement("div");media.className="entry-media";
+  const img=document.createElement("img");img.src=stagedUrl;img.alt="Image preview";media.append(img);
+  const editor=document.createElement("div");editor.className="entry-editor";
+  const titleLabel=document.createElement("label");titleLabel.className="field-label";titleLabel.textContent="Title";
+  const title=document.createElement("input");title.className="title-input";title.type="text";title.maxLength=120;title.placeholder="Give this image a title";title.value=file.name.replace(/\.[^.]+$/,"");
+  const bodyLabel=document.createElement("label");bodyLabel.className="field-label";bodyLabel.textContent="Description";
+  const body=document.createElement("textarea");body.maxLength=5000;body.placeholder="Write something about it…";
+  titleLabel.htmlFor="stagedTitle";title.id="stagedTitle";bodyLabel.htmlFor="stagedBody";body.id="stagedBody";
+  const actions=document.createElement("div");actions.className="entry-actions";actions.append(makeButton("Cancel","secondary",clearStaged));
+  editor.append(titleLabel,title,bodyLabel,body,actions);article.append(media,editor);gallery.prepend(article);
+  empty.hidden=true;button.textContent="Done";setStatus("Preview your image and add its title and description. Select Done to publish it.");
+}
+button.addEventListener("click",()=>{if(!document.body.classList.contains("owner-mode"))return;if(!stagedFile){fileInput.click();return;}publishStaged();});
 fileInput.addEventListener("change",()=>{
-  const file=fileInput.files && fileInput.files[0];
-  if(!file) return;
-  const allowed=["image/jpeg","image/png","image/webp","image/gif","image/avif"];
-  if(!allowed.includes(file.type)){status.textContent="Choose a JPG, PNG, WebP, GIF or AVIF image.";fileInput.value="";return}
-  if(file.size>8*1024*1024){status.textContent="Images must be smaller than 8 MB.";fileInput.value="";return}
+  const file=fileInput.files&&fileInput.files[0];if(!file)return;
+  if(!allowedImage(file)){setStatus("Choose a supported image smaller than 8 MB.");fileInput.value="";return;}
   showStaged(file);
 });
-
-async function publishStaged(){
-  if(!ownerToken || !stagedFile) return;
+async function publishStaged() {
+  if(!ownerToken||!stagedFile)return;
   const title=document.getElementById("stagedTitle").value.trim();
   const description=document.getElementById("stagedBody").value;
-  const form=new FormData();
-  form.append("image",stagedFile);
-  form.append("title",title);
-  form.append("body",description);
-  button.disabled=true;
-  status.textContent="Uploading…";
+  const form=new FormData();form.append("image",stagedFile);form.append("title",title);form.append("body",description);
+  button.disabled=true;setStatus("Uploading…");
   try{
-    const response=await fetch(UPLOAD_ENDPOINT,{method:"POST",headers:{Authorization:"Bearer "+ownerToken},body:form});
-    const result=await response.json();
-    if(!response.ok) throw new Error(result.error||"Upload failed.");
-    clearStaged();
-    status.textContent="Published.";
-    await loadGallery();
-  }catch(error){
-    status.textContent=error.message||"Upload failed.";
-  }finally{button.disabled=false}
+    const response=await api("/upload",{method:"POST",body:form});const result=await response.json();
+    if(!response.ok)throw new Error(result.error||"Upload failed.");
+    clearStaged();setStatus("Published.");await loadGallery();
+  }catch(error){setStatus(error.message||"Upload failed.");}
+  finally{button.disabled=false;}
 }
-
-window.addEventListener("beforeunload",()=>{if(stagedUrl) URL.revokeObjectURL(stagedUrl)});
+window.addEventListener("beforeunload",()=>{if(stagedUrl)URL.revokeObjectURL(stagedUrl);if(stagedEditUrl)URL.revokeObjectURL(stagedEditUrl);});
+loadLogos();
 loadGallery();
 </script>
 </body>
