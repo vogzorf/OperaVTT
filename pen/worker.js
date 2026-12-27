@@ -114,9 +114,15 @@ export default {
       return json({ error: "Image saved, but the gallery index could not be read." }, 502, headers);
     }
 
+    const cleanText = (value, limit) => String(value || "").replace(/[<>]/g, "").slice(0, limit);
+    const title = cleanText(form.get("title"), 120) || file.name.replace(/[<>"]/g, "").slice(0, 120) || "Untitled image";
+    const body = cleanText(form.get("body"), 5000);
     entries.push({
+      id,
       src: `./images/${filename}`,
-      name: file.name.replace(/[<>"]/g, "").slice(0, 120) || "Untitled image",
+      name: title,
+      title,
+      body,
       uploadedAt: new Date().toISOString()
     });
 
