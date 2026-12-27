@@ -141,7 +141,7 @@ Do not change the endpoint or CORS origin without updating and deploying the mat
 ├── assets/
 │   ├── lightbulb.png
 │   ├── mind-opera-icon.svg
-│   └── wizard-rain*.svg       # Wizard's Tower visual assets
+│   └── wizard-rain-v310.svg    # Current Wizard's Tower rain texture
 ├── mindopera/
 │   ├── index.html             # Mind Opera application
 │   ├── site.webmanifest       # Installable-app metadata
