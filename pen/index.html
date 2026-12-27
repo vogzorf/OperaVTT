@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171b1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="description" content="Pig's Pen — a collection of images.">
 <title>Pig's Pen — Opera</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171b1e;color:#eee9df;font:16px/1.5 Georgia,serif;padding:28px}
-main{width:min(1100px,100%);margin:0 auto}a{color:#d5c9a8}.back{display:inline-block;margin-bottom:28px;font-size:14px}
-h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171b1e;color:#eee9df;font:16px/1.5 "Eczar",Georgia,serif;padding:0 28px 72px}
+main{width:min(1100px,100%);margin:0 auto;padding-top:112px}a{color:#d5c9a8}.topbar{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:76px;display:flex;align-items:center;gap:14px;padding:10px max(28px,calc((100vw - 1100px)/2));background:#171b1e;border-bottom:1px solid #41494b}.back{margin-left:auto;white-space:nowrap;font-size:14px}.brand{display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1}.logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b}h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:30px}
 .tile{margin:0;background:#22282b;border:1px solid #41494b;border-radius:7px;overflow:hidden;min-height:120px}
 .tile a{display:block}.tile img{display:block;width:100%;height:250px;object-fit:cover;background:#202528}
@@ -18,13 +20,12 @@ h1{font-size:48px;font-weight:400;margin:8px 0}.subtitle{font:11px/1.4 ui-monosp
 .panel{margin-top:16px;max-width:440px;display:grid;gap:10px}.panel label{font-size:14px;color:#c3beb4}
 input,button{font:14px ui-monospace,monospace;border-radius:4px;padding:10px;background:#22282b;color:#eee9df;border:1px solid #596164}
 button{cursor:pointer;background:#d5c9a8;color:#171b1e;border-color:#d5c9a8;font-weight:600}button:disabled{opacity:.55;cursor:wait}
-.status{min-height:1.5em;color:#c3beb4;font-size:13px}.version{margin-top:42px;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em}
+.status{min-height:1.5em;color:#c3beb4;font-size:13px}.version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
 </style>
 </head>
 <body>
+<header class="topbar"><a class="brand" href="./" aria-label="Pig's Pen home"><span class="logo-placeholder" aria-hidden="true"></span><span>Pig's Pen</span></a><a class="back" href="../">← Opera</a></header>
 <main>
-<a class="back" href="../">← Opera</a>
-<h1>Pig's Pen</h1>
 <p class="subtitle">Look at what the Pig brought in</p>
 <section id="gallery" class="gallery" aria-label="Image gallery"></section>
 <p id="empty" class="empty" hidden>No images here yet.</p>
@@ -39,7 +40,7 @@ button{cursor:pointer;background:#d5c9a8;color:#171b1e;border-color:#d5c9a8;font
 <p id="status" class="status" role="status"></p>
 </div>
 </details>
-<p class="version">v1.6</p>
+<p class="version">v1.7</p>
 </main>
 <script>
 const UPLOAD_ENDPOINT = "https://pig-pen-uploads.vogzorf-75f.workers.dev/upload";
