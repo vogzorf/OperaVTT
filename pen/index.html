@@ -16,7 +16,7 @@ main{width:min(1100px,100%);margin:0 auto;padding-top:112px}
 a{color:#d5c9a8}
 .topbar{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:76px;display:flex;align-items:center;gap:14px;padding:10px max(28px,calc((100vw - 1100px)/2));background:#171b1e;border-bottom:1px solid #41494b}
 .back{position:absolute;left:8px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:14px;order:0}
-.brand{display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1;order:1}
+.brand{position:absolute;left:max(28px,calc((100vw - 1100px)/2));top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:12px;color:#eee9df;text-decoration:none;font-size:36px;line-height:1.1;order:1}
 .logo-placeholder{width:42px;height:42px;flex:none;border:1px dashed #817f78;border-radius:3px;background:#22282b;display:grid;place-items:center;padding:0;color:#eee9df;overflow:hidden}
 .logo-placeholder img{width:100%;height:100%;object-fit:cover}
 .brand-owner{font:10px/1.1 ui-monospace,monospace;letter-spacing:0;text-align:center}
@@ -55,7 +55,7 @@ button:disabled{opacity:.55;cursor:wait}
 @media(max-width:700px){
  body{padding:0 14px 64px}
  .topbar{padding:10px 14px;gap:8px}
- .brand{font-size:29px;gap:8px}
+ .brand{left:14px;font-size:29px;gap:8px}
  .logo-placeholder{width:38px;height:38px}
  .brand-owner{display:none}
  main{padding-top:100px}
@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v2.3</p>
+<p class="version">v2.4</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
