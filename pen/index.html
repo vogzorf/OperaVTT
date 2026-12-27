@@ -21,7 +21,8 @@ a{color:#d5c9a8}
 .logo-placeholder img{width:100%;height:100%;object-fit:cover}
 .brand-owner{font:10px/1.1 ui-monospace,monospace;letter-spacing:0;text-align:center}
 .top-upload,.logo-delete{display:none;white-space:nowrap}
-.top-upload{margin-left:auto}
+.logo-delete{margin-left:auto}
+.top-upload{margin-left:0}
 body.owner-mode .top-upload,body.owner-mode .logo-delete{display:block}
 .subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
 .gallery{display:grid;grid-template-columns:1fr;gap:18px;margin-top:30px}
@@ -83,7 +84,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v2.4</p>
+<p class="version">v2.5</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
