@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v2.7</p>
+<p class="version">v2.8</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -265,7 +265,7 @@ function addEntry(item) {
 }
 async function loadGallery() {
   try {
-    const response=await fetch("./gallery.json",{cache:"no-store"});
+    const response=await fetch("./gallery.json?refresh="+Date.now(),{cache:"no-store"});
     if(!response.ok) throw new Error("Gallery unavailable");
     const items=await response.json();
     gallery.replaceChildren();
