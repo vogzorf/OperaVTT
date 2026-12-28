@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v3.1</p>
+<p class="version">v3.2</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -139,6 +139,29 @@ async function optimiseUploadImage(file) {
     const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.86));
     if (!blob || blob.size >= file.size * 0.92) return file;
     const base = file.name.replace(/\\.[^.]+$/, "") || "image";
+    return new File([blob], base + ".webp", { type: "image/webp", lastModified: Date.now() });
+  } catch {
+    return file;
+  }
+}
+async function optimiseLogoImage(file) {
+  if (!file || file.type === "image/gif" || !("createImageBitmap" in window)) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxSide = 256;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    context.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.82));
+    if (!blob) return file;
+    if (blob.size >= file.size && scale === 1) return file;
+    const base = file.name.replace(/\\.[^.]+$/, "") || "logo";
     return new File([blob], base + ".webp", { type: "image/webp", lastModified: Date.now() });
   } catch {
     return file;
@@ -205,7 +228,7 @@ logoInput.addEventListener("change", async () => {
       logoInput.value="";
       return;
     }
-    setStatus("Preparing logo…"); const uploadFile = await optimiseUploadImage(file);
+    setStatus("Resizing and compressing logo…"); const uploadFile = await optimiseLogoImage(file);
     const form = new FormData(); form.append("image",uploadFile);
     setStatus(uploadFile === file ? "Uploading logo…" : "Uploading optimised logo…"); ownerLogo.disabled=true;
     try {
