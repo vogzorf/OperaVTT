@@ -347,6 +347,46 @@ async function handleDelete(request, env) {
   return json({ ok: true }, 200);
 }
 
+async function migrateLegacyLogos(env) {
+  const manifestUrl = "https://raw.githubusercontent.com/vogzorf/OperaVTT/main/pen/logos.json";
+  const manifestResponse = await fetch(manifestUrl, { headers: { "Cache-Control": "no-cache" } });
+  if (!manifestResponse.ok) throw new Error("Could not read the existing logo manifest from GitHub.");
+  const manifest = await manifestResponse.json();
+  if (!Array.isArray(manifest)) throw new Error("The existing logo manifest is invalid.");
+
+  let migrated = 0;
+  let skipped = 0;
+  for (const logo of manifest) {
+    if (!logo || !logo.id || !String(logo.src || "").endsWith(".webp")) continue;
+    const existing = await supabaseDb(env,
+      "gallery_logos?select=id&id=eq." + encodeURIComponent(logo.id) + "&limit=1");
+    if (Array.isArray(existing) && existing[0]) {
+      skipped++;
+      continue;
+    }
+    const filename = String(logo.src).split("/").pop();
+    if (!/^[a-f0-9-]+\.webp$/i.test(filename)) continue;
+    const sourceUrl = "https://raw.githubusercontent.com/vogzorf/OperaVTT/main/pen/logos/" + encodeURIComponent(filename);
+    const source = await fetch(sourceUrl);
+    if (!source.ok) throw new Error("Could not download existing logo " + filename + ".");
+    const blob = await source.blob();
+    const path = "logos/" + filename;
+    await uploadObject(env, path, blob, "image/webp");
+    try {
+      await insertRow(env, "gallery_logos", {
+        id: logo.id,
+        storage_path: path,
+        created_at: logo.uploadedAt || new Date().toISOString()
+      });
+      migrated++;
+    } catch (error) {
+      try { await deleteObjects(env, [path]); } catch {}
+      throw error;
+    }
+  }
+  return { ok: true, migrated: migrated, alreadyPresent: skipped, totalInManifest: manifest.length };
+}
+
 async function handleLogoUpload(request, env) {
   const form = await request.formData();
   const file = getFile(form, "image");
@@ -405,7 +445,7 @@ export default {
       if (path === "/zip-upload") return await handleZipUpload(request, env);
       if (path === "/edit") return await handleEdit(request, env);
       if (path === "/delete") return await handleDelete(request, env);
-      if (path === "/logo-upload") return await handleLogoUpload(request, env);
+      if (path === "/migrate-logos") return json(await migrateLegacyLogos(env), 200);\n      if (path === "/logo-upload") return await handleLogoUpload(request, env);
       if (path === "/logo-delete") return await handleLogoDelete(request, env);
       return json({ error: "Not found." }, 404, origin || ALLOWED_ORIGIN);
     } catch (error) {
