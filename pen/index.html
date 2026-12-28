@@ -34,7 +34,7 @@ body.owner-mode .top-upload,body.owner-mode .logo-delete{display:block}
 .zip-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;width:100%;height:100%;min-height:180px;padding:28px;background:#1b2023;border:1px solid #41494b;border-radius:4px}
 .zip-symbol{font:48px/1 ui-monospace,monospace;color:#d5c9a8}
 .zip-filename{font:500 23px/1.3 "Eczar",Georgia,serif;overflow-wrap:anywhere}
-.zip-subtitle{font:10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#aaa49a}
+.zip-subtitle{font:10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#aaa49a}\n.zip-size{font:11px/1.4 ui-monospace,monospace;color:#aaa49a}
 .zip-download{display:inline-block;text-decoration:none;font:12px ui-monospace,monospace;border-radius:4px;padding:10px 14px;background:#d5c9a8;color:#171b1e;border:1px solid #d5c9a8;font-weight:600}
 .entry-body{font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c3beb4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px}
 .entry-body:not(:hover):not(:focus){scrollbar-width:none}
@@ -86,7 +86,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v3.8</p>
+<p class="version">v3.9</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -128,7 +128,14 @@ function allowedImage(file) {
   return file && ["image/jpeg","image/png","image/webp","image/gif","image/avif"].includes(file.type) && file.size <= 8*1024*1024;
 }
 function allowedZip(file) {
-  return !!file && file.name.toLowerCase().endsWith(".zip") && file.size > 0 && file.size <= 8*1024*1024;
+  return !!file && file.name.toLowerCase().endsWith(".zip") && file.size > 0 && file.size <= 50*1024*1024;
+}
+function formatFileSize(bytes) {
+  if (!Number.isFinite(Number(bytes)) || Number(bytes) < 0) return "Size unknown";
+  const size = Number(bytes);
+  if (size < 1024) return size + " B";
+  if (size < 1024*1024) return (size/1024).toFixed(1) + " KB";
+  return (size/(1024*1024)).toFixed(1) + " MB";
 }
 async function optimiseUploadImage(file) {
   if (!file || file.type === "image/gif" || !("createImageBitmap" in window)) return file;
@@ -299,7 +306,7 @@ function addEntry(item) {
     const filename=document.createElement("div"); filename.className="zip-filename"; filename.textContent=item.filename||item.name||"Download.zip";
     const subtitle=document.createElement("div"); subtitle.className="zip-subtitle"; subtitle.textContent="download if you dare";
     const download=document.createElement("a"); download.className="zip-download"; download.href=item.src; download.download=item.filename||"download.zip"; download.textContent="Download";
-    card.append(symbol,filename,subtitle,download); media.append(card);
+    card.append(symbol,size,filename,subtitle,download); media.append(card);
   } else {
     const img=document.createElement("img"); img.src=item.src+(item.src.includes("?")?"&":"?")+"v="+Date.now(); img.alt=typeof item.title==="string"?item.title:(item.name||"Pig's Pen image"); img.loading="lazy";
     media.append(img);
@@ -389,7 +396,7 @@ function showStaged(file) {
   const isZip=allowedZip(file);
   const article=document.createElement("article");article.className="entry staged";
   const media=document.createElement("div");media.className="entry-media";
-  if(isZip){const card=document.createElement("div");card.className="zip-card";const symbol=document.createElement("div");symbol.className="zip-symbol";symbol.textContent="▣ ZIP";const filename=document.createElement("div");filename.className="zip-filename";filename.textContent=file.name;const subtitle=document.createElement("div");subtitle.className="zip-subtitle";subtitle.textContent="download if you dare";card.append(symbol,filename,subtitle);media.append(card);}
+  if(isZip){const card=document.createElement("div");card.className="zip-card";const symbol=document.createElement("div");symbol.className="zip-symbol";symbol.textContent="▣ ZIP";const size=document.createElement("div");size.className="zip-size";size.textContent=formatFileSize(file.size);const filename=document.createElement("div");filename.className="zip-filename";filename.textContent=file.name;const subtitle=document.createElement("div");subtitle.className="zip-subtitle";subtitle.textContent="download if you dare";card.append(symbol,size,filename,subtitle);media.append(card);}
   else {const img=document.createElement("img");img.src=stagedUrl;img.alt="Image preview";media.append(img);}
   const editor=document.createElement("div");editor.className="entry-editor";
   const titleLabel=document.createElement("label");titleLabel.className="field-label";titleLabel.textContent="Title";
@@ -405,7 +412,7 @@ button.addEventListener("click",()=>{if(!document.body.classList.contains("owner
 fileInput.addEventListener("change",()=>{
   const file=fileInput.files&&fileInput.files[0];if(!file)return;
   if(allowedZip(file)){showStaged(file);return;}
-  if(!allowedImage(file)){setStatus("Choose a supported image or ZIP file smaller than 8 MB.");fileInput.value="";return;}
+  if(!allowedImage(file)){setStatus("Choose a supported image smaller than 8 MB or a ZIP smaller than 50 MB.");fileInput.value="";return;}
   showStaged(file);
 });
 async function publishStaged() {
