@@ -445,7 +445,8 @@ export default {
       if (path === "/zip-upload") return await handleZipUpload(request, env);
       if (path === "/edit") return await handleEdit(request, env);
       if (path === "/delete") return await handleDelete(request, env);
-      if (path === "/migrate-logos") return json(await migrateLegacyLogos(env), 200);\n      if (path === "/logo-upload") return await handleLogoUpload(request, env);
+      if (path === "/migrate-logos") return json(await migrateLegacyLogos(env), 200);
+      if (path === "/logo-upload") return await handleLogoUpload(request, env);
       if (path === "/logo-delete") return await handleLogoDelete(request, env);
       return json({ error: "Not found." }, 404, origin || ALLOWED_ORIGIN);
     } catch (error) {
