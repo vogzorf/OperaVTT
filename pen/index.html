@@ -339,7 +339,7 @@ async function loadGallery() {
     const items=await response.json();
     galleryItems=Array.isArray(items)?items.filter(item=>!deletedIds.has(item.id)):[];
     renderGallery();
-    empty.hidden=gallery.children.length!==0 || !!stagedFile;
+    empty.hidden=gallery.children.length!==0 || stagedFiles.length>0;
     empty.textContent="No images here yet.";
   } catch {
     empty.hidden=false;
@@ -379,7 +379,7 @@ async function deleteEntry(id) {
     galleryItems=galleryItems.filter(item=>item.id!==id);
     if(editingId===id)editingId=null;
     renderGallery();
-    empty.hidden=gallery.children.length!==0 || !!stagedFile;
+    empty.hidden=gallery.children.length!==0 || stagedFiles.length>0;
     empty.textContent="No images here yet.";
     setStatus("Image deleted.");
   }catch(error){setStatus(error.message||"Could not delete image.");}
