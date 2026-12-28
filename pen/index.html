@@ -86,7 +86,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v3.6</p>
+<p class="version">v3.7</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -155,7 +155,7 @@ async function optimiseLogoImage(file) {
   if (!file || file.type === "image/gif" || !("createImageBitmap" in window)) return file;
   try {
     const bitmap = await createImageBitmap(file);
-    const maxSide = 256;
+    const maxSide = 384;
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
