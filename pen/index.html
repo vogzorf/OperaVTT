@@ -56,7 +56,7 @@ button{font:12px ui-monospace,monospace;border-radius:4px;padding:10px 14px;back
 button.secondary{background:transparent;color:#d5c9a8}
 button.danger{background:transparent;color:#e2a49a;border-color:#805b55}
 button:disabled{opacity:.55;cursor:wait}
-.staged-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;width:100%}.staged-files .zip-card{min-height:130px;padding:14px}.version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
+.staged-files{width:100%}.version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
 #imageFile,#logoFile{display:none}
 @media(max-width:700px){
  body{padding:0 14px 64px}
@@ -88,7 +88,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v4.3</p>
+<p class="version">v4.4</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -416,15 +416,15 @@ function showStaged(files) {
   const article=document.createElement("article");article.className="entry staged";
   const media=document.createElement("div");media.className="entry-media";
   if(allZips){
-    const list=document.createElement("div");list.className="staged-files";
+    const list=document.createElement("div");list.className="zip-list staged-files";
     for(const file of stagedFiles){
-      const card=document.createElement("div");card.className="zip-card";
-      const symbol=document.createElement("div");symbol.className="zip-symbol";symbol.textContent="▣ ZIP";
+      const row=document.createElement("div");row.className="zip-row";
+      const symbol=document.createElement("div");symbol.className="zip-symbol";symbol.textContent="▣";
       const size=document.createElement("div");size.className="zip-size";size.textContent=formatFileSize(file.size);
       const filename=document.createElement("div");filename.className="zip-filename";filename.textContent=file.name;
-      const subtitle=document.createElement("div");subtitle.className="zip-subtitle";subtitle.textContent="download if you dare";
-      card.append(symbol,size,filename,subtitle);list.append(card);
+      row.append(symbol,size,filename);list.append(row);
     }
+    media.style.flexDirection="column";media.style.justifyContent="flex-start";media.style.alignItems="stretch";media.style.padding="12px";
     media.append(list);
   }else{
     const img=document.createElement("img");img.src=stagedUrls[0];img.alt="Image preview";media.append(img);
