@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v2.9</p>
+<p class="version">v3.0</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -262,7 +262,7 @@ function addEntry(item) {
   const article=document.createElement("article");
   article.className="entry"+(archived?" archived":"");
   const media=document.createElement("div"); media.className="entry-media";
-  const img=document.createElement("img"); img.src=item.src; img.alt=typeof item.title==="string"?item.title:(item.name||"Pig's Pen image"); img.loading="lazy";
+  const img=document.createElement("img"); img.src=item.src+(item.src.includes("?")?"&":"?")+"v="+Date.now(); img.alt=typeof item.title==="string"?item.title:(item.name||"Pig's Pen image"); img.loading="lazy";
   media.append(img);
   const copy=document.createElement("div"); copy.className="entry-copy";
   if(editingId===item.id) {
