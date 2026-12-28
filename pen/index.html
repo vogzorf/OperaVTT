@@ -27,7 +27,6 @@ body.owner-mode .top-upload,body.owner-mode .logo-delete{display:block}
 .subtitle{font:11px/1.4 ui-monospace,monospace!important;letter-spacing:.08em;font-style:normal;text-transform:uppercase;color:#bbb5aa;margin:0 0 18px}
 .gallery{display:grid;grid-template-columns:1fr;gap:18px;margin-top:30px}
 .entry{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:24px;align-items:stretch;margin:0;padding:16px;background:#22282b;border:1px solid #41494b;border-radius:7px;min-height:180px}
-.entry.archived{border-style:dashed;opacity:.78}
 .entry-media{display:flex;align-items:center;justify-content:center;min-width:0;min-height:180px;height:100%;background:#1b2023;border-radius:4px;overflow:hidden}
 .entry-media img{display:block;width:auto;height:100%;min-height:180px;max-width:100%;max-height:calc(100vh - 160px);object-fit:contain}
 .entry-copy{min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px 4px}
@@ -44,7 +43,6 @@ body.owner-mode .top-upload,body.owner-mode .logo-delete{display:block}
 .staged{border-color:#d5c9a8}
 .entry-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
 .entry-actions button{padding:8px 11px}
-.archive-label{font:10px ui-monospace,monospace;letter-spacing:.08em;color:#d5c9a8;text-transform:uppercase}
 .empty{color:#aaa49a;margin-top:34px}
 .status{min-height:1.5em;color:#c3beb4;font:12px/1.5 ui-monospace,monospace;margin:16px 0 0}
 button{font:12px ui-monospace,monospace;border-radius:4px;padding:10px 14px;background:#d5c9a8;color:#171b1e;border:1px solid #d5c9a8;font-weight:600;cursor:pointer}
@@ -83,7 +81,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v3.3</p>
+<p class="version">v3.4</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -282,10 +280,8 @@ function makeEditor(item, isNew=false) {
 }
 function addEntry(item) {
   if(!item || typeof item.src!=="string" || !item.src.startsWith("./images/")) return;
-  const archived=!!item.archived;
-  if(archived && !document.body.classList.contains("owner-mode")) return;
   const article=document.createElement("article");
-  article.className="entry"+(archived?" archived":"");
+  article.className="entry";
   const media=document.createElement("div"); media.className="entry-media";
   const img=document.createElement("img"); img.src=item.src+(item.src.includes("?")?"&":"?")+"v="+Date.now(); img.alt=typeof item.title==="string"?item.title:(item.name||"Pig's Pen image"); img.loading="lazy";
   media.append(img);
@@ -293,7 +289,6 @@ function addEntry(item) {
   if(editingId===item.id) {
     copy.append(makeEditor(item));
   } else {
-    if(archived){const label=document.createElement("div");label.className="archive-label";label.textContent="Archived — owner only";copy.append(label);}
     const title=document.createElement("div"); title.className="entry-title"; title.textContent=item.title||item.name||"";
     const body=document.createElement("div"); body.className="entry-body"; body.textContent=item.body||"";
     copy.append(title,body);
@@ -301,7 +296,6 @@ function addEntry(item) {
       const actions=document.createElement("div"); actions.className="entry-actions";
       actions.append(
         makeButton("Edit","",()=>{editingId=item.id;loadGallery();}),
-        makeButton(archived?"Restore":"Archive","secondary",()=>toggleArchive(item.id,!archived)),
         makeButton("Delete","danger",()=>deleteEntry(item.id))
       );
       copy.append(actions);
@@ -350,15 +344,6 @@ async function saveEdit(id,title,body,file) {
     renderGallery();
     setStatus("Changes saved.");
   }catch(error){setStatus(error.message||"Could not save changes.");}
-}
-async function toggleArchive(id,archived) {
-  const form=new FormData();form.append("id",id);form.append("archived",String(archived));
-  setStatus(archived?"Archiving…":"Restoring…");
-  try{
-    const response=await api("/archive",{method:"POST",body:form});const result=await response.json();
-    if(!response.ok)throw new Error(result.error||"Could not update archive.");
-    setStatus(archived?"Image archived.":"Image restored.");await loadGallery();
-  }catch(error){setStatus(error.message||"Could not update archive.");}
 }
 async function deleteEntry(id) {
   if(!window.confirm("Permanently delete this image and its description?"))return;
