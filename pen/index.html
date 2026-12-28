@@ -54,7 +54,7 @@ button{font:12px ui-monospace,monospace;border-radius:4px;padding:10px 14px;back
 button.secondary{background:transparent;color:#d5c9a8}
 button.danger{background:transparent;color:#e2a49a;border-color:#805b55}
 button:disabled{opacity:.55;cursor:wait}
-.version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
+.staged-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;width:100%}.staged-files .zip-card{min-height:130px;padding:14px}.version{position:fixed;left:14px;bottom:10px;z-index:1100;margin:0;color:#817f78;font:11px/1.4 ui-monospace,monospace;letter-spacing:.08em;pointer-events:none}
 #imageFile,#logoFile{display:none}
 @media(max-width:700px){
  body{padding:0 14px 64px}
@@ -80,13 +80,13 @@ button:disabled{opacity:.55;cursor:wait}
   <button class="top-upload" id="uploadButton" type="button">Upload</button>
 </header>
 <main>
-  <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.zip,application/zip,application/x-zip-compressed">
+  <input id="imageFile" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.zip,application/zip,application/x-zip-compressed">
   <input id="logoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
   <section id="gallery" class="gallery" aria-label="Image gallery"></section>
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v3.9</p>
+<p class="version">v4.0</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -101,8 +101,8 @@ const deleteLogoButton = document.getElementById("deleteLogoButton");
 let ownerToken = "";
 let galleryItems = [];
 const deletedIds = new Set();
-let stagedFile = null;
-let stagedUrl = "";
+let stagedFiles = [];
+let stagedUrls = [];
 let logos = [];
 let displayedLogo = null;
 let editingId = null;
@@ -385,54 +385,95 @@ async function deleteEntry(id) {
   }catch(error){setStatus(error.message||"Could not delete image.");}
 }
 function clearStaged() {
-  if(stagedUrl)URL.revokeObjectURL(stagedUrl);
-  stagedFile=null;stagedUrl="";fileInput.value="";
+  for(const url of stagedUrls)URL.revokeObjectURL(url);
+  stagedFiles=[];stagedUrls=[];fileInput.value="";
   const staged=gallery.querySelector(".staged");if(staged)staged.remove();
   button.textContent="Upload";empty.hidden=gallery.children.length!==0;
 }
-function showStaged(file) {
-  if(stagedUrl)URL.revokeObjectURL(stagedUrl);
-  stagedFile=file;stagedUrl=URL.createObjectURL(file);
-  const isZip=allowedZip(file);
+function showStaged(files) {
+  clearStaged();
+  stagedFiles=Array.from(files);
+  stagedUrls=stagedFiles.map(file=>URL.createObjectURL(file));
+  const allZips=stagedFiles.every(allowedZip);
   const article=document.createElement("article");article.className="entry staged";
   const media=document.createElement("div");media.className="entry-media";
-  if(isZip){const card=document.createElement("div");card.className="zip-card";const symbol=document.createElement("div");symbol.className="zip-symbol";symbol.textContent="▣ ZIP";const size=document.createElement("div");size.className="zip-size";size.textContent=formatFileSize(file.size);const filename=document.createElement("div");filename.className="zip-filename";filename.textContent=file.name;const subtitle=document.createElement("div");subtitle.className="zip-subtitle";subtitle.textContent="download if you dare";card.append(symbol,size,filename,subtitle);media.append(card);}
-  else {const img=document.createElement("img");img.src=stagedUrl;img.alt="Image preview";media.append(img);}
+  if(allZips){
+    const list=document.createElement("div");list.className="staged-files";
+    for(const file of stagedFiles){
+      const card=document.createElement("div");card.className="zip-card";
+      const symbol=document.createElement("div");symbol.className="zip-symbol";symbol.textContent="▣ ZIP";
+      const size=document.createElement("div");size.className="zip-size";size.textContent=formatFileSize(file.size);
+      const filename=document.createElement("div");filename.className="zip-filename";filename.textContent=file.name;
+      const subtitle=document.createElement("div");subtitle.className="zip-subtitle";subtitle.textContent="download if you dare";
+      card.append(symbol,size,filename,subtitle);list.append(card);
+    }
+    media.append(list);
+  }else{
+    const img=document.createElement("img");img.src=stagedUrls[0];img.alt="Image preview";media.append(img);
+  }
   const editor=document.createElement("div");editor.className="entry-editor";
-  const titleLabel=document.createElement("label");titleLabel.className="field-label";titleLabel.textContent="Title";
-  const title=document.createElement("input");title.className="title-input";title.type="text";title.maxLength=120;title.placeholder="Give this image a title";title.value=file.name.replace(/\.[^.]+$/,"");
-  const bodyLabel=document.createElement("label");bodyLabel.className="field-label";bodyLabel.textContent="Description";
+  if(!allZips){
+    const titleLabel=document.createElement("label");titleLabel.className="field-label";titleLabel.textContent="Title";
+    const title=document.createElement("input");title.className="title-input";title.type="text";title.maxLength=120;title.placeholder="Give this image a title";title.value=stagedFiles[0].name.replace(/\\.[^.]+$/,"");
+    titleLabel.htmlFor="stagedTitle";title.id="stagedTitle";editor.append(titleLabel,title);
+  }
+  const bodyLabel=document.createElement("label");bodyLabel.className="field-label";bodyLabel.textContent=allZips?"Description for these ZIPs":"Description";
   const body=document.createElement("textarea");body.maxLength=5000;body.placeholder="Write something about it…";
-  titleLabel.htmlFor="stagedTitle";title.id="stagedTitle";bodyLabel.htmlFor="stagedBody";body.id="stagedBody";
+  bodyLabel.htmlFor="stagedBody";body.id="stagedBody";
   const actions=document.createElement("div");actions.className="entry-actions";actions.append(makeButton("Cancel","secondary",clearStaged));
-  editor.append(titleLabel,title,bodyLabel,body,actions);article.append(media,editor);gallery.prepend(article);
-  empty.hidden=true;button.textContent="Done";setStatus(isZip?"Add a description, then select Done to publish this ZIP.":"Preview your image and add its title and description. Select Done to publish it.");
+  editor.append(bodyLabel,body,actions);article.append(media,editor);gallery.prepend(article);
+  empty.hidden=true;button.textContent="Done";
+  setStatus(allZips?stagedFiles.length+" ZIP files selected. Add a shared description, then select Done to publish them together.":"Preview your image and add its title and description. Select Done to publish it.");
 }
-button.addEventListener("click",()=>{if(!document.body.classList.contains("owner-mode"))return;if(!stagedFile){fileInput.click();return;}publishStaged();});
+button.addEventListener("click",()=>{if(!document.body.classList.contains("owner-mode"))return;if(!stagedFiles.length){fileInput.click();return;}publishStaged();});
 fileInput.addEventListener("change",()=>{
-  const file=fileInput.files&&fileInput.files[0];if(!file)return;
-  if(allowedZip(file)){showStaged(file);return;}
-  if(!allowedImage(file)){setStatus("Choose a supported image smaller than 8 MB or a ZIP smaller than 50 MB.");fileInput.value="";return;}
-  showStaged(file);
+  const files=Array.from(fileInput.files||[]);if(!files.length)return;
+  if(files.every(allowedZip)){showStaged(files);return;}
+  if(files.length===1&&allowedImage(files[0])){showStaged(files);return;}
+  setStatus("Choose one supported image smaller than 8 MB, or select multiple ZIP files smaller than 50 MB each.");
+  fileInput.value="";
 });
 async function publishStaged() {
-  if(!ownerToken||!stagedFile)return;
-  const title=document.getElementById("stagedTitle").value.trim();
+  if(!ownerToken||!stagedFiles.length)return;
   const description=document.getElementById("stagedBody").value;
+  const isZipBatch=stagedFiles.every(allowedZip);
   button.disabled=true;
   try{
-    const isZip=allowedZip(stagedFile);
-    let uploadFile=stagedFile;
-    if(!isZip){setStatus("Optimising image…");uploadFile=await optimiseUploadImage(stagedFile);}
-    const form=new FormData();form.append(isZip?"file":"image",uploadFile);form.append("title",title);form.append("body",description);
-    setStatus(isZip?"Uploading ZIP…":uploadFile===stagedFile?"Uploading…":"Uploading optimised image…");
-    const response=await api(isZip?"/zip-upload":"/upload",{method:"POST",body:form});const result=await response.json();
+    if(isZipBatch){
+      const remaining=[];let published=0;
+      for(let i=0;i<stagedFiles.length;i++){
+        const file=stagedFiles[i];
+        const form=new FormData();form.append("file",file);form.append("title",file.name.replace(/\\.zip$/i,""));form.append("body",description);
+        setStatus("Uploading ZIP "+(i+1)+" of "+stagedFiles.length+": "+file.name);
+        try{
+          const response=await api("/zip-upload",{method:"POST",body:form});const result=await response.json();
+          if(!response.ok)throw new Error(result.error||"Upload failed.");
+          published++;
+        }catch(error){remaining.push(file);setStatus("Could not upload "+file.name+": "+(error.message||"Upload failed."));}
+      }
+      if(remaining.length){
+        const keepUrls=stagedFiles.map((file,index)=>remaining.includes(file)?stagedUrls[index]:null);
+        stagedUrls.forEach((url,index)=>{if(!keepUrls[index])URL.revokeObjectURL(url);});
+        stagedFiles=remaining;stagedUrls=keepUrls.filter(Boolean);
+        const staged=gallery.querySelector(".staged");if(staged)staged.remove();
+        showStaged(remaining);
+        setStatus(published+" ZIP(s) published. "+remaining.length+" failed; select Done to retry only the remaining files.");
+      }else{
+        clearStaged();setStatus(published+" ZIP file(s) published.");await loadGallery();
+      }
+      return;
+    }
+    const file=stagedFiles[0];const title=document.getElementById("stagedTitle").value.trim();
+    const uploadFile=await optimiseUploadImage(file);
+    const form=new FormData();form.append("image",uploadFile);form.append("title",title);form.append("body",description);
+    setStatus(uploadFile===file?"Uploading…":"Uploading optimised image…");
+    const response=await api("/upload",{method:"POST",body:form});const result=await response.json();
     if(!response.ok)throw new Error(result.error||"Upload failed.");
     clearStaged();setStatus("Published.");await loadGallery();
   }catch(error){setStatus(error.message||"Upload failed.");}
   finally{button.disabled=false;}
 }
-window.addEventListener("beforeunload",()=>{if(stagedUrl)URL.revokeObjectURL(stagedUrl);if(stagedEditUrl)URL.revokeObjectURL(stagedEditUrl);});
+window.addEventListener("beforeunload",()=>{for(const url of stagedUrls)URL.revokeObjectURL(url);if(stagedEditUrl)URL.revokeObjectURL(stagedEditUrl);});
 loadLogos();
 loadGallery();
 </script>
