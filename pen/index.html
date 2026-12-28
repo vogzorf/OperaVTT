@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v3.0</p>
+<p class="version">v3.1</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -96,6 +96,7 @@ const ownerLogo = document.getElementById("ownerLogo");
 const ownerLabel = document.getElementById("ownerLabel");
 const deleteLogoButton = document.getElementById("deleteLogoButton");
 let ownerToken = "";
+let galleryItems = [];
 let stagedFile = null;
 let stagedUrl = "";
 let logos = [];
@@ -285,13 +286,17 @@ function addEntry(item) {
   article.append(media,copy);
   gallery.append(article);
 }
+function renderGallery() {
+  gallery.replaceChildren();
+  for(const item of galleryItems) addEntry(item);
+}
 async function loadGallery() {
   try {
     const response=await fetch("./gallery.json?refresh="+Date.now(),{cache:"no-store"});
     if(!response.ok) throw new Error("Gallery unavailable");
     const items=await response.json();
-    gallery.replaceChildren();
-    for(const item of items) addEntry(item);
+    galleryItems=Array.isArray(items)?items:[];
+    renderGallery();
     empty.hidden=gallery.children.length!==0 || !!stagedFile;
     empty.textContent="No images here yet.";
   } catch {
@@ -307,7 +312,19 @@ async function saveEdit(id,title,body,file) {
   try{
     const response=await api("/edit",{method:"POST",body:form});const result=await response.json();
     if(!response.ok)throw new Error(result.error||"Could not save changes.");
-    editingId=null;setStatus("Changes saved.");await loadGallery();
+    const savedItem=galleryItems.find(item=>item.id===id);
+    if(savedItem){
+      savedItem.title=title;
+      savedItem.body=body;
+      if(file){
+        const returnedItem=result.item||result.entry||result.image||null;
+        const returnedSrc=(returnedItem&&returnedItem.src)||result.src||result.imageSrc||result.image_url;
+        if(typeof returnedSrc==="string"&&returnedSrc.startsWith("./images/"))savedItem.src=returnedSrc;
+      }
+    }
+    editingId=null;
+    renderGallery();
+    setStatus("Changes saved.");
   }catch(error){setStatus(error.message||"Could not save changes.");}
 }
 async function toggleArchive(id,archived) {
