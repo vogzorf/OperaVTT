@@ -86,7 +86,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v4.1</p>
+<p class="version">v4.2</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -128,7 +128,7 @@ function allowedImage(file) {
   return file && ["image/jpeg","image/png","image/webp","image/gif","image/avif"].includes(file.type) && file.size <= 8*1024*1024;
 }
 function allowedZip(file) {
-  return !!file && file.name.toLowerCase().endsWith(".zip") && file.size > 0 && file.size <= 8*1024*1024;
+  return !!file && file.name.toLowerCase().endsWith(".zip") && file.size > 0 && file.size <= 50*1024*1024;
 }
 function formatFileSize(bytes) {
   if (!Number.isFinite(Number(bytes)) || Number(bytes) < 0) return "Size unknown";
@@ -431,7 +431,7 @@ fileInput.addEventListener("change",()=>{
   const files=Array.from(fileInput.files||[]);if(!files.length)return;
   if(files.every(allowedZip)){showStaged(files);return;}
   if(files.length===1&&allowedImage(files[0])){showStaged(files);return;}
-  setStatus("Choose one supported image smaller than 8 MB, or select multiple ZIP files smaller than 8 MB each.");
+  setStatus("Choose one supported image smaller than 8 MB, or select multiple ZIP files, each 50 MB or smaller.");
   fileInput.value="";
 });
 async function publishStaged() {
@@ -442,27 +442,40 @@ async function publishStaged() {
   try{
     if(isZipBatch){
       const batch=stagedFiles.slice();
-      const form=new FormData();
-      for(const file of batch) form.append("file",file,file.name);
-      form.append("body",description);
-      setStatus("Sending "+batch.length+" ZIP file(s) to Pig's Pen…");
-      const response=await api("/zip-upload",{method:"POST",body:form});
-      const result=await response.json();
-      if(!response.ok)throw new Error(result.error||"Batch upload failed.");
-      const failed=Array.isArray(result.failed)?result.failed:[];
-      const failedNames=new Set(failed.map(x=>x.name));
-      const remaining=batch.filter(file=>failedNames.has(file.name));
-      const published=Array.isArray(result.items)?result.items.length:(batch.length-remaining.length);
+      const remaining=[];
+      let published=0;
+      const successfulItems=[];
+      for(let i=0;i<batch.length;i++){
+        const file=batch[i];
+        setStatus("Uploading ZIP "+(i+1)+" of "+batch.length+": "+file.name+"…");
+        const form=new FormData();
+        form.append("file",file,file.name);
+        form.append("body",description);
+        try{
+          const response=await api("/zip-upload",{method:"POST",body:form});
+          const result=await response.json();
+          if(!response.ok)throw new Error(result.error||"Upload failed.");
+          if(!result.ok||!result.item)throw new Error("The server did not confirm this ZIP upload.");
+          successfulItems.push(result.item);
+          published++;
+        }catch(error){
+          remaining.push({file,error:error.message||"Upload failed."});
+        }
+      }
+      if(successfulItems.length){
+        const known=new Set(galleryItems.map(item=>item.id));
+        for(const item of successfulItems)if(!known.has(item.id))galleryItems.unshift(item);
+        renderGallery();
+      }
       if(remaining.length){
-        stagedFiles=remaining;
-        showStaged(remaining);
-        setStatus(published+" ZIP(s) published. "+remaining.length+" failed; select Done to retry only the remaining files.");
+        stagedFiles=remaining.map(entry=>entry.file);
+        showStaged(stagedFiles);
+        setStatus(published+" ZIP(s) published. "+remaining.length+" failed: "+remaining.map(entry=>entry.file.name+" ("+entry.error+")").join("; ")+". Select Done to retry the failed files.");
       }else{
         clearStaged();
         setStatus(published+" ZIP file(s) published.");
         await loadGallery();
       }
-      if(failed.length) setStatus(published+" ZIP(s) published. Failed: "+failed.map(x=>x.name+": "+(x.error||"Upload failed")).join("; "));
       return;
     }
     const file=stagedFiles[0];const title=document.getElementById("stagedTitle").value.trim();
