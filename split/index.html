@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171b1e">
+<meta name="description" content="Split ZIP archives into smaller, independent ZIP files entirely in your browser.">
+<title>Opera Splitter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+html,body{min-height:100%;margin:0}
+body{background:#171b1e;color:#eee9df;font:16px/1.5 Eczar,Georgia,serif;padding:28px 20px 48px}
+main{width:min(760px,100%);margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px}
+.back{color:#c9c2b4;text-decoration:none;font-size:15px}.back:hover{text-decoration:underline}
+.version{font:11px ui-monospace,monospace;color:#817f78;letter-spacing:.08em}
+h1{font-size:clamp(42px,8vw,66px);font-weight:500;line-height:1;margin:0 0 8px;letter-spacing:-.04em}
+.lead{color:#bdb8ae;font-size:18px;margin:0 0 30px}
+.panel{background:#22282b;border:1px solid #41494b;border-radius:10px;padding:24px;margin:18px 0}
+.field-label{display:block;font-size:18px;margin-bottom:8px}
+.drop{border:1px dashed #737a78;border-radius:8px;padding:28px 18px;text-align:center;background:#1c2225;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.drag{border-color:#d0c7b6;background:#293134}
+.drop strong{display:block;font-size:20px;font-weight:500}.drop span{display:block;color:#aaa69e;font-size:13px;margin-top:5px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file-name{color:#d7d0c4;margin-top:12px;font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+.controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-top:20px}
+.size-control{width:160px}.size-control label{display:block;margin-bottom:6px}
+input[type=number]{width:100%;background:#171b1e;color:#eee9df;border:1px solid #59615f;border-radius:6px;padding:11px 12px;font:16px ui-monospace,monospace}
+button,.download{border:1px solid #8b9089;border-radius:6px;background:#d5cdbd;color:#171b1e;padding:11px 19px;font:600 16px Eczar,Georgia,serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.download:hover{background:#eee9df}button:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:#aaa69e;margin:14px 0 0}
+.status{display:none;margin-top:18px;padding:13px 15px;border-radius:6px;background:#1a2023;border:1px solid #41494b;color:#d6d0c5;white-space:pre-wrap;overflow-wrap:anywhere}
+.status.show{display:block}.status.error{border-color:#936c62;color:#f0c4b9}
+progress{width:100%;height:9px;margin-top:12px;accent-color:#c9c2b4}
+.results{display:grid;gap:10px;margin-top:18px}
+.result{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;background:#1b2124;border:1px solid #41494b;border-radius:7px}
+.result-name{min-width:0;overflow-wrap:anywhere}.result-meta{font:11px ui-monospace,monospace;color:#a9a49b;margin-top:3px}
+.download{font-size:14px;padding:7px 12px;white-space:nowrap}
+.smallprint{font-size:12px;color:#817f78;margin-top:26px}
+@media(max-width:520px){body{padding:20px 14px 36px}.panel{padding:17px}.result{align-items:flex-start;flex-direction:column}.download{width:100%}.top{margin-bottom:25px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.57/dist/zip.min.js"></script>
+</head>
+<body>
+<main>
+<div class="top"><a class="back" href="../">← Back to Opera</a><span class="version">OPERA · SPLITTER</span></div>
+<h1>Opera Splitter</h1>
+<p class="lead">Turn one ZIP archive into several smaller, independently usable ZIP files.</p>
+<section class="panel">
+<label class="field-label" for="archive">Choose a ZIP archive</label>
+<div class="drop" id="drop">
+<strong>Drop your ZIP here</strong>
+<span>or click to choose a file · processed on this device</span>
+<div class="file-name" id="fileName">No file selected</div>
+</div>
+<input id="archive" type="file" accept=".zip,application/zip">
+<div class="controls">
+<div class="size-control"><label for="target">Target size (MB)</label><input id="target" type="number" min="1" max="2048" step="1" value="40"></div>
+<button id="split" disabled>Split archive</button>
+</div>
+<p class="note">Each output is a normal ZIP that opens on its own. Files are kept whole; an individual file larger than your target will go into its own ZIP. Actual output sizes vary depending on compression.</p>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<progress id="progress" max="100" value="0" hidden></progress>
+<div class="results" id="results"></div>
+</section>
+<p class="smallprint">Your archive is read and processed locally in your browser. It is not uploaded to Opera, GitHub or Cloudflare. Keep this tab open until processing and downloads are complete. Very large or highly compressed archives may require substantial device memory. Password-protected ZIPs are not supported.</p>
+</main>
+<script>
+"use strict";
+const fileInput=document.getElementById("archive");
+const drop=document.getElementById("drop");
+const fileName=document.getElementById("fileName");
+const splitButton=document.getElementById("split");
+const targetInput=document.getElementById("target");
+const statusBox=document.getElementById("status");
+const progress=document.getElementById("progress");
+const results=document.getElementById("results");
+let selectedFile=null;
+let objectUrls=[];
+const formatBytes=n=>{if(!Number.isFinite(n))return "Unknown size";const units=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return (i===0?Math.round(n):n.toFixed(1))+" "+units[i];};
+function showStatus(message,isError=false){statusBox.textContent=message;statusBox.className="status show"+(isError?" error":"");}
+function clearResults(){objectUrls.forEach(URL.revokeObjectURL);objectUrls=[];results.replaceChildren();}
+function chooseFile(file){if(!file)return;if(!/\.zip$/i.test(file.name)){showStatus("Please choose a .zip file.",true);return;}selectedFile=file;fileName.textContent=file.name+" · "+formatBytes(file.size);splitButton.disabled=false;statusBox.className="status";progress.hidden=true;clearResults();}
+fileInput.addEventListener("change",()=>chooseFile(fileInput.files[0]));
+drop.addEventListener("click",()=>fileInput.click());
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag");});
+drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");chooseFile(e.dataTransfer.files[0]);});
+function makeDownload(blob,name,index){const url=URL.createObjectURL(blob);objectUrls.push(url);const row=document.createElement("div");row.className="result";const info=document.createElement("div");info.className="result-name";const title=document.createElement("strong");title.textContent=name;const meta=document.createElement("div");meta.className="result-meta";meta.textContent="Part "+index+" · "+formatBytes(blob.size);info.append(title,meta);const link=document.createElement("a");link.className="download";link.href=url;link.download=name;link.textContent="Download";row.append(info,link);results.append(row);}
+splitButton.addEventListener("click",async()=>{
+ if(!selectedFile)return;
+ if(!window.zip){showStatus("The ZIP processing library could not load. Check your connection and reload this page.",true);return;}
+ const targetMb=Number(targetInput.value);
+ if(!Number.isFinite(targetMb)||targetMb<1||targetMb>2048){showStatus("Choose a target size between 1 and 2048 MB.",true);return;}
+ const targetBytes=targetMb*1024*1024;
+ splitButton.disabled=true;fileInput.disabled=true;targetInput.disabled=true;clearResults();progress.hidden=false;progress.value=0;
+ let reader=null;
+ try{
+  showStatus("Opening archive…");
+  reader=new zip.ZipReader(new zip.BlobReader(selectedFile));
+  const entries=await reader.getEntries();
+  const files=entries.filter(entry=>!entry.directory);
+  if(!files.length)throw new Error("This archive contains no files.");
+  const groups=[];let group=[];let groupSize=0;
+  for(const entry of files){
+   const size=Number(entry.uncompressedSize)||0;
+   if(group.length&&groupSize+size>targetBytes){groups.push(group);group=[];groupSize=0;}
+   group.push(entry);groupSize+=size;
+   if(size>targetBytes){groups.push(group);group=[];groupSize=0;}
+  }
+  if(group.length)groups.push(group);
+  showStatus("Found "+files.length+" files. Creating "+groups.length+" independent ZIP "+(groups.length===1?"archive":"archives")+"…");
+  let completed=0;
+  const base=selectedFile.name.replace(/\.zip$/i,"")||"archive";
+  for(let i=0;i<groups.length;i++){
+   const writerTarget=new zip.BlobWriter("application/zip");
+   const writer=new zip.ZipWriter(writerTarget,{level:6});
+   let groupBytes=0;
+   for(const entry of groups[i]){
+    const blob=await entry.getData(new zip.BlobWriter("application/octet-stream"),{
+     onprogress:(current,total)=>{const local=total?current/total:0;progress.value=Math.min(99,((completed+local)/groups.length)*100);}
+    });
+    await writer.add(entry.filename,new zip.BlobReader(blob),{level:6,lastModDate:entry.lastModDate});
+    groupBytes+=Number(entry.uncompressedSize)||blob.size;
+    completed++;
+    showStatus("Creating archive "+(i+1)+" of "+groups.length+" · "+completed+" of "+files.length+" files processed…");
+   }
+   const output=await writer.close();
+   const name=base+"-part-"+String(i+1).padStart(2,"0")+".zip";
+   makeDownload(output,name,i+1);
+   progress.value=((i+1)/groups.length)*100;
+  }
+  showStatus("Finished. Created "+groups.length+" independent ZIP "+(groups.length===1?"file":"files")+". Download each part below.");
+ }catch(error){console.error(error);showStatus("Couldn't split this archive: "+(error&&error.message?error.message:String(error)),true);}
+ finally{
+  if(reader){try{await reader.close();}catch{}}
+  splitButton.disabled=!selectedFile;fileInput.disabled=false;targetInput.disabled=false;
+ }
+});
+window.addEventListener("beforeunload",()=>objectUrls.forEach(URL.revokeObjectURL));
+</script>
+</body>
+</html>
