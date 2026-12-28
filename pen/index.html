@@ -86,7 +86,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v4.0</p>
+<p class="version">v4.1</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -128,7 +128,7 @@ function allowedImage(file) {
   return file && ["image/jpeg","image/png","image/webp","image/gif","image/avif"].includes(file.type) && file.size <= 8*1024*1024;
 }
 function allowedZip(file) {
-  return !!file && file.name.toLowerCase().endsWith(".zip") && file.size > 0 && file.size <= 50*1024*1024;
+  return !!file && file.name.toLowerCase().endsWith(".zip") && file.size > 0 && file.size <= 8*1024*1024;
 }
 function formatFileSize(bytes) {
   if (!Number.isFinite(Number(bytes)) || Number(bytes) < 0) return "Size unknown";
@@ -304,6 +304,7 @@ function addEntry(item) {
     const card=document.createElement("div"); card.className="zip-card";
     const symbol=document.createElement("div"); symbol.className="zip-symbol"; symbol.textContent="▣ ZIP";
     const filename=document.createElement("div"); filename.className="zip-filename"; filename.textContent=item.filename||item.name||"Download.zip";
+    const size=document.createElement("div"); size.className="zip-size"; size.textContent=item.size?formatFileSize(item.size):"";
     const subtitle=document.createElement("div"); subtitle.className="zip-subtitle"; subtitle.textContent="download if you dare";
     const download=document.createElement("a"); download.className="zip-download"; download.href=item.src; download.download=item.filename||"download.zip"; download.textContent="Download";
     card.append(symbol,size,filename,subtitle,download); media.append(card);
@@ -430,7 +431,7 @@ fileInput.addEventListener("change",()=>{
   const files=Array.from(fileInput.files||[]);if(!files.length)return;
   if(files.every(allowedZip)){showStaged(files);return;}
   if(files.length===1&&allowedImage(files[0])){showStaged(files);return;}
-  setStatus("Choose one supported image smaller than 8 MB, or select multiple ZIP files smaller than 50 MB each.");
+  setStatus("Choose one supported image smaller than 8 MB, or select multiple ZIP files smaller than 8 MB each.");
   fileInput.value="";
 });
 async function publishStaged() {
@@ -440,27 +441,28 @@ async function publishStaged() {
   button.disabled=true;
   try{
     if(isZipBatch){
-      const remaining=[];let published=0;
-      for(let i=0;i<stagedFiles.length;i++){
-        const file=stagedFiles[i];
-        const form=new FormData();form.append("file",file);form.append("title",file.name.replace(/\\.zip$/i,""));form.append("body",description);
-        setStatus("Uploading ZIP "+(i+1)+" of "+stagedFiles.length+": "+file.name);
-        try{
-          const response=await api("/zip-upload",{method:"POST",body:form});const result=await response.json();
-          if(!response.ok)throw new Error(result.error||"Upload failed.");
-          published++;
-        }catch(error){remaining.push(file);setStatus("Could not upload "+file.name+": "+(error.message||"Upload failed."));}
-      }
+      const batch=stagedFiles.slice();
+      const form=new FormData();
+      for(const file of batch) form.append("file",file,file.name);
+      form.append("body",description);
+      setStatus("Sending "+batch.length+" ZIP file(s) to Pig's Pen…");
+      const response=await api("/zip-upload",{method:"POST",body:form});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"Batch upload failed.");
+      const failed=Array.isArray(result.failed)?result.failed:[];
+      const failedNames=new Set(failed.map(x=>x.name));
+      const remaining=batch.filter(file=>failedNames.has(file.name));
+      const published=Array.isArray(result.items)?result.items.length:(batch.length-remaining.length);
       if(remaining.length){
-        const keepUrls=stagedFiles.map((file,index)=>remaining.includes(file)?stagedUrls[index]:null);
-        stagedUrls.forEach((url,index)=>{if(!keepUrls[index])URL.revokeObjectURL(url);});
-        stagedFiles=remaining;stagedUrls=keepUrls.filter(Boolean);
-        const staged=gallery.querySelector(".staged");if(staged)staged.remove();
+        stagedFiles=remaining;
         showStaged(remaining);
         setStatus(published+" ZIP(s) published. "+remaining.length+" failed; select Done to retry only the remaining files.");
       }else{
-        clearStaged();setStatus(published+" ZIP file(s) published.");await loadGallery();
+        clearStaged();
+        setStatus(published+" ZIP file(s) published.");
+        await loadGallery();
       }
+      if(failed.length) setStatus(published+" ZIP(s) published. Failed: "+failed.map(x=>x.name+": "+(x.error||"Upload failed")).join("; "));
       return;
     }
     const file=stagedFiles[0];const title=document.getElementById("stagedTitle").value.trim();
