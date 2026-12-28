@@ -50,9 +50,9 @@ function publicUrl(env, path) {
 }
 
 function supabaseHeaders(env, extra) {
+  // New sb_secret_* keys are API keys, not JWTs: send them via apikey only.
   return Object.assign({
-    "apikey": env.SUPABASE_SECRET_KEY,
-    "Authorization": "Bearer " + env.SUPABASE_SECRET_KEY
+    "apikey": env.SUPABASE_SECRET_KEY
   }, extra || {});
 }
 
