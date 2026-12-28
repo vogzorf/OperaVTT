@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "id": "17836f8d-692e-4f94-9bfe-1595087ab6ae",
+    "type": "zip-batch",
+    "batchId": "17836f8d-692e-4f94-9bfe-1595087ab6ae",
+    "title": "Dracula: Love Kills textures",
+    "name": "Dracula: Love Kills textures",
+    "body": "I downloaded a classic point-and-click find the hidden object game called Dracula: Love Kills\r\nOverall shit game but i loved the cursor, do i looked into the files and found texture.pak, used hyperripper to access the files, but theres way too much for me to find it so i give up. However some of the textures are quite cool so yea, if you want to use them and don't care about copyright they're here. If you find the cursor email me at vogzorf@proton.me,\r\nThanks!",
+    "files": [
+      {
+        "id": "8d4b98a3-93bb-4f1f-a533-60000b0fb539",
+        "src": "./files/8d4b98a3-93bb-4f1f-a533-60000b0fb539.zip",
+        "filename": "Ripped shit-part-01.zip",
+        "size": 34738694
+      }
+    ],
+    "uploadedAt": "2026-12-28T03:10:20.765Z"
+  }
+]
