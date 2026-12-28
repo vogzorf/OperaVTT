@@ -83,7 +83,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v2.8</p>
+<p class="version">v2.9</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -121,6 +121,27 @@ function makeButton(label, className, action) {
 }
 function allowedImage(file) {
   return file && ["image/jpeg","image/png","image/webp","image/gif","image/avif"].includes(file.type) && file.size <= 8*1024*1024;
+}
+async function optimiseUploadImage(file) {
+  if (!file || file.type === "image/gif" || !("createImageBitmap" in window)) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxSide = 1920;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 900 * 1024) { bitmap.close?.(); return file; }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.86));
+    if (!blob || blob.size >= file.size * 0.92) return file;
+    const base = file.name.replace(/\\.[^.]+$/, "") || "image";
+    return new File([blob], base + ".webp", { type: "image/webp", lastModified: Date.now() });
+  } catch {
+    return file;
+  }
 }
 function showLogo(logo) {
   displayedLogo = logo || null;
@@ -183,8 +204,9 @@ logoInput.addEventListener("change", async () => {
       logoInput.value="";
       return;
     }
-    const form = new FormData(); form.append("image",file);
-    setStatus("Uploading logo…"); ownerLogo.disabled=true;
+    setStatus("Preparing logo…"); const uploadFile = await optimiseUploadImage(file);
+    const form = new FormData(); form.append("image",uploadFile);
+    setStatus(uploadFile === file ? "Uploading logo…" : "Uploading optimised logo…"); ownerLogo.disabled=true;
     try {
       const response=await api("/logo-upload",{method:"POST",body:form});
       const result=await response.json();
@@ -279,8 +301,9 @@ async function loadGallery() {
 }
 async function saveEdit(id,title,body,file) {
   if(file && !allowedImage(file)){setStatus("Choose a supported image smaller than 8 MB.");return;}
-  const form=new FormData();form.append("id",id);form.append("title",title);form.append("body",body);if(file)form.append("image",file);
-  setStatus("Saving changes…");
+  setStatus(file ? "Optimising image…" : "Saving changes…");
+  const uploadFile=file?await optimiseUploadImage(file):null;
+  const form=new FormData();form.append("id",id);form.append("title",title);form.append("body",body);if(uploadFile)form.append("image",uploadFile);
   try{
     const response=await api("/edit",{method:"POST",body:form});const result=await response.json();
     if(!response.ok)throw new Error(result.error||"Could not save changes.");
@@ -337,9 +360,11 @@ async function publishStaged() {
   if(!ownerToken||!stagedFile)return;
   const title=document.getElementById("stagedTitle").value.trim();
   const description=document.getElementById("stagedBody").value;
-  const form=new FormData();form.append("image",stagedFile);form.append("title",title);form.append("body",description);
-  button.disabled=true;setStatus("Uploading…");
+  button.disabled=true;setStatus("Optimising image…");
   try{
+    const uploadFile=await optimiseUploadImage(stagedFile);
+    const form=new FormData();form.append("image",uploadFile);form.append("title",title);form.append("body",description);
+    setStatus(uploadFile===stagedFile?"Uploading…":"Uploading optimised image…");
     const response=await api("/upload",{method:"POST",body:form});const result=await response.json();
     if(!response.ok)throw new Error(result.error||"Upload failed.");
     clearStaged();setStatus("Published.");await loadGallery();
