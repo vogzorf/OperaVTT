@@ -1,22 +1,44 @@
-# Pig's Pen upload worker setup
+# Pig's Pen Supabase Worker
 
-This Worker is the only upload gateway. Images and the gallery index are stored in this repository; no database is used.
+Pig's Pen keeps its public GitHub Pages frontend, but gallery records and uploaded files are stored in Supabase. Cloudflare Worker is the only write gateway.
 
-## 1. Create a GitHub token
-Create a fine-grained personal access token for **only** `vogzorf/OperaVTT`.
-Grant **Contents: Read and write**. Do not grant administration, actions, issues, or other permissions. Keep the token private.
+## Cloudflare Worker
 
-## 2. Create the Cloudflare Worker
-In the Cloudflare dashboard, create a Worker named `pigs-pen-upload` and paste the contents of `worker.js` into its editor, then deploy it.
+1. Open the existing `pig-pen-uploads` Worker.
+2. Replace its code with the complete contents of `worker-supabase.js`.
+3. Keep the existing `ADMIN_TOKEN` secret unchanged.
+4. Confirm these Worker secrets exist:
+   - `SUPABASE_URL`: `https://uzitumbxbaxxgleywgey.supabase.co`
+   - `SUPABASE_SECRET_KEY`: the private Supabase secret key.
+5. Deploy the Worker.
 
-## 3. Add Worker secrets
-In the Worker settings, add these two secrets:
-- `GITHUB_TOKEN`: the fine-grained GitHub token from step 1.
-- `ADMIN_TOKEN`: a newly generated long random secret (at least 32 random bytes). Keep this private; it is the key entered into Pig's Pen's Owner upload panel.
+The new Worker no longer needs `GITHUB_TOKEN`; leave it in place until the migration is verified, then it can be removed.
 
-Do not put either secret in repository files or website JavaScript.
+## Routes
 
-## 4. Connect the public page
-Copy the Worker's `workers.dev` URL. Replace the `UPLOAD_ENDPOINT` value in `pen/index.html` with that URL followed by `/upload`, then commit the change.
+Public read-only:
+- `GET /gallery`
+- `GET /logos`
 
-The Worker only accepts requests from `https://opera.slungus.net`, requires the private admin key, validates image type and size, and writes images plus `gallery.json` to the `pen/` directory in this repository.
+Owner-token protected:
+- `POST /upload`
+- `POST /zip-upload`
+- `POST /edit`
+- `POST /delete`
+- `POST /logo-upload`
+- `POST /logo-delete`
+- `POST /migrate-logos` (one-time migration of the existing GitHub-hosted logos)
+
+The Supabase secret key is used only by the Worker. Never place it in website JavaScript or commit it to the repository.
+
+## Storage and database
+
+The public bucket is `pig-pen`. Public visitors can download files; all writes are performed by the Worker with its server-side secret key. Existing public SELECT policies on the gallery tables remain in place.
+
+## Deployment order
+
+1. Apply the SQL migration for `gallery_files.upload_id`.
+2. Deploy the Worker.
+3. Call the authenticated `/migrate-logos` route once to copy the ten existing logos.
+4. Verify `GET /gallery` and `GET /logos`.
+5. The frontend in `index.html` uses these Worker routes and is versioned independently from the homepage.
