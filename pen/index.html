@@ -89,7 +89,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v4.6</p>
+<p class="version">v4.7</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -105,6 +105,7 @@ let ownerToken = "";
 let galleryItems = [];
 const deletedIds = new Set();
 let stagedFiles = [];
+let stagedUploadIds = [];
 let stagedBatchId = "";
 let stagedStatusNodes = [];
 let stagedUrls = [];
@@ -121,6 +122,10 @@ function api(path, options = {}) {
   });
 }
 function setStatus(message) { status.textContent = message; }
+function isStorageUrl(value, folder) {
+  const prefix = "https://uzitumbxbaxxgleywgey.supabase.co/storage/v1/object/public/pig-pen/" + folder;
+  return typeof value === "string" && value.startsWith(prefix) && !value.includes("..");
+}
 function makeButton(label, className, action) {
   const b = document.createElement("button");
   b.type = "button";
@@ -189,7 +194,7 @@ async function optimiseLogoImage(file) {
 function showLogo(logo) {
   displayedLogo = logo || null;
   ownerLogo.replaceChildren();
-  if (logo && typeof logo.src === "string" && logo.src.startsWith("./logos/")) {
+  if (logo && isStorageUrl(logo.src, "logos/")) {
     const img = document.createElement("img");
     img.src = logo.src;
     img.alt = "Pig's Pen logo";
@@ -202,10 +207,10 @@ function showLogo(logo) {
 }
 async function loadLogos() {
   try {
-    const response = await fetch("./logos.json", {cache:"no-store"});
+    const response = await fetch(API_BASE + "/logos", {cache:"no-store"});
     if (!response.ok) throw new Error("No logo list");
     const data = await response.json();
-    logos = Array.isArray(data) ? data.filter(x => x && typeof x.src === "string" && x.src.startsWith("./logos/")) : [];
+    logos = Array.isArray(data) ? data.filter(x => x && isStorageUrl(x.src, "logos/")) : [];
   } catch { logos = []; }
   const choice = logos.length ? logos[Math.floor(Math.random()*logos.length)] : null;
   showLogo(choice);
@@ -305,7 +310,7 @@ function addEntry(item) {
   if(!item || typeof item.src!=="string" && item.type!=="zip-batch") return;
   const isZipBatch=item.type==="zip-batch" && Array.isArray(item.files);
   const isLegacyZip=item.type==="zip" && typeof item.src==="string" && item.src.startsWith("./files/");
-  if(!isZipBatch && !isLegacyZip && (!item.src || !item.src.startsWith("./images/"))) return;
+  if(!isZipBatch && !isLegacyZip && !isStorageUrl(item.src, "images/")) return;
   const article=document.createElement("article");
   article.className="entry";
   const media=document.createElement("div"); media.className="entry-media";
@@ -353,7 +358,7 @@ function renderGallery() {
 }
 async function loadGallery() {
   try {
-    const response=await fetch("./gallery.json?refresh="+Date.now(),{cache:"no-store"});
+    const response=await fetch(API_BASE+"/gallery?refresh="+Date.now(),{cache:"no-store"});
     if(!response.ok) throw new Error("Gallery unavailable");
     const items=await response.json();
     galleryItems=Array.isArray(items)?items.filter(item=>!deletedIds.has(item.id)):[];
@@ -380,7 +385,7 @@ async function saveEdit(id,title,body,file) {
       if(file){
         const returnedItem=result.item||result.entry||result.image||null;
         const returnedSrc=(returnedItem&&returnedItem.src)||result.src||result.imageSrc||result.image_url;
-        if(typeof returnedSrc==="string"&&returnedSrc.startsWith("./images/"))savedItem.src=returnedSrc;
+        if(isStorageUrl(returnedSrc,"images/"))savedItem.src=returnedSrc;
       }
     }
     editingId=null;
@@ -405,13 +410,14 @@ async function deleteEntry(id) {
 }
 function clearStaged() {
   for(const url of stagedUrls)URL.revokeObjectURL(url);
-  stagedFiles=[];stagedUrls=[];stagedBatchId="";fileInput.value="";
+  stagedFiles=[];stagedUploadIds=[];stagedUrls=[];stagedBatchId="";fileInput.value="";
   const staged=gallery.querySelector(".staged");if(staged)staged.remove();
   button.textContent="Upload";empty.hidden=gallery.children.length!==0;
 }
-function showStaged(files) {
+function showStaged(files, uploadIds) {
   clearStaged();
   stagedFiles=Array.from(files);
+  stagedUploadIds=Array.isArray(uploadIds)&&uploadIds.length===stagedFiles.length?uploadIds.slice():stagedFiles.map(()=>crypto.randomUUID());
   const allZips=stagedFiles.every(allowedZip);
   if(allZips && !stagedBatchId) stagedBatchId=crypto.randomUUID();
   stagedUrls=stagedFiles.map(file=>URL.createObjectURL(file));
@@ -473,6 +479,7 @@ async function publishStaged() {
         const form=new FormData();
         form.append("file",file,file.name);
         form.append("batchId",stagedBatchId);
+        form.append("uploadId",stagedUploadIds[i]);
         form.append("title",batchTitle);
         form.append("body",description);
         let uploadResult=null;
@@ -509,7 +516,7 @@ async function publishStaged() {
         }else{
           const message=lastError?.message||"Upload failed after "+maxAttempts+" attempts.";
           if(statusNode){statusNode.textContent="Failed";statusNode.className="zip-upload-status failed";statusNode.title=message;}
-          remaining.push({file,error:message});
+          remaining.push({file,error:message,uploadId:stagedUploadIds[i]});
         }
       }
       if(successfulItems.length){
@@ -523,7 +530,7 @@ async function publishStaged() {
       if(remaining.length){
         const savedBatchId=stagedBatchId;
         stagedFiles=remaining.map(entry=>entry.file);
-        showStaged(stagedFiles);
+        showStaged(stagedFiles,remaining.map(entry=>entry.uploadId));
         stagedBatchId=savedBatchId;
         document.getElementById("stagedTitle").value=batchTitle;
         document.getElementById("stagedBody").value=description;
