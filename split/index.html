@@ -47,7 +47,7 @@ progress{width:100%;height:9px;margin-top:12px;accent-color:#c9c2b4}
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="../">← Back to Opera</a><span class="version">OPERA · SPLITTER</span></div>
+<div class="top"><a class="back" href="../">← Back to Opera</a><span class="version">OPERA · SPLITTER · v1.1</span></div>
 <h1>Opera Splitter</h1>
 <p class="lead">Turn one ZIP archive into several smaller, independently usable ZIP files.</p>
 <section class="panel">
@@ -65,7 +65,6 @@ progress{width:100%;height:9px;margin-top:12px;accent-color:#c9c2b4}
 <p class="note">Each output is a normal ZIP that opens on its own. Files are kept whole; an individual file larger than your target will go into its own ZIP. Actual output sizes vary depending on compression.</p>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <progress id="progress" max="100" value="0" hidden></progress>
-<button id="downloadAll" type="button" hidden>Download all parts as one ZIP</button>
 <div class="results" id="results"></div>
 </section>
 <p class="smallprint">Your archive is read and processed locally in your browser. It is not uploaded to Opera, GitHub or Cloudflare. Keep this tab open until processing and downloads are complete. Very large or highly compressed archives may require substantial device memory. Password-protected ZIPs are not supported.</p>
@@ -80,34 +79,18 @@ const targetInput=document.getElementById("target");
 const statusBox=document.getElementById("status");
 const progress=document.getElementById("progress");
 const results=document.getElementById("results");
-const downloadAllButton=document.getElementById("downloadAll");
 let selectedFile=null;
 let objectUrls=[];
-let outputParts=[];
 const formatBytes=n=>{if(!Number.isFinite(n))return "Unknown size";const units=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return (i===0?Math.round(n):n.toFixed(1))+" "+units[i];};
 function showStatus(message,isError=false){statusBox.textContent=message;statusBox.className="status show"+(isError?" error":"");}
-function clearResults(){objectUrls.forEach(URL.revokeObjectURL);objectUrls=[];outputParts=[];results.replaceChildren();downloadAllButton.hidden=true;}
+function clearResults(){objectUrls.forEach(URL.revokeObjectURL);objectUrls=[];results.replaceChildren();}
 function chooseFile(file){if(!file)return;if(!/\.zip$/i.test(file.name)){showStatus("Please choose a .zip file.",true);return;}selectedFile=file;fileName.textContent=file.name+" · "+formatBytes(file.size);splitButton.disabled=false;statusBox.className="status";progress.hidden=true;clearResults();}
 fileInput.addEventListener("change",()=>chooseFile(fileInput.files[0]));
 drop.addEventListener("click",()=>fileInput.click());
 drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag");});
 drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));
 drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");chooseFile(e.dataTransfer.files[0]);});
-function makeDownload(blob,name,index){outputParts.push({blob,name});const url=URL.createObjectURL(blob);objectUrls.push(url);const row=document.createElement("div");row.className="result";const info=document.createElement("div");info.className="result-name";const title=document.createElement("strong");title.textContent=name;const meta=document.createElement("div");meta.className="result-meta";meta.textContent="Part "+index+" · "+formatBytes(blob.size);info.append(title,meta);const link=document.createElement("a");link.className="download";link.href=url;link.download=name;link.textContent="Download";row.append(info,link);results.append(row);}
-downloadAllButton.addEventListener("click",async()=>{
- if(!outputParts.length||!window.zip)return;
- downloadAllButton.disabled=true;
- try{
-  const writer=new zip.ZipWriter(new zip.BlobWriter("application/zip"),{level:0});
-  for(const part of outputParts)await writer.add(part.name,new zip.BlobReader(part.blob),{level:0});
-  const bundle=await writer.close();
-  const url=URL.createObjectURL(bundle);objectUrls.push(url);
-  const link=document.createElement("a");link.href=url;
-  const base=(selectedFile?.name||"archive").replace(/\\.zip$/i,"")||"archive";
-  link.download=base+"-all-parts.zip";document.body.append(link);link.click();link.remove();
- }catch(error){showStatus("Couldn't package the downloads: "+(error?.message||String(error)),true);}
- finally{downloadAllButton.disabled=false;}
-});
+function makeDownload(blob,name,index){const url=URL.createObjectURL(blob);objectUrls.push(url);const row=document.createElement("div");row.className="result";const info=document.createElement("div");info.className="result-name";const title=document.createElement("strong");title.textContent=name;const meta=document.createElement("div");meta.className="result-meta";meta.textContent="Part "+index+" · "+formatBytes(blob.size);info.append(title,meta);const link=document.createElement("a");link.className="download";link.href=url;link.download=name;link.textContent="Download";row.append(info,link);results.append(row);}
 splitButton.addEventListener("click",async()=>{
  if(!selectedFile)return;
  if(!window.zip){showStatus("The ZIP processing library could not load. Check your connection and reload this page.",true);return;}
@@ -151,8 +134,7 @@ splitButton.addEventListener("click",async()=>{
    makeDownload(output,name,i+1);
    progress.value=((i+1)/groups.length)*100;
   }
-  showStatus("Finished. Created "+groups.length+" independent ZIP "+(groups.length===1?"file":"files")+". Download parts individually or use Download all.");
-  downloadAllButton.hidden=outputParts.length===0;
+  showStatus("Finished. Created "+groups.length+" independent ZIP "+(groups.length===1?"file":"files")+". Download each part individually.");
  }catch(error){console.error(error);showStatus("Couldn't split this archive: "+(error&&error.message?error.message:String(error)),true);}
  finally{
   if(reader){try{await reader.close();}catch{}}
