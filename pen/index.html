@@ -31,11 +31,13 @@ body.owner-mode .top-upload,body.owner-mode .logo-delete{display:block}
 .entry-media img{display:block;width:auto;height:100%;min-height:180px;max-width:100%;max-height:calc(100vh - 160px);object-fit:contain}
 .entry-copy{min-width:0;display:flex;flex-direction:column;gap:12px;padding:8px 4px}
 .entry-title{font:500 30px/1.2 "Eczar",Georgia,serif;color:#eee9df;overflow-wrap:anywhere}
-.zip-card{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;width:100%;height:100%;min-height:180px;padding:28px;background:#1b2023;border:1px solid #41494b;border-radius:4px}
-.zip-symbol{font:48px/1 ui-monospace,monospace;color:#d5c9a8}
-.zip-filename{font:500 23px/1.3 "Eczar",Georgia,serif;overflow-wrap:anywhere}
-.zip-subtitle{font:10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#aaa49a}\n.zip-size{font:11px/1.4 ui-monospace,monospace;color:#aaa49a}
-.zip-download{display:inline-block;text-decoration:none;font:12px ui-monospace,monospace;border-radius:4px;padding:10px 14px;background:#d5c9a8;color:#171b1e;border:1px solid #d5c9a8;font-weight:600}
+.zip-list{display:flex;flex-direction:column;gap:8px;width:100%;align-self:stretch}
+.zip-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:10px 12px;background:#1b2023;border:1px solid #41494b;border-radius:4px}
+.zip-symbol{font:20px/1 ui-monospace,monospace;color:#d5c9a8;flex:none}
+.zip-filename{font:500 15px/1.3 "Eczar",Georgia,serif;overflow-wrap:anywhere;min-width:0;flex:1}
+.zip-size{font:11px/1.4 ui-monospace,monospace;color:#aaa49a;white-space:nowrap;flex:none}
+.zip-download{display:inline-block;flex:none;text-decoration:none;font:11px ui-monospace,monospace;border-radius:4px;padding:7px 10px;background:#d5c9a8;color:#171b1e;border:1px solid #d5c9a8;font-weight:600}
+.zip-empty-space{flex:1;min-height:100px}
 .entry-body{font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c3beb4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px}
 .entry-body:not(:hover):not(:focus){scrollbar-width:none}
 .entry-body:not(:hover):not(:focus)::-webkit-scrollbar{display:none}
@@ -86,7 +88,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v4.2</p>
+<p class="version">v4.3</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -102,6 +104,7 @@ let ownerToken = "";
 let galleryItems = [];
 const deletedIds = new Set();
 let stagedFiles = [];
+let stagedBatchId = "";
 let stagedUrls = [];
 let logos = [];
 let displayedLogo = null;
@@ -281,12 +284,15 @@ function makeEditor(item, isNew=false) {
   titleLabel.htmlFor="editTitle"; title.id="editTitle"; bodyLabel.htmlFor="editBody"; body.id="editBody";
   editor.append(titleLabel,title,bodyLabel,body);
   if (!isNew) {
-    const replaceLabel=document.createElement("label"); replaceLabel.className="field-label"; replaceLabel.textContent="Replace image (optional)";
-    const replace=document.createElement("input"); replace.type="file"; replace.accept="image/jpeg,image/png,image/webp,image/gif,image/avif";
-    replaceLabel.append(replace); editor.append(replaceLabel);
+    let replace = null;
+    if (item.type !== "zip-batch" && item.type !== "zip") {
+      const replaceLabel=document.createElement("label"); replaceLabel.className="field-label"; replaceLabel.textContent="Replace image (optional)";
+      replace=document.createElement("input"); replace.type="file"; replace.accept="image/jpeg,image/png,image/webp,image/gif,image/avif";
+      replaceLabel.append(replace); editor.append(replaceLabel);
+    }
     const actions=document.createElement("div"); actions.className="entry-actions";
     actions.append(
-      makeButton("Save changes","",()=>saveEdit(item.id,title.value,body.value,replace.files[0]||null)),
+      makeButton("Save changes","",()=>saveEdit(item.id,title.value,body.value,replace?.files[0]||null)),
       makeButton("Cancel","secondary",()=>{editingId=null;loadGallery();})
     );
     editor.append(actions);
@@ -294,20 +300,30 @@ function makeEditor(item, isNew=false) {
   return editor;
 }
 function addEntry(item) {
-  if(!item || typeof item.src!=="string") return;
-  const isZip=item.type==="zip" && item.src.startsWith("./files/");
-  if(!isZip && !item.src.startsWith("./images/")) return;
+  if(!item || typeof item.src!=="string" && item.type!=="zip-batch") return;
+  const isZipBatch=item.type==="zip-batch" && Array.isArray(item.files);
+  const isLegacyZip=item.type==="zip" && typeof item.src==="string" && item.src.startsWith("./files/");
+  if(!isZipBatch && !isLegacyZip && (!item.src || !item.src.startsWith("./images/"))) return;
   const article=document.createElement("article");
   article.className="entry";
   const media=document.createElement("div"); media.className="entry-media";
-  if(isZip) {
-    const card=document.createElement("div"); card.className="zip-card";
-    const symbol=document.createElement("div"); symbol.className="zip-symbol"; symbol.textContent="▣ ZIP";
-    const filename=document.createElement("div"); filename.className="zip-filename"; filename.textContent=item.filename||item.name||"Download.zip";
-    const size=document.createElement("div"); size.className="zip-size"; size.textContent=item.size?formatFileSize(item.size):"";
-    const subtitle=document.createElement("div"); subtitle.className="zip-subtitle"; subtitle.textContent="download if you dare";
-    const download=document.createElement("a"); download.className="zip-download"; download.href=item.src; download.download=item.filename||"download.zip"; download.textContent="Download";
-    card.append(symbol,size,filename,subtitle,download); media.append(card);
+  if(isZipBatch || isLegacyZip) {
+    const list=document.createElement("div"); list.className="zip-list";
+    const files=isZipBatch?item.files:[{src:item.src,filename:item.filename||item.name||"Download.zip",size:item.size}];
+    for(const file of files) {
+      const row=document.createElement("div"); row.className="zip-row";
+      const symbol=document.createElement("div"); symbol.className="zip-symbol"; symbol.textContent="▣";
+      const size=document.createElement("div"); size.className="zip-size"; size.textContent=file.size?formatFileSize(file.size):"";
+      const filename=document.createElement("div"); filename.className="zip-filename"; filename.textContent=file.filename||"Download.zip";
+      const download=document.createElement("a"); download.className="zip-download"; download.href=file.src; download.download=file.filename||"download.zip"; download.textContent="Download";
+      row.append(symbol,size,filename,download); list.append(row);
+    }
+    media.style.flexDirection="column";
+    media.style.justifyContent="flex-start";
+    media.style.alignItems="stretch";
+    media.style.padding="12px";
+    const spacer=document.createElement("div"); spacer.className="zip-empty-space";
+    media.append(list,spacer);
   } else {
     const img=document.createElement("img"); img.src=item.src+(item.src.includes("?")?"&":"?")+"v="+Date.now(); img.alt=typeof item.title==="string"?item.title:(item.name||"Pig's Pen image"); img.loading="lazy";
     media.append(img);
@@ -321,7 +337,7 @@ function addEntry(item) {
     copy.append(title,body);
     if(document.body.classList.contains("owner-mode")) {
       const actions=document.createElement("div"); actions.className="entry-actions";
-      if(!isZip) actions.append(makeButton("Edit","",()=>{editingId=item.id;loadGallery();}));
+      actions.append(makeButton("Edit","",()=>{editingId=item.id;loadGallery();}));
       actions.append(makeButton("Delete","danger",()=>deleteEntry(item.id)));
       copy.append(actions);
     }
@@ -387,15 +403,16 @@ async function deleteEntry(id) {
 }
 function clearStaged() {
   for(const url of stagedUrls)URL.revokeObjectURL(url);
-  stagedFiles=[];stagedUrls=[];fileInput.value="";
+  stagedFiles=[];stagedUrls=[];stagedBatchId="";fileInput.value="";
   const staged=gallery.querySelector(".staged");if(staged)staged.remove();
   button.textContent="Upload";empty.hidden=gallery.children.length!==0;
 }
 function showStaged(files) {
   clearStaged();
   stagedFiles=Array.from(files);
-  stagedUrls=stagedFiles.map(file=>URL.createObjectURL(file));
   const allZips=stagedFiles.every(allowedZip);
+  if(allZips && !stagedBatchId) stagedBatchId=crypto.randomUUID();
+  stagedUrls=stagedFiles.map(file=>URL.createObjectURL(file));
   const article=document.createElement("article");article.className="entry staged";
   const media=document.createElement("div");media.className="entry-media";
   if(allZips){
@@ -413,18 +430,16 @@ function showStaged(files) {
     const img=document.createElement("img");img.src=stagedUrls[0];img.alt="Image preview";media.append(img);
   }
   const editor=document.createElement("div");editor.className="entry-editor";
-  if(!allZips){
-    const titleLabel=document.createElement("label");titleLabel.className="field-label";titleLabel.textContent="Title";
-    const title=document.createElement("input");title.className="title-input";title.type="text";title.maxLength=120;title.placeholder="Give this image a title";title.value=stagedFiles[0].name.replace(/\\.[^.]+$/,"");
-    titleLabel.htmlFor="stagedTitle";title.id="stagedTitle";editor.append(titleLabel,title);
-  }
+  const titleLabel=document.createElement("label");titleLabel.className="field-label";titleLabel.textContent=allZips?"Batch title":"Title";
+  const title=document.createElement("input");title.className="title-input";title.type="text";title.maxLength=120;title.placeholder=allZips?"Name this ZIP batch":"Give this image a title";title.value=allZips?(stagedFiles.length===1?stagedFiles[0].name.replace(/\\.[^.]+$/,""):"ZIP batch"):stagedFiles[0].name.replace(/\\.[^.]+$/,"");
+  titleLabel.htmlFor="stagedTitle";title.id="stagedTitle";editor.append(titleLabel,title);
   const bodyLabel=document.createElement("label");bodyLabel.className="field-label";bodyLabel.textContent=allZips?"Description for these ZIPs":"Description";
   const body=document.createElement("textarea");body.maxLength=5000;body.placeholder="Write something about it…";
   bodyLabel.htmlFor="stagedBody";body.id="stagedBody";
   const actions=document.createElement("div");actions.className="entry-actions";actions.append(makeButton("Cancel","secondary",clearStaged));
   editor.append(bodyLabel,body,actions);article.append(media,editor);gallery.prepend(article);
   empty.hidden=true;button.textContent="Done";
-  setStatus(allZips?stagedFiles.length+" ZIP files selected. Add a shared description, then select Done to publish them together.":"Preview your image and add its title and description. Select Done to publish it.");
+  setStatus(allZips?stagedFiles.length+" ZIP files selected. Add a batch title and shared description, then select Done.":"Preview your image and add its title and description. Select Done to publish it.");
 }
 button.addEventListener("click",()=>{if(!document.body.classList.contains("owner-mode"))return;if(!stagedFiles.length){fileInput.click();return;}publishStaged();});
 fileInput.addEventListener("change",()=>{
@@ -442,6 +457,7 @@ async function publishStaged() {
   try{
     if(isZipBatch){
       const batch=stagedFiles.slice();
+      const batchTitle=document.getElementById("stagedTitle").value.trim()||"Untitled ZIP batch";
       const remaining=[];
       let published=0;
       const successfulItems=[];
@@ -450,30 +466,41 @@ async function publishStaged() {
         setStatus("Uploading ZIP "+(i+1)+" of "+batch.length+": "+file.name+"…");
         const form=new FormData();
         form.append("file",file,file.name);
+        form.append("batchId",stagedBatchId);
+        form.append("title",batchTitle);
         form.append("body",description);
         try{
           const response=await api("/zip-upload",{method:"POST",body:form});
           const result=await response.json();
           if(!response.ok)throw new Error(result.error||"Upload failed.");
           if(!result.ok||!result.item)throw new Error("The server did not confirm this ZIP upload.");
-          successfulItems.push(result.item);
+          const existingIndex=successfulItems.findIndex(item=>item.id===result.item.id);
+          if(existingIndex>=0) successfulItems[existingIndex]=result.item;
+          else successfulItems.push(result.item);
           published++;
         }catch(error){
           remaining.push({file,error:error.message||"Upload failed."});
         }
       }
       if(successfulItems.length){
-        const known=new Set(galleryItems.map(item=>item.id));
-        for(const item of successfulItems)if(!known.has(item.id))galleryItems.unshift(item);
+        for(const item of successfulItems){
+          const existingIndex=galleryItems.findIndex(existing=>existing.id===item.id);
+          if(existingIndex>=0) galleryItems[existingIndex]=item;
+          else galleryItems.unshift(item);
+        }
         renderGallery();
       }
       if(remaining.length){
+        const savedBatchId=stagedBatchId;
         stagedFiles=remaining.map(entry=>entry.file);
         showStaged(stagedFiles);
-        setStatus(published+" ZIP(s) published. "+remaining.length+" failed: "+remaining.map(entry=>entry.file.name+" ("+entry.error+")").join("; ")+". Select Done to retry the failed files.");
+        stagedBatchId=savedBatchId;
+        document.getElementById("stagedTitle").value=batchTitle;
+        document.getElementById("stagedBody").value=description;
+        setStatus(published+" ZIP(s) added to the batch. "+remaining.length+" failed: "+remaining.map(entry=>entry.file.name+" ("+entry.error+")").join("; ")+". Select Done to retry the failed files.");
       }else{
         clearStaged();
-        setStatus(published+" ZIP file(s) published.");
+        setStatus("ZIP batch published.");
         await loadGallery();
       }
       return;
