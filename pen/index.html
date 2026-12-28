@@ -89,7 +89,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="empty" class="empty" hidden>No images here yet.</p>
   <p id="status" class="status" role="status" aria-live="polite"></p>
 </main>
-<p class="version">v4.5</p>
+<p class="version">v4.6</p>
 <script>
 const API_BASE = "https://pig-pen-uploads.vogzorf-75f.workers.dev";
 const gallery = document.getElementById("gallery");
@@ -475,19 +475,41 @@ async function publishStaged() {
         form.append("batchId",stagedBatchId);
         form.append("title",batchTitle);
         form.append("body",description);
-        try{
-          const response=await api("/zip-upload",{method:"POST",body:form});
-          const result=await response.json();
-          if(!response.ok)throw new Error(result.error||"Upload failed.");
-          if(!result.ok||!result.item)throw new Error("The server did not confirm this ZIP upload.");
-          const existingIndex=successfulItems.findIndex(item=>item.id===result.item.id);
-          if(existingIndex>=0) successfulItems[existingIndex]=result.item;
-          else successfulItems.push(result.item);
+        let uploadResult=null;
+        let lastError=null;
+        const maxAttempts=3;
+        for(let attempt=1;attempt<=maxAttempts;attempt++){
+          try{
+            if(statusNode){
+              statusNode.textContent=attempt===1?"Uploading…":"Retrying "+(attempt-1)+"/"+(maxAttempts-1);
+              statusNode.className="zip-upload-status uploading";
+              statusNode.title=attempt===1?"Uploading":"Previous attempt failed; retrying automatically";
+            }
+            if(attempt>1){
+              setStatus("Retrying ZIP "+(i+1)+" of "+batch.length+" (attempt "+attempt+" of "+maxAttempts+"): "+file.name+"…");
+              await new Promise(resolve=>setTimeout(resolve,1000*(attempt-1)));
+            }
+            const response=await api("/zip-upload",{method:"POST",body:form});
+            const result=await response.json();
+            if(!response.ok)throw new Error(result.error||"Upload failed.");
+            if(!result.ok||!result.item)throw new Error("The server did not confirm this ZIP upload.");
+            uploadResult=result;
+            lastError=null;
+            break;
+          }catch(error){
+            lastError=error;
+          }
+        }
+        if(uploadResult){
+          const existingIndex=successfulItems.findIndex(item=>item.id===uploadResult.item.id);
+          if(existingIndex>=0) successfulItems[existingIndex]=uploadResult.item;
+          else successfulItems.push(uploadResult.item);
           published++;
           if(statusNode){statusNode.textContent="✓";statusNode.className="zip-upload-status success";statusNode.title="Successfully uploaded";}
-        }catch(error){
-          if(statusNode){statusNode.textContent="Failed";statusNode.className="zip-upload-status failed";statusNode.title=error.message||"Upload failed";}
-          remaining.push({file,error:error.message||"Upload failed."});
+        }else{
+          const message=lastError?.message||"Upload failed after "+maxAttempts+" attempts.";
+          if(statusNode){statusNode.textContent="Failed";statusNode.className="zip-upload-status failed";statusNode.title=message;}
+          remaining.push({file,error:message});
         }
       }
       if(successfulItems.length){
