@@ -42,12 +42,17 @@ progress{width:100%;height:9px;margin-top:12px;accent-color:#c9c2b4}
 .download{font-size:14px;padding:7px 12px;white-space:nowrap}
 .smallprint{font-size:12px;color:#817f78;margin-top:26px}
 @media(max-width:520px){body{padding:20px 14px 36px}.panel{padding:17px}.result{align-items:flex-start;flex-direction:column}.download{width:100%}.top{margin-bottom:25px}}
+
+/* Site-wide pure-white typography */
+body, body * { color: #fff !important; }
+input::placeholder, textarea::placeholder { color: #fff !important; opacity: 1; }
+button, .download, .zip-download { background: #22282b !important; color: #fff !important; border-color: #fff !important; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.57/dist/zip.min.js"></script>
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="../">← Back to Opera</a><span class="version">OPERA · SPLITTER · v1.1</span></div>
+<div class="top"><a class="back" href="../">← Back to Opera</a><span class="version">OPERA · SPLITTER · v1.2</span></div>
 <h1>Opera Splitter</h1>
 <p class="lead">Turn one ZIP archive into several smaller, independently usable ZIP files.</p>
 <section class="panel">
